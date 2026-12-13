@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { DEFECT_PATCHES, DEMO_MODE_ORDER, MODE_DESCRIPTIONS } from '../demo-defects/registry.mjs';
+import { ACCEPTANCE_ORDER, DEFECT_PATCHES, DEMO_MODE_ORDER, MODE_DESCRIPTIONS } from '../demo-defects/registry.mjs';
 import { runApiSuite } from './api-suite.mjs';
 import { findBrowserExecutable, launchHeadlessBrowser } from './browser.mjs';
 import { runE2eSuite } from './e2e-suite.mjs';
@@ -22,7 +22,7 @@ import {
   prepareModeWorkspace,
 } from './workspace.mjs';
 
-const ALLOWED_MODES = new Set(['all', ...DEMO_MODE_ORDER]);
+const ALLOWED_MODES = new Set(['all', 'acceptance', ...DEMO_MODE_ORDER]);
 
 export function createRunId() {
   const now = new Date();
@@ -333,7 +333,7 @@ export async function runVerification({
   workRoot = DEFAULT_WORK_ROOT,
 } = {}) {
   if (!ALLOWED_MODES.has(mode)) {
-    throw new Error(`无效的验收模式：${mode}（允许值：all | baseline | defect-quota | defect-narrow）`);
+    throw new Error(`无效的验收模式：${mode}（允许值：${[...ALLOWED_MODES].join(' | ')}）`);
   }
 
   const startedAt = new Date().toISOString();
@@ -348,7 +348,7 @@ export async function runVerification({
 
   const spec = await loadConfirmedSpec();
   const gitCommit = await captureGitCommit(REPO_ROOT);
-  const modesToRun = mode === 'all' ? [...DEMO_MODE_ORDER] : [mode];
+  const modesToRun = mode === 'acceptance' ? ACCEPTANCE_ORDER : mode === 'all' ? DEMO_MODE_ORDER : [mode];
 
   let browserInfo = null;
   let browserError = null;
@@ -413,8 +413,8 @@ export async function runVerification({
   if (fatalError) {
     demoVerdictReasons.push(fatalError.message);
   }
-  if (mode === 'all' && runs.length !== DEMO_MODE_ORDER.length) {
-    demoVerdictReasons.push(`应执行 ${DEMO_MODE_ORDER.length} 个模式，实际仅完成 ${runs.length} 个`);
+  if (runs.length !== modesToRun.length) {
+    demoVerdictReasons.push(`应执行 ${modesToRun.length} 个模式，实际仅完成 ${runs.length} 个`);
   }
   for (const r of runs) {
     if (!r.expectedSignatureMatch.ok) {
@@ -442,7 +442,7 @@ export async function runVerification({
 
   let exitCode = 1;
   if (demoVerdict === 'passed') {
-    if (mode === 'all') exitCode = 0;
+    if (mode === 'all' || mode === 'acceptance') exitCode = 0;
     else if (mode === 'baseline' && runs[0]?.productVerdict === 'passed') exitCode = 0;
   }
 

@@ -29,6 +29,18 @@ function sameJson(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
+// 两人同时争抢最后一席，先到者可能不同。API 套件另行核对获胜者与名单一致。
+function sameRaceOutcome(actual, expected) {
+  if (!actual || actual.rosterStudentIds?.length !== 1 ||
+      !['S-RACE-1', 'S-RACE-2'].includes(actual.rosterStudentIds[0])) return false;
+  const normalize = sig => ({
+    reservedCount: sig.reservedCount, fullCount: sig.fullCount,
+    remaining: sig.remaining, rosterCount: sig.rosterCount,
+    responses: sig.statuses?.map((status, i) => [status, sig.results?.[i]]).sort(),
+  });
+  return sameJson(normalize(actual), normalize(expected));
+}
+
 function checkpointFor(defect) {
   return { id: `RV-${defect.id}`, review: { target: defect.targetTask } };
 }
@@ -50,7 +62,7 @@ function normalizeEvent(event, sequence) {
 }
 
 export class DefectLedger {
-  constructor({ report, sourcePath = null, runId = null, arrangement = null }) {
+  constructor({ report, sourcePath = null, runId = null, arrangement = null, mixed = false }) {
     if (!report || !Array.isArray(report.runs)) throw new Error('缺少验收报告，无法建立缺陷台账');
     this.arrangement = { ...(arrangement ?? buildCaseArrangement()) };
     this.state = {
@@ -64,7 +76,7 @@ export class DefectLedger {
         gitCommit: report.gitCommit ?? null,
       },
       arrangement: this.arrangement,
-      defects: extractDefects(report).map(defect => ({
+      defects: extractDefects(report, {mixed}).map(defect => ({
         ...defect,
         status: STATUS.DETECTED,
         failures: 0,
@@ -181,7 +193,7 @@ export class DefectLedger {
   }
 
   // 按条复验：逐用例比较实测签名与基线通过签名；重复失败或归属不清转入人工决策。
-  reverify(defectId, { verdict, signatures = null, note = '' } = {}) {
+  reverify(defectId, { verdict, signatures = null, note = '', measurement = null } = {}) {
     const defect = this.defect(defectId);
     if (![STATUS.ASSIGNED, STATUS.FAILED, STATUS.HUMAN].includes(defect.status)) {
       throw new Error(`${defectId} 当前状态为 ${defect.status}，不能复验`);
@@ -192,8 +204,13 @@ export class DefectLedger {
     const compared = signatures ?? this.signatureOf(defect, verdict);
     let effectiveVerdict = verdict;
     const expected = this.signatureOf(defect, 'passed');
-    const mismatched = Object.keys(expected).filter(tcId =>
-      expected[tcId] !== null && !sameJson(compared?.[tcId], expected[tcId]));
+    const mismatched = Object.keys(expected).filter(tcId => {
+      if (expected[tcId] === null) return false;
+      if (measurement && tcId === 'TC-LAST-SEAT') {
+        return !sameRaceOutcome(compared?.[tcId], expected[tcId]);
+      }
+      return !sameJson(compared?.[tcId], expected[tcId]);
+    });
     if (verdict === 'passed' && mismatched.length) {
       effectiveVerdict = 'failed';
     }
@@ -204,8 +221,8 @@ export class DefectLedger {
       tcId: item.tcId,
       round,
       sourceRunId: defect.sourceRunId,
-      sourceMode: defect.mode,
-      evidencePaths: [...item.evidencePaths],
+      sourceMode: measurement?.mode ?? defect.mode,
+      evidencePaths: [...(measurement?.paths[item.tcId] ?? item.evidencePaths)],
       observedSignature: compared?.[item.tcId] ?? null,
       expectedPassSignature: item.expectedPassSignature ?? null,
       fault: item.fault ?? null,

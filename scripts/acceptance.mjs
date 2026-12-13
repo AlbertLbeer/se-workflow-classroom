@@ -11,6 +11,8 @@ import { createRunId, runVerification } from '../case/verify/runner.mjs';
 import { runMode } from '../case/dev/run-modes.mjs';
 import { renderSummary } from '../case/dev/records.mjs';
 import { digest } from '../case/dev/workspace.mjs';
+import { measuredReview } from '../case/review/measured.mjs';
+import { briefing } from '../case/review/briefing.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const runId = createRunId();
@@ -157,10 +159,14 @@ async function accept() {
     await writeFile(join(output, mode+'.md'), renderSummary(record));
     report.dev[mode] = record.totals;
   }
-  console.log('重新采集三模式 API、浏览器、下载与截图证据');
-  const result = await runVerification({runId});
+  assert.ok(report.dev.layered.allHandoffBytes < report.dev.single.allHandoffBytes);
+  assert.equal(report.dev.layered.assertions, report.dev.single.assertions);
+  console.log('实测基线、名额对照、混合缺陷、仅剩窄屏缺陷、恢复版');
+  const result = await runVerification({runId, mode: 'acceptance'});
   assert.equal(result.demoVerdict, 'passed', result.demoVerdictReasons.join(' / '));
-  assert.deepEqual(result.runs.map(run => run.mode), ['baseline','defect-quota','defect-narrow']);
+  const measured = measuredReview(result);
+  await save('measured-review.json', measured);
+  report.measured = measured.stages;
   report.verification = result.runs.map(run => ({
     mode: run.mode, ...run.summaryCounts, failed: run.traceability.filter(row =>
       row.verdict === 'failed').map(row => row.tcId),
@@ -168,7 +174,7 @@ async function accept() {
   const files = await readdir(output, {recursive: true});
   report.screenshots = files.filter(name => name.endsWith('.png')).length;
   report.downloads = files.filter(name => name.endsWith('.csv')).length;
-  assert.equal(report.downloads, 3);
+  assert.equal(report.downloads, result.runs.length);
   for (const run of result.runs) {
     for (const row of run.traceability) {
       for (const path of row.evidencePaths) {
@@ -199,6 +205,8 @@ async function accept() {
     const replayed = await readFile(join(output, 'original-review', name), 'utf8');
     assert.deepEqual(JSON.parse(replayed), JSON.parse(saved));
   }
+  await writeFile(join(output, 'briefing.html'), briefing(report, measured));
+  console.log('课堂汇报页', join(output, 'briefing.html'));
 }
 
 try {

@@ -27,6 +27,9 @@ export function renderSummary(record) {
   lines.push('', '## 合计', '');
   lines.push(`- 模块派发 ${record.totals.dispatches} 次，任务 ${record.totals.tasks} 项，自检断言 ${record.totals.assertionsPassed}/${record.totals.assertions} 通过。`);
   lines.push(`- 交接包 ${record.totals.handoffPackages} 个，其中 ${record.totals.handoffsWithInputs} 个带文件输入，累计传递文件 ${record.totals.allHandoffFiles} 次。`);
+  if (record.totals.allHandoffBytes != null) {
+    lines.push(`- 交接文件正文累计 ${bytes(record.totals.allHandoffBytes)} 字节，按每次实际输入累加。`);
+  }
   lines.push(`- 最终交付文件 ${record.totals.moduleFiles} 个，合计 ${bytes(record.totals.moduleFileBytes)} 字节（模块证据文件）。`);
   lines.push('', '启动案例应用：`node case/app/server.mjs`，浏览器打开 http://127.0.0.1:8787/ 。', '');
   return lines.join('\n');

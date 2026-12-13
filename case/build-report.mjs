@@ -237,7 +237,7 @@ function handoffExhibit(run) {
     <p class="lead">示例取自分层模式 v2 的 D2-T1。主 DEV 把 D1 当前版本的文件、冻结契约、任务说明和边界一起交给报名 Worker；Worker 自检时 import 的正是这份 D1 文件。</p>
     <div class="handoff-layout">
       <div class="handoff-panel">
-        <header class="panel-head"><h3>D2-T1 · 报名提交与名额占用</h3>${badge('v2 · 8 个输入文件', 'blue')}</header>
+        <header class="panel-head"><h3>D2-T1 · 报名提交与名额占用</h3>${badge(`v2 · ${task.handoff.inputs.length} 个输入文件`, 'blue')}</header>
         ${instructionBlock(task.handoff)}
       </div>
       <div class="handoff-panel">

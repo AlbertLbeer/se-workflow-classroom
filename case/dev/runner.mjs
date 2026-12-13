@@ -202,8 +202,12 @@ async function buildHandoff({task, moduleId, revision, mode, job, workspace, ups
     for (const id of closure) {
       for (const file of taskById(id).files) paths.add(file);
     }
-    if (moduleId === 'D2') {
-      for (const file of upstream.evidence.files) paths.add(file.path);
+    if (upstream) {
+      if (!Array.isArray(task.upstreamFiles)) throw new Error(`${task.id} 未声明跨模块输入`);
+      for (const path of task.upstreamFiles) {
+        if (!upstreamPaths.has(path)) throw new Error(`${task.id} 缺少上游文件 ${path}`);
+        paths.add(path);
+      }
     }
     inputs = (await readWorkspaceFiles(workspace, {only: [...paths]})).map(file => ({
       ...file,
