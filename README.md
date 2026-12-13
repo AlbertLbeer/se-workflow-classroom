@@ -2,6 +2,8 @@
 
 ## 6 号交付与复现
 
+**课堂汇报**　[90 秒讲稿与答辩](docs/6号汇报提纲.md) · [一页实测图](case/records/verification/run-20261213-191356-51b9/briefing.png) · [混合缺陷台账](case/records/verification/run-20261213-191356-51b9/measured-review.json)。解压后打开 `case/records/verification/run-20261213-191356-51b9/briefing.html`，可查看三次复验与原始证据。最新一轮通过 97 项测试，混合缺陷从 3/6 逐步恢复至 6/6。
+
 完整解压后，在装有 Node.js 22+ 和 Edge / Chrome 的机器双击 `Start-Acceptance.cmd`，或运行 `node scripts/acceptance.mjs`。请先释放本机 8765、8787 端口。该入口会启动工作台和校园案例，重跑两种 DEV、独立验收与逐条核销，并输出本轮证据路径。
 
 [启动与复现](docs/6号部署与总验收.md) · [实测记录](docs/6号实测记录.md) · [迭代与组间对比](docs/6号迭代与组间对比.md)

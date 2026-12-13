@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CASE_ROOT } from '../verify/spec-map.mjs';
 import { taskById } from '../dev/tasks.mjs';
+import { EXPECTED_SIGNATURES } from '../verify/spec-map.mjs';
 
 export const DEFAULT_SOURCE = join(
   CASE_ROOT, 'records', 'verification', 'run-20261211-215820-65f6', 'verification-report.json',
@@ -61,12 +62,13 @@ function passSignatureIndex(runs) {
 }
 
 // 每个失败用例单独记录「实测签名 / 基线通过签名」，供按条复验逐项核对。
-export function extractDefects(report) {
+export function extractDefects(report, {mixed = false} = {}) {
   const passByTc = passSignatureIndex(report.runs);
   return Object.entries(DEFECT_CATALOG).map(([mode, meta]) => {
-    const run = report.runs.find(item => item.mode === mode);
+    const run = report.runs.find(item => item.mode === (mixed ? 'defect-mixed' : mode));
     if (!run) throw new Error(`验收报告缺少 ${mode} 模式，无法建立缺陷台账`);
-    const failed = (run.traceability ?? []).filter(row => row.verdict === 'failed');
+    const failed = (run.traceability ?? []).filter(row => row.verdict === 'failed' &&
+      (!mixed || EXPECTED_SIGNATURES[mode].expectedFailedCases.includes(row.tcId)));
     if (!failed.length) throw new Error(`${mode} 模式没有失败用例，无法建立缺陷台账`);
 
     const candidates = [...new Set(failed.map(row => row.fault?.task).filter(Boolean))];
@@ -85,7 +87,7 @@ export function extractDefects(report) {
     return {
       id: meta.id,
       title: meta.title,
-      mode,
+      mode: run.mode,
       category,
       categoryLabel: DEFECT_CATEGORIES[category],
       sourceRunId: report.runId,

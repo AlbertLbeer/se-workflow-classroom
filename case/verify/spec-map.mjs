@@ -145,6 +145,23 @@ export const EXPECTED_SIGNATURES = {
   },
 };
 
+EXPECTED_SIGNATURES.restored = EXPECTED_SIGNATURES.baseline;
+const quota = EXPECTED_SIGNATURES['defect-quota'];
+const narrow = EXPECTED_SIGNATURES['defect-narrow'];
+EXPECTED_SIGNATURES['defect-mixed'] = {
+  expectedProductVerdict: 'failed',
+  expectedFailedCases: [...quota.expectedFailedCases, ...narrow.expectedFailedCases],
+  assertMatch(run) {
+    // 各探针只排除另一已知缺陷的用例，额外失败仍然拦截。
+    const reasons = [quota, narrow].flatMap((check, index) => {
+      const other = index === 0 ? narrow : quota;
+      const traceability = run.traceability.filter(row => !other.expectedFailedCases.includes(row.tcId));
+      return check.assertMatch({...run, traceability}).reasons;
+    });
+    return {ok: reasons.length === 0, reasons};
+  },
+};
+
 export function acCodeOf(criterionText) {
   const match = /^(AC-0*[1-9]\d*)/.exec(String(criterionText ?? '').trim());
   return match ? match[1] : null;

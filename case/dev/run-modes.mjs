@@ -1,6 +1,6 @@
 // 两种执行模式共用同一套任务、自检与 Router；差异只在执行者结构。
 import assert from 'node:assert/strict';
-import {readFile, rm} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {createProjectRouter, dispatchModule, requestModuleChange, resolveModuleChange} from '../../project-router.mjs';
 import {importConfirmedSpec} from '../../travel-spec.mjs';
@@ -40,6 +40,7 @@ function summarizeTasks(moduleRuns) {
     owner: task.owner,
     handoff: task.handoff.kind,
     inputs: task.handoff.inputs.length,
+    inputBytes: task.handoff.inputs.reduce((n, file) => n + file.bytes, 0),
     contract: task.handoff.contractVersion,
     passed: task.delivery.selfCheck.passedCount,
     total: task.delivery.selfCheck.total,
@@ -61,6 +62,7 @@ function totalsOf(record, state) {
     handoffPackages: tasks.length,
     handoffsWithInputs: handoffs,
     allHandoffFiles: tasks.reduce((sum, task) => sum + task.inputs, 0),
+    allHandoffBytes: tasks.reduce((sum, task) => sum + task.inputBytes, 0),
     assertions: assertionTotal,
     assertionsPassed: assertionPassed,
     dispatches: state.events.filter(event => event.type === 'module_dispatched').length,
@@ -131,7 +133,9 @@ export async function runMode(mode) {
     change: null,
   };
 
-  const workRoot = fileURLToPath(new URL(`../.work/${mode}/`, import.meta.url));
+  const workBase = fileURLToPath(new URL('../.work/', import.meta.url));
+  await mkdir(workBase, {recursive: true});
+  const workRoot = await mkdtemp(fileURLToPath(new URL(`../.work/${mode}-`, import.meta.url)));
   const runner = createModuleRunner({mode, record, workRoot});
   let complete = false;
 

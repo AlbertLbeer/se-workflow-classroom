@@ -74,6 +74,7 @@ export const tasks = {
   D2: [
     {
       id: 'D2-T1',
+      upstreamFiles: ['modules/activity/quota-store.mjs', 'modules/activity/activity-service.mjs'],
       title: '报名提交与名额占用',
       owner: '报名管理 Worker · 报名登记',
       files: [
@@ -95,6 +96,7 @@ export const tasks = {
     },
     {
       id: 'D2-T2',
+      upstreamFiles: ['modules/activity/activity-service.mjs', 'data/seed.mjs'],
       title: '名单查询、CSV 与组织者鉴权',
       owner: '报名管理 Worker · 名单与导出',
       files: ['modules/registration/roster.mjs'],
@@ -111,6 +113,7 @@ export const tasks = {
     },
     {
       id: 'D2-T3',
+      upstreamFiles: ['public/index.html', 'public/app.js', 'public/style.css'],
       title: '报名与名单页面',
       owner: '报名管理 Worker · 页面交互',
       files: ['public/registration.js', 'public/registration.css'],
