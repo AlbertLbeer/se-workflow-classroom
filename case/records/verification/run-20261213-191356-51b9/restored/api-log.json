@@ -1,0 +1,724 @@
+{
+  "generatedAt": "2026-12-13T11:14:26.392Z",
+  "requests": [
+    {
+      "scenario": "TC-DISPLAY",
+      "startedAt": "2026-12-13T11:14:26.344Z",
+      "method": "GET",
+      "path": "/api/activities",
+      "user": null,
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 558,
+      "bomHex": "7b2261",
+      "payload": {
+        "activities": [
+          {
+            "id": "ACT-1001",
+            "title": "周末校园定向越野",
+            "startAt": "2026-12-19T09:00:00+08:00",
+            "capacity": 12,
+            "organizerId": "T1001",
+            "quota": {
+              "remaining": 10,
+              "capacity": 12,
+              "version": 2
+            }
+          },
+          {
+            "id": "ACT-1002",
+            "title": "开源软件工作坊",
+            "startAt": "2026-12-20T19:00:00+08:00",
+            "capacity": 2,
+            "organizerId": "T1001",
+            "quota": {
+              "remaining": 0,
+              "capacity": 2,
+              "version": 2
+            }
+          },
+          {
+            "id": "ACT-1003",
+            "title": "毕业季摄影分享",
+            "startAt": "2026-12-24T14:30:00+08:00",
+            "capacity": 30,
+            "organizerId": "T2002",
+            "quota": {
+              "remaining": 30,
+              "capacity": 30,
+              "version": 2
+            }
+          }
+        ],
+        "quotaVersion": 2
+      }
+    },
+    {
+      "scenario": "TC-DISPLAY",
+      "startedAt": "2026-12-13T11:14:26.347Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001",
+      "user": null,
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 177,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1001",
+        "title": "周末校园定向越野",
+        "startAt": "2026-12-19T09:00:00+08:00",
+        "capacity": 12,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 10,
+          "capacity": 12,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-LAST-SEAT",
+      "startedAt": "2026-12-13T11:14:26.352Z",
+      "method": "POST",
+      "path": "/api/activities",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": {
+        "title": "并发抢占最后一个名额",
+        "startAt": "2027-03-01T10:00:00+08:00",
+        "capacity": 1
+      },
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 180,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1004",
+        "title": "并发抢占最后一个名额",
+        "startAt": "2027-03-01T10:00:00+08:00",
+        "capacity": 1,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 1,
+          "capacity": 1,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-LAST-SEAT",
+      "startedAt": "2026-12-13T11:14:26.356Z",
+      "method": "POST",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "S-RACE-1",
+        "role": "student"
+      },
+      "requestBody": {
+        "studentId": "S-RACE-1"
+      },
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 343,
+      "bomHex": "7b2272",
+      "payload": {
+        "result": "reserved",
+        "remaining": 0,
+        "record": {
+          "id": "REG-0005",
+          "activityId": "ACT-1004",
+          "studentId": "S-RACE-1",
+          "registeredAt": "2026-12-13T11:14:26.358Z"
+        },
+        "activity": {
+          "id": "ACT-1004",
+          "title": "并发抢占最后一个名额",
+          "startAt": "2027-03-01T10:00:00+08:00",
+          "capacity": 1,
+          "organizerId": "T1001",
+          "quota": {
+            "remaining": 0,
+            "capacity": 1,
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "scenario": "TC-LAST-SEAT",
+      "startedAt": "2026-12-13T11:14:26.356Z",
+      "method": "POST",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "S-RACE-2",
+        "role": "student"
+      },
+      "requestBody": {
+        "studentId": "S-RACE-2"
+      },
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 237,
+      "bomHex": "7b2272",
+      "payload": {
+        "result": "full",
+        "remaining": 0,
+        "record": null,
+        "activity": {
+          "id": "ACT-1004",
+          "title": "并发抢占最后一个名额",
+          "startAt": "2027-03-01T10:00:00+08:00",
+          "capacity": 1,
+          "organizerId": "T1001",
+          "quota": {
+            "remaining": 0,
+            "capacity": 1,
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "scenario": "TC-LAST-SEAT",
+      "startedAt": "2026-12-13T11:14:26.359Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1004",
+      "user": null,
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 180,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1004",
+        "title": "并发抢占最后一个名额",
+        "startAt": "2027-03-01T10:00:00+08:00",
+        "capacity": 1,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 0,
+          "capacity": 1,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-LAST-SEAT",
+      "startedAt": "2026-12-13T11:14:26.359Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 151,
+      "bomHex": "7b2261",
+      "payload": {
+        "activityId": "ACT-1004",
+        "count": 1,
+        "rows": [
+          {
+            "id": "REG-0005",
+            "activityId": "ACT-1004",
+            "studentId": "S-RACE-1",
+            "registeredAt": "2026-12-13T11:14:26.358Z"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "TC-DUPLICATE",
+      "startedAt": "2026-12-13T11:14:26.362Z",
+      "method": "POST",
+      "path": "/api/activities",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": {
+        "title": "重复报名 API 验证活动",
+        "startAt": "2027-03-02T14:00:00+08:00",
+        "capacity": 3
+      },
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 179,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1004",
+        "title": "重复报名 API 验证活动",
+        "startAt": "2027-03-02T14:00:00+08:00",
+        "capacity": 3,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 3,
+          "capacity": 3,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-DUPLICATE",
+      "startedAt": "2026-12-13T11:14:26.364Z",
+      "method": "POST",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "2026801",
+        "role": "student"
+      },
+      "requestBody": {
+        "studentId": "2026801"
+      },
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 341,
+      "bomHex": "7b2272",
+      "payload": {
+        "result": "reserved",
+        "remaining": 2,
+        "record": {
+          "id": "REG-0005",
+          "activityId": "ACT-1004",
+          "studentId": "2026801",
+          "registeredAt": "2026-12-13T11:14:26.365Z"
+        },
+        "activity": {
+          "id": "ACT-1004",
+          "title": "重复报名 API 验证活动",
+          "startAt": "2027-03-02T14:00:00+08:00",
+          "capacity": 3,
+          "organizerId": "T1001",
+          "quota": {
+            "remaining": 2,
+            "capacity": 3,
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "scenario": "TC-DUPLICATE",
+      "startedAt": "2026-12-13T11:14:26.365Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 150,
+      "bomHex": "7b2261",
+      "payload": {
+        "activityId": "ACT-1004",
+        "count": 1,
+        "rows": [
+          {
+            "id": "REG-0005",
+            "activityId": "ACT-1004",
+            "studentId": "2026801",
+            "registeredAt": "2026-12-13T11:14:26.365Z"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "TC-DUPLICATE",
+      "startedAt": "2026-12-13T11:14:26.366Z",
+      "method": "POST",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "2026801",
+        "role": "student"
+      },
+      "requestBody": {
+        "studentId": "2026801"
+      },
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 241,
+      "bomHex": "7b2272",
+      "payload": {
+        "result": "duplicate",
+        "remaining": 2,
+        "record": null,
+        "activity": {
+          "id": "ACT-1004",
+          "title": "重复报名 API 验证活动",
+          "startAt": "2027-03-02T14:00:00+08:00",
+          "capacity": 3,
+          "organizerId": "T1001",
+          "quota": {
+            "remaining": 2,
+            "capacity": 3,
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "scenario": "TC-DUPLICATE",
+      "startedAt": "2026-12-13T11:14:26.367Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1004",
+      "user": null,
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 179,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1004",
+        "title": "重复报名 API 验证活动",
+        "startAt": "2027-03-02T14:00:00+08:00",
+        "capacity": 3,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 2,
+          "capacity": 3,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-DUPLICATE",
+      "startedAt": "2026-12-13T11:14:26.367Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1004/registrations",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 150,
+      "bomHex": "7b2261",
+      "payload": {
+        "activityId": "ACT-1004",
+        "count": 1,
+        "rows": [
+          {
+            "id": "REG-0005",
+            "activityId": "ACT-1004",
+            "studentId": "2026801",
+            "registeredAt": "2026-12-13T11:14:26.365Z"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "TC-FULL",
+      "startedAt": "2026-12-13T11:14:26.370Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1002",
+      "user": null,
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 171,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1002",
+        "title": "开源软件工作坊",
+        "startAt": "2026-12-20T19:00:00+08:00",
+        "capacity": 2,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 0,
+          "capacity": 2,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-FULL",
+      "startedAt": "2026-12-13T11:14:26.373Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1002/registrations",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 256,
+      "bomHex": "7b2261",
+      "payload": {
+        "activityId": "ACT-1002",
+        "count": 2,
+        "rows": [
+          {
+            "id": "REG-0003",
+            "activityId": "ACT-1002",
+            "studentId": "2026003",
+            "registeredAt": "2026-12-09T09:30:00.000Z"
+          },
+          {
+            "id": "REG-0004",
+            "activityId": "ACT-1002",
+            "studentId": "2026004",
+            "registeredAt": "2026-12-09T09:31:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "TC-FULL",
+      "startedAt": "2026-12-13T11:14:26.375Z",
+      "method": "POST",
+      "path": "/api/activities/ACT-1002/registrations",
+      "user": {
+        "id": "2026888",
+        "role": "student"
+      },
+      "requestBody": {
+        "studentId": "2026888"
+      },
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 228,
+      "bomHex": "7b2272",
+      "payload": {
+        "result": "full",
+        "remaining": 0,
+        "record": null,
+        "activity": {
+          "id": "ACT-1002",
+          "title": "开源软件工作坊",
+          "startAt": "2026-12-20T19:00:00+08:00",
+          "capacity": 2,
+          "organizerId": "T1001",
+          "quota": {
+            "remaining": 0,
+            "capacity": 2,
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "scenario": "TC-FULL",
+      "startedAt": "2026-12-13T11:14:26.377Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1002",
+      "user": null,
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 171,
+      "bomHex": "7b2269",
+      "payload": {
+        "id": "ACT-1002",
+        "title": "开源软件工作坊",
+        "startAt": "2026-12-20T19:00:00+08:00",
+        "capacity": 2,
+        "organizerId": "T1001",
+        "quota": {
+          "remaining": 0,
+          "capacity": 2,
+          "version": 2
+        }
+      }
+    },
+    {
+      "scenario": "TC-FULL",
+      "startedAt": "2026-12-13T11:14:26.377Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1002/registrations",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 256,
+      "bomHex": "7b2261",
+      "payload": {
+        "activityId": "ACT-1002",
+        "count": 2,
+        "rows": [
+          {
+            "id": "REG-0003",
+            "activityId": "ACT-1002",
+            "studentId": "2026003",
+            "registeredAt": "2026-12-09T09:30:00.000Z"
+          },
+          {
+            "id": "REG-0004",
+            "activityId": "ACT-1002",
+            "studentId": "2026004",
+            "registeredAt": "2026-12-09T09:31:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "TC-EXPORT",
+      "startedAt": "2026-12-13T11:14:26.380Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001/registrations",
+      "user": {
+        "id": "2026001",
+        "role": "student"
+      },
+      "requestBody": null,
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 100,
+      "bomHex": "7b2265",
+      "payload": {
+        "error": {
+          "code": "E_ROSTER_FORBIDDEN",
+          "message": "仅本活动组织者可以查看或导出名单"
+        }
+      }
+    },
+    {
+      "scenario": "TC-EXPORT",
+      "startedAt": "2026-12-13T11:14:26.384Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001/registrations.csv",
+      "user": {
+        "id": "2026001",
+        "role": "student"
+      },
+      "requestBody": null,
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 100,
+      "bomHex": "7b2265",
+      "payload": {
+        "error": {
+          "code": "E_ROSTER_FORBIDDEN",
+          "message": "仅本活动组织者可以查看或导出名单"
+        }
+      }
+    },
+    {
+      "scenario": "TC-EXPORT",
+      "startedAt": "2026-12-13T11:14:26.386Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001/registrations",
+      "user": {
+        "id": "T2002",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 100,
+      "bomHex": "7b2265",
+      "payload": {
+        "error": {
+          "code": "E_ROSTER_FORBIDDEN",
+          "message": "仅本活动组织者可以查看或导出名单"
+        }
+      }
+    },
+    {
+      "scenario": "TC-EXPORT",
+      "startedAt": "2026-12-13T11:14:26.387Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001/registrations.csv",
+      "user": {
+        "id": "T2002",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 100,
+      "bomHex": "7b2265",
+      "payload": {
+        "error": {
+          "code": "E_ROSTER_FORBIDDEN",
+          "message": "仅本活动组织者可以查看或导出名单"
+        }
+      }
+    },
+    {
+      "scenario": "TC-EXPORT",
+      "startedAt": "2026-12-13T11:14:26.388Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001/registrations",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "contentDisposition": null,
+      "bytes": 256,
+      "bomHex": "7b2261",
+      "payload": {
+        "activityId": "ACT-1001",
+        "count": 2,
+        "rows": [
+          {
+            "id": "REG-0001",
+            "activityId": "ACT-1001",
+            "studentId": "2026001",
+            "registeredAt": "2026-12-08T01:12:00.000Z"
+          },
+          {
+            "id": "REG-0002",
+            "activityId": "ACT-1001",
+            "studentId": "2026002",
+            "registeredAt": "2026-12-08T02:04:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "TC-EXPORT",
+      "startedAt": "2026-12-13T11:14:26.389Z",
+      "method": "GET",
+      "path": "/api/activities/ACT-1001/registrations.csv",
+      "user": {
+        "id": "T1001",
+        "role": "organizer"
+      },
+      "requestBody": null,
+      "status": 200,
+      "contentType": "text/csv; charset=utf-8",
+      "contentDisposition": "attachment; filename=\"ACT-1001-registrations.csv\"",
+      "bytes": 92,
+      "bomHex": "efbbbf",
+      "payload": "﻿学号,报名时间\r\n2026001,2026-12-08T01:12:00.000Z\r\n2026002,2026-12-08T02:04:00.000Z\r\n"
+    }
+  ]
+}
