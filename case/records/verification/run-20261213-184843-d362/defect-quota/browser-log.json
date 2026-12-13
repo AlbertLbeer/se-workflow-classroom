@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-13T10:48:55.916Z",
+  "steps": [
+    {
+      "stepName": "TC-DISPLAY (1440x1000)",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 8,
+      "responseCount": 8,
+      "downloads": []
+    },
+    {
+      "stepName": "TC-DUPLICATE (1440x1000)",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 14,
+      "responseCount": 14,
+      "downloads": []
+    },
+    {
+      "stepName": "TC-FULL (1440x1000)",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 8,
+      "responseCount": 8,
+      "downloads": []
+    },
+    {
+      "stepName": "TC-EXPORT (1440x1000)",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 11,
+      "responseCount": 11,
+      "downloads": [
+        {
+          "guid": "8ed7d463-0528-4f0c-a004-67014f798e48",
+          "suggestedFilename": "ACT-1001-registrations.csv",
+          "url": "blob:http://127.0.0.1:52702/6bd80500-335c-4ce9-a834-3a2ae0c53dff",
+          "state": "completed",
+          "filePath": "C:\\Users\\REDACTED\\AppData\\Local\\Temp\\campus-verify-dl-Qfn3tb\\ACT-1001-registrations.csv",
+          "receivedBytes": 92,
+          "totalBytes": 92
+        }
+      ]
+    },
+    {
+      "stepName": "TC-VIEWPORT student 1440x1000",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 11,
+      "responseCount": 11,
+      "downloads": []
+    },
+    {
+      "stepName": "TC-VIEWPORT organizer 1440x1000",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 10,
+      "responseCount": 10,
+      "downloads": []
+    },
+    {
+      "stepName": "TC-VIEWPORT student 390x844",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 11,
+      "responseCount": 11,
+      "downloads": []
+    },
+    {
+      "stepName": "TC-VIEWPORT organizer 390x844",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "unexpectedResponses": [],
+      "requestCount": 10,
+      "responseCount": 10,
+      "downloads": []
+    }
+  ],
+  "screenshots": [
+    "defect-quota/screenshots/tc-display-1440x1000.png",
+    "defect-quota/screenshots/tc-duplicate-1440x1000.png",
+    "defect-quota/screenshots/tc-full-1440x1000.png",
+    "defect-quota/screenshots/tc-export-1440x1000.png",
+    "defect-quota/screenshots/tc-viewport-student-1440x1000.png",
+    "defect-quota/screenshots/tc-viewport-result-1440x1000.png",
+    "defect-quota/screenshots/tc-viewport-organizer-1440x1000.png",
+    "defect-quota/screenshots/tc-viewport-student-390x844.png",
+    "defect-quota/screenshots/tc-viewport-result-390x844.png",
+    "defect-quota/screenshots/tc-viewport-organizer-390x844.png"
+  ],
+  "downloads": [
+    "defect-quota/downloads/ACT-1001-registrations.csv"
+  ]
+}

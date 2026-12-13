@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 号独立验收报告 · run-20261213-184843-d362</title>
+<style>
+:root{--ink:#1c2430;--muted:#606d82;--line:#e3e8f0;--canvas:#f2f5fa;--blue:#2457d6;--blue-soft:#eaf0ff;--green:#0f7b52;--green-soft:#e6f6ee;--red:#b42318;--red-soft:#fdecea;--amber:#8a5a00;--amber-soft:#fff4d6;--mono:"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14.5px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:12px;background:#f4f6fb;padding:1px 5px;border-radius:5px}
+.hero{background:linear-gradient(125deg,#0f203d,#1c3b73 55%,#2457d6);color:#fff;padding:30px 36px 26px}
+.hero-inner{max-width:1320px;margin:0 auto}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:12px}
+.hero h1{margin:10px 0 6px;font-size:28px}
+.hero p{margin:0;color:#d2dff7;max-width:860px}
+.hero-verdict{padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;background:#fff;color:var(--ink)}
+.hero-verdict.green{background:var(--green-soft);color:var(--green)}
+.hero-verdict.red{background:var(--red-soft);color:var(--red)}
+.hero-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:#dbe6fb}
+.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1320px;margin:0 auto;padding:9px 36px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px}
+.nav-inner a{color:#46536b;font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:24px 36px 60px}
+.section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:22px;box-shadow:0 10px 28px rgba(24,41,77,.05)}
+.section h2{margin:0 0 8px;font-size:20px}
+.section h3{margin:20px 0 10px;font-size:15.5px}
+.lead{margin:0 0 14px;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fbfcff}
+.kpi span{display:block;font-size:24px;font-weight:700;color:var(--blue)}
+.kpi p{margin:3px 0 0;font-weight:600}
+.kpi small{color:var(--muted);font-size:11.5px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#eef2f8;color:#46536b}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.badge.green-soft{background:#f2f8f5;color:var(--green)}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.callout{margin:12px 0;padding:12px 15px;border-radius:11px;background:var(--blue-soft);border:1px solid #cfdcff}
+.callout.warn{background:var(--amber-soft);border-color:#f3d58a;color:#664200}
+.callout.bad{background:var(--red-soft);border-color:#f2c1bd;color:#7a1c15}
+.note{margin-top:10px;padding:10px 12px;border-left:3px solid var(--blue);background:#f7f9fe;color:var(--muted);font-size:12.5px}
+.table-wrap{overflow-x:auto}
+.data{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px;margin:8px 0}
+.data th,.data td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.data thead th{background:#f7f9fd;color:var(--muted);font-size:11.8px}
+.data tr:last-child td{border-bottom:none}
+.trace-table tr.row-failed td{background:#fff8f7}
+.ev-cell{white-space:nowrap}
+.hash{font-family:var(--mono);font-size:11px;color:#5c697f;word-break:break-all}
+.code{margin:8px 0 0;padding:10px 12px;border-radius:9px;background:#f7f9fc;border:1px solid var(--line);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-word}
+.diff{margin:6px 0 10px;padding:10px 12px;border-radius:9px;background:#0f1b2d;color:#d8e2f2;font-family:var(--mono);font-size:11.8px;line-height:1.5;overflow-x:auto}
+.diff span{display:block;white-space:pre}
+.diff-add{color:#a6f2c4;background:rgba(35,134,54,.24)}
+.diff-del{color:#ffb7b0;background:rgba(248,81,73,.2)}
+.fail-list{display:grid;gap:14px}
+.fail-card{border:1px solid #f2c1bd;background:#fffaf9;border-radius:13px;padding:15px 17px}
+.fail-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.fail-card h3{margin:8px 0 10px;font-size:16px}
+.fail-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.fail-grid p{margin:4px 0}
+.warn-note{padding:6px 10px;border-radius:8px;background:var(--amber-soft);color:#664200;font-size:12.5px}
+.fail-shots{display:grid;gap:10px}
+.shot-mini,.shot-card{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fcfdff}
+.shot-mini img,.shot-card img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;background:#eef2f8;cursor:zoom-in}
+.shot-mini figcaption,.shot-card figcaption{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 10px;font-size:12px;border-top:1px solid var(--line)}
+.shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:10px 0 14px}
+.mode-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.eyebrow{margin:0;color:var(--muted);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.mode-head h2{margin:3px 0 0}
+.compat-strip{margin:12px 0;padding:10px 12px;border-radius:9px;background:#f7f9fd;border:1px solid var(--line);font-size:13px}
+.patch-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcff;margin-bottom:10px}
+.patch-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-bottom:6px}
+details.nested{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+details.nested>summary{cursor:pointer;padding:8px 12px;background:#f7f9fd;color:var(--blue);font-weight:600;font-size:12.5px}
+.router-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+.router-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fcfdff}
+.router-card h4{margin:0 0 8px}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.cleanup-list{display:flex;gap:16px;flex-wrap:wrap;list-style:none;padding:0;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+footer{max-width:1320px;margin:0 auto;padding:0 36px 36px;color:var(--muted);font-size:12px}
+.lightbox{position:fixed;inset:0;z-index:99;background:rgba(12,20,35,.82);display:none;align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox-card{background:#fff;border-radius:14px;max-width:94vw;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.lightbox-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.lightbox-body{overflow:auto;padding:12px;background:#eef2f8}
+.lightbox-body img{display:block;max-width:100%;height:auto;margin:0 auto}
+.lightbox-close{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+@media (max-width:900px){
+  .kpis,.fail-grid{grid-template-columns:1fr}
+  .hero,main,.nav-inner,footer{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div>
+        <span class="tag">4 号独立测试与视觉审查 · 离线报告</span>
+        <h1>校园活动报名 · 基线与最小缺陷对照验收</h1>
+        <p>同一套黑盒 API 与无头浏览器探针在基线、名额边界缺陷版（D1-T1）、窄屏遮挡缺陷版（D2-T3）上的独立验收结果与可追溯证据。</p>
+      </div>
+      <span class="hero-verdict green">整轮复现：PASSED</span>
+    </div>
+    <div class="hero-meta">
+      <span>Run ID：<strong>run-20261213-184843-d362</strong></span>
+      <span>规格：SPEC-CAMPUS v1.0</span>
+      <span>实测契约：quota.v2</span>
+      <span>基线提交：无 Git 记录</span>
+      <span>浏览器：Edg/159.0.4402.55</span>
+      <span>时间：2026-12-13 18:48:48</span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav"><div class="nav-inner">
+  <a href="#overview">总览</a>
+  <a href="#failures">失败定位</a>
+  <a href="#mode-baseline">baseline</a><a href="#mode-defect-quota">defect-quota</a><a href="#mode-defect-narrow">defect-narrow</a>
+  <a href="evidence.md" target="_blank">evidence.md</a>
+  <a href="verification-report.json" target="_blank">verification-report.json</a>
+</div></nav>
+
+<main>
+  <section id="overview" class="section">
+    <h2>整轮执行总览</h2>
+    <div class="kpis">
+      <div class="kpi"><span>3</span><p>已执行模式</p><small>all</small></div>
+      <div class="kpi"><span>PASSED</span><p>整轮复现判定</p><small>baseline 全量通过，defect-quota 与 defect-narrow 均精准触发预期失败签名，所有证据完整且临时目录已清理</small></div>
+      <div class="kpi"><span>15/18</span><p>固定用例通过数</p><small>失败 3 · 未测 0</small></div>
+      <div class="kpi"><span>已全清</span><p>工作区与浏览器清理</p><small>case/.work 与临时目录</small></div>
+    </div>
+    
+    
+    <div class="callout "><strong>判定说明：</strong>baseline 全量通过，defect-quota 与 defect-narrow 均精准触发预期失败签名，所有证据完整且临时目录已清理</div>
+    <div class="compat-strip"><strong>规格与实测契约：</strong>规格文档保留 <code>quota.v1</code>，当前被测实现为 <code>quota.v2</code>；v2 字段兼容检查单列，不改写 AC-01 页面语义。</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>模式</th><th>说明</th><th>产品判定</th><th>预期签名</th><th>v2 兼容</th><th>用例统计</th><th>环境清理</th></tr></thead>
+        <tbody><tr>
+      <td><a href="#mode-baseline"><code>baseline</code></a></td>
+      <td>基线版本（无缺陷补丁）</td>
+      <td><span class="badge green">passed</span></td>
+      <td><span class="badge green">匹配</span></td>
+      <td>通过</td>
+      <td>6 通过 / 0 失败 / 0 未测</td>
+      <td><span class="badge green-soft">已清理</span></td>
+    </tr><tr>
+      <td><a href="#mode-defect-quota"><code>defect-quota</code></a></td>
+      <td>名额边界缺陷版（D1-T1 · quota-store.mjs）</td>
+      <td><span class="badge red">failed</span></td>
+      <td><span class="badge green">匹配</span></td>
+      <td>通过</td>
+      <td>4 通过 / 2 失败 / 0 未测</td>
+      <td><span class="badge green-soft">已清理</span></td>
+    </tr><tr>
+      <td><a href="#mode-defect-narrow"><code>defect-narrow</code></a></td>
+      <td>窄屏遮挡缺陷版（D2-T3 · registration.css）</td>
+      <td><span class="badge red">failed</span></td>
+      <td><span class="badge green">匹配</span></td>
+      <td>通过</td>
+      <td>5 通过 / 1 失败 / 0 未测</td>
+      <td><span class="badge green-soft">已清理</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="failures" class="section">
+    <h2>失败用例与责任定位速览</h2>
+    <p class="lead">按失败用例直接展开症状、责任代码位置（任务 / 文件 / 函数或选择器）、根因与对应截图/日志，便于 5 号直接复核。</p>
+    <div class="fail-list"><article class="fail-card">
+      <header class="fail-head">
+        <div>
+          <span class="badge blue">defect-quota</span>
+          <span class="badge red">TC-LAST-SEAT</span>
+          <span class="badge">AC-02</span><span class="badge">BND-3</span>
+        </div>
+        <span class="fault-chip">责任定位：<code>D1-T1 · modules/activity/quota-store.mjs · reserve()</code></span>
+      </header>
+      <h3>两人并发争抢最后一个名额</h3>
+      <div class="fail-grid">
+        <div>
+          <p><strong>症状：</strong>容量 1 活动并发抢座出现 2 次 reserved，remaining=-1，名单增至 2 条</p>
+          <p><strong>期望：</strong>恰好 1 次 201/reserved 与 1 次 200/full，最终 remaining=0，名单恰 1 条且学号等于胜者</p>
+          <p><strong>实测：</strong>并发响应 [201/reserved, 201/reserved]，最终 remaining=-1，名单 2 条 (S-RACE-1, S-RACE-2)</p>
+          <p><strong>根因：</strong>quota-store.mjs reserve() 容量满额边界判断失效（容量 1 被两名并发请求同时占用导致超卖）</p>
+          
+          <div class="patch-box"><p class="muted">最小缺陷补丁（modules/activity/quota-store.mjs）</p><pre class="diff"><span class="diff-del">- if (row.reserved.size &gt;= row.capacity) return {result: &#39;full&#39;, remaining: 0};</span><span class="diff-add">+ if (row.reserved.size &gt; row.capacity) return {result: &#39;full&#39;, remaining: 0};</span></pre></div>
+          <div class="links">
+            <a href="defect-quota/api-log.json" target="_blank">api-log.json</a>
+            <a href="#mode-defect-quota">跳转到 defect-quota 完整追溯</a>
+          </div>
+        </div>
+        <div class="fail-shots">
+          <p class="muted">本失败项为接口/状态断言，完整请求与响应日志见左侧链接。</p>
+        </div>
+      </div>
+    </article><article class="fail-card">
+      <header class="fail-head">
+        <div>
+          <span class="badge blue">defect-quota</span>
+          <span class="badge red">TC-FULL</span>
+          <span class="badge">AC-04</span><span class="badge">PG-1</span>
+        </div>
+        <span class="fault-chip">责任定位：<code>D1-T1 · modules/activity/quota-store.mjs · reserve()</code></span>
+      </header>
+      <h3>满员活动拒绝新增报名与按钮禁用态</h3>
+      <div class="fail-grid">
+        <div>
+          <p><strong>症状：</strong>已满员活动 ACT-1002（remaining=0）被越界请求写入：HTTP 201/reserved，remaining=-1，名单增至 3 条</p>
+          <p><strong>期望：</strong>返回 200/full 且 record=null，remaining 保持 0，名单保持 2 条不变；按钮 disabled=true 且显示「名额已满」，余量标签为「剩余 0 / 2」</p>
+          <p><strong>实测：</strong>前置名单=2/remaining=0；越界请求响应 201/reserved，随后 remaining=-1，名单 3 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」</p>
+          <p><strong>根因：</strong>quota-store.mjs reserve() 满员条件未拦截 reserved.size === capacity 的越界请求</p>
+          
+          <div class="patch-box"><p class="muted">最小缺陷补丁（modules/activity/quota-store.mjs）</p><pre class="diff"><span class="diff-del">- if (row.reserved.size &gt;= row.capacity) return {result: &#39;full&#39;, remaining: 0};</span><span class="diff-add">+ if (row.reserved.size &gt; row.capacity) return {result: &#39;full&#39;, remaining: 0};</span></pre></div>
+          <div class="links">
+            <a href="defect-quota/api-log.json" target="_blank">api-log.json</a><a href="defect-quota/browser-log.json" target="_blank">browser-log.json</a>
+            <a href="#mode-defect-quota">跳转到 defect-quota 完整追溯</a>
+          </div>
+        </div>
+        <div class="fail-shots">
+          <figure class="shot-mini">
+            <img src="defect-quota/screenshots/tc-full-1440x1000.png" alt="defect-quota/screenshots/tc-full-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-full-1440x1000.png" data-zoom-caption="defect-quota · TC-FULL · tc-full-1440x1000.png">
+            <figcaption><a href="defect-quota/screenshots/tc-full-1440x1000.png" target="_blank">tc-full-1440x1000.png</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </article><article class="fail-card">
+      <header class="fail-head">
+        <div>
+          <span class="badge blue">defect-narrow</span>
+          <span class="badge red">TC-VIEWPORT</span>
+          <span class="badge">BND-4</span><span class="badge">PG-1</span><span class="badge">PG-2</span>
+        </div>
+        <span class="fault-chip">责任定位：<code>D2-T3 · public/registration.css · .registration-actions::after</code></span>
+      </header>
+      <h3>桌面 1440×1000 与窄屏 390×844 交互可点与布局检查</h3>
+      <div class="fail-grid">
+        <div>
+          <p><strong>症状：</strong>390×844 窄屏下学生报名按钮中心 (195, 679.9) 被 .registration-actions::after 遮挡，真实指针点击后 POST /registrations 请求数为 0 且无成功反馈（1440×1000 桌面对照正常）</p>
+          <p><strong>期望：</strong>双视口均无水平溢出、按钮中心命中有效、点击后发起 1 次 POST 并展示成功反馈、组织者页可导出</p>
+          <p><strong>实测：</strong>桌面 1440×1000: passed=true(POST=1, overflow=0px)；窄屏 390×844: passed=false(occluded=true, hit=.registration-actions::after, POST=0, overflow=0px)</p>
+          <p><strong>根因：</strong>窄屏样式 (@media max-width: 520px) 中 .registration-actions::after 拦截了学生报名按钮中心坐标的指针事件</p>
+          
+          <div class="patch-box"><p class="muted">最小缺陷补丁（public/registration.css）</p><pre class="diff"><span class="diff-del">-   .registration-actions .btn { width: 100%; }</span><span class="diff-add">+   .registration-actions { position: relative; }</span><span class="diff-add">+   .registration-actions .btn { width: 100%; }</span><span class="diff-add">+   .registration-actions::after {</span><span class="diff-add">+     content: &#39;&#39;;</span><span class="diff-add">+     position: absolute;</span><span class="diff-add">+     top: 0;</span><span class="diff-add">+     left: 0;</span><span class="diff-add">+     right: 0;</span><span class="diff-add">+     height: 36px;</span><span class="diff-add">+     z-index: 5;</span><span class="diff-add">+     border-radius: 9px;</span><span class="diff-add">+     background: rgba(255, 244, 214, 0.48);</span><span class="diff-add">+     border: 1.5px dashed rgba(180, 35, 24, 0.72);</span><span class="diff-add">+     pointer-events: auto;</span><span class="diff-add">+   }</span></pre></div>
+          <div class="links">
+            <a href="defect-narrow/browser-log.json" target="_blank">browser-log.json</a>
+            <a href="#mode-defect-narrow">跳转到 defect-narrow 完整追溯</a>
+          </div>
+        </div>
+        <div class="fail-shots">
+          <figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" alt="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-student-1440x1000.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a></figcaption>
+          </figure><figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" alt="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-result-1440x1000.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a></figcaption>
+          </figure><figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" alt="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-organizer-1440x1000.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></figcaption>
+          </figure><figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-student-390x844.png" alt="defect-narrow/screenshots/tc-viewport-student-390x844.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-student-390x844.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-student-390x844.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a></figcaption>
+          </figure><figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" alt="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-student-390x844-annotated.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" target="_blank">tc-viewport-student-390x844-annotated.png</a></figcaption>
+          </figure><figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-result-390x844.png" alt="defect-narrow/screenshots/tc-viewport-result-390x844.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-result-390x844.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-result-390x844.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a></figcaption>
+          </figure><figure class="shot-mini">
+            <img src="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" alt="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" data-zoom-caption="defect-narrow · TC-VIEWPORT · tc-viewport-organizer-390x844.png">
+            <figcaption><a href="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </article></div>
+  </section>
+
+  <section id="mode-baseline" class="section mode-section">
+    <header class="mode-head">
+      <div>
+        <p class="eyebrow">被测模式 · baseline</p>
+        <h2>基线版本（无缺陷补丁）</h2>
+      </div>
+      <div class="badges">
+        <span class="badge green">产品判定：passed</span>
+        <span class="badge green">预期签名匹配</span>
+        <span class="badge blue">通过 6/6</span>
+        <span class="badge green-soft">环境已清理</span>
+      </div>
+    </header>
+    
+    <div class="compat-strip"><strong>quota.v2 兼容检查：</strong>通过 — GET /api/activities 返回 quotaVersion = 2(✓)，ACT-1001 quota 包含 { remaining, capacity, version: 2 }(✓)</div>
+
+    <h3>1. 基线补丁与文件摘要</h3>
+    <p class="muted">纯净基线副本（未打补丁）。</p>
+    <details class="nested"><summary>展开被测文件 SHA-256 摘要（15 个文件）</summary>
+        <table class="data"><thead><tr><th>文件</th><th>字节</th><th>SHA-256</th></tr></thead>
+        <tbody><tr><td><code>data/seed-registrations.mjs</code></td><td>570</td><td class="hash">sha256:1898d71667c00c94e79af28e4bb99519760ba5aea963c97eee35ef343d104000</td></tr><tr><td><code>data/seed.mjs</code></td><td>593</td><td class="hash">sha256:5f51aa42a4c48af29632e9b35e201dfb6f3765bade2cd3bfb74379e865224b30</td></tr><tr><td><code>modules/activity/activity-service.mjs</code></td><td>3132</td><td class="hash">sha256:815a76e241d6bd25dbada2d40e0aeb69270b3a839b441af8b8df398b65179283</td></tr><tr><td><code>modules/activity/quota-store.mjs</code></td><td>2472</td><td class="hash">sha256:398a2ffb786acf0084a6623ae8a65f8643583849a4320b880e9799284ebe7aca</td></tr><tr><td><code>modules/activity/routes.mjs</code></td><td>1427</td><td class="hash">sha256:61ea71a9b78829ba659299607afe2a36f3ce53f1210dfc69ab437c0b08ef41ca</td></tr><tr><td><code>modules/registration/index.mjs</code></td><td>816</td><td class="hash">sha256:39ffcb1323212a3cc5e8c6a5683def916b1fa54467c09229e7f402040df9e5e5</td></tr><tr><td><code>modules/registration/registration-service.mjs</code></td><td>1240</td><td class="hash">sha256:6f5965d5027cc4939870b7e3f34074198a971c44f1b8464af39a99079ea6743e</td></tr><tr><td><code>modules/registration/roster.mjs</code></td><td>1351</td><td class="hash">sha256:b60a553a168591fd8e118a19ac6b1b15a6834c5f19c995e481d1aa8a6ee6f96c</td></tr><tr><td><code>modules/registration/routes.mjs</code></td><td>2059</td><td class="hash">sha256:f73a56f7001b2ee1bdb6e946b39d4a928be0dca67e3c51346510e998d1b7ee28</td></tr><tr><td><code>public/app.js</code></td><td>8666</td><td class="hash">sha256:eb0f42e0a944b6bfedf118ded7f140a9023e81e2c0439fd677aebbecef1e6a2d</td></tr><tr><td><code>public/index.html</code></td><td>2469</td><td class="hash">sha256:932cce0ede1e70c54ebcd3f4d2d3c5356df28dbfb4f39ca54ce1d66d5bda1c21</td></tr><tr><td><code>public/registration.css</code></td><td>1861</td><td class="hash">sha256:846a6542da7c83bd72ab50580a1efadc2abb8ecd1fa32a41d08414cac7a2f97c</td></tr><tr><td><code>public/registration.js</code></td><td>7006</td><td class="hash">sha256:ff87e744836f0fa02ba743fedba540cf09f16ac2b4ebc4ec3ab2364bacf275aa</td></tr><tr><td><code>public/style.css</code></td><td>7546</td><td class="hash">sha256:91b747a3b2afdd2817b19c643b11651b7dc3d77136f9438d84687dc484395916</td></tr><tr><td><code>server.mjs</code></td><td>6410</td><td class="hash">sha256:e4fadc8e05d086e81a51d71fe1bbeb4f1dc64c228dc9cf8c19e7983df1a822a6</td></tr></tbody></table>
+      </details>
+
+    <h3>2. 需求与固定用例追溯（Requirement / AC / BND / PG → TC → Task）</h3>
+    <div class="table-wrap">
+      <table class="data trace-table">
+        <thead><tr><th>固定用例</th><th>AC / BND / PG</th><th>模块 / 任务</th><th>操作与期望</th><th>实测</th><th>判定</th><th>症状 / 责任 / 根因</th><th>证据</th></tr></thead>
+        <tbody><tr class="row-passed">
+      <td><code>TC-DISPLAY</code><div class="muted small">活动列表与详情展示（PG-1 与 API 一致性）</div></td>
+      <td>AC-01、PG-1</td>
+      <td>D1 / D1-T2 / D1-T3</td>
+      <td><div>GET /api/activities 与 GET /api/activities/ACT-1001 核对列表、详情及 quota.v2 字段；浏览器 PG-1 桌面端打开 ACT-1001 详情页，核对标题、开始时间与剩余/总名额与 API 一致</div><div class="muted small">期望：HTTP 200，ACT-1001 标题为「周末校园定向越野」、remaining=10、capacity=12、quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12</div></td>
+      <td>API 返回 周末校园定向越野（2026-12-19T09:00:00+08:00），剩余 10/12，quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12（截图 baseline/screenshots/tc-display-1440x1000.png）</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="baseline/api-log.json" target="_blank">api-log.json</a><br><a href="baseline/browser-log.json" target="_blank">browser-log.json</a><br><a href="baseline/screenshots/tc-display-1440x1000.png" target="_blank">tc-display-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-LAST-SEAT</code><div class="muted small">两人并发争抢最后一个名额</div></td>
+      <td>AC-02、BND-3</td>
+      <td>D1 / D2 / D1-T1 / D2-T1</td>
+      <td><div>组织者创建容量 1 的活动 ACT-1004，两名学生 S-RACE-1 与 S-RACE-2 并发 POST 报名</div><div class="muted small">期望：恰好 1 次 201/reserved 与 1 次 200/full，最终 remaining=0，名单恰 1 条且学号等于胜者</div></td>
+      <td>并发响应 [201/reserved, 200/full]，最终 remaining=0，名单 1 条 (S-RACE-1)</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="baseline/api-log.json" target="_blank">api-log.json</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-DUPLICATE</code><div class="muted small">同一学生重复报名同一活动</div></td>
+      <td>AC-03、PG-1</td>
+      <td>D2 / D2-T1 / D2-T3</td>
+      <td><div>在容量 3 新活动 ACT-1004 中，同一学生 2026801 连续两次 POST 报名；桌面端学生 2026821 在新活动 ACT-1004(容量 3) 真实指针连点两次「提交报名」</div><div class="muted small">期望：首次 201/reserved (remaining=2)，第二次 200/duplicate (record=null, remaining=2)，名单前后均为 1 条且内容相同；第 1 次成功余量变 2/3，第 2 次提示「你已报过该活动，本次未重复写入记录。」，名单保持 1 条</div></td>
+      <td>首次 201/reserved，第二次 200/duplicate，remaining=2，名单前后=1-&gt;1；两次真实点击触发 2 次 POST，页面提示「你已报过该活动，本次未重复写入记录。」，余量「剩余 2 / 3」，名单 1 条</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="baseline/api-log.json" target="_blank">api-log.json</a><br><a href="baseline/browser-log.json" target="_blank">browser-log.json</a><br><a href="baseline/screenshots/tc-duplicate-1440x1000.png" target="_blank">tc-duplicate-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-FULL</code><div class="muted small">满员活动拒绝新增报名与按钮禁用态</div></td>
+      <td>AC-04、PG-1</td>
+      <td>D1 / D2 / D1-T1 / D2-T1 / D2-T3</td>
+      <td><div>新实例确认 ACT-1002 名单 2 条、remaining=0 后，未报名学生 2026888 发出首个越界 POST 报名；浏览器 PG-1 打开已满员活动 ACT-1002，核对按钮禁用态与「名额已满」文案</div><div class="muted small">期望：返回 200/full 且 record=null，remaining 保持 0，名单保持 2 条不变；按钮 disabled=true 且显示「名额已满」，余量标签为「剩余 0 / 2」</div></td>
+      <td>前置名单=2/remaining=0；越界请求响应 200/full，随后 remaining=0，名单 2 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="baseline/api-log.json" target="_blank">api-log.json</a><br><a href="baseline/browser-log.json" target="_blank">browser-log.json</a><br><a href="baseline/screenshots/tc-full-1440x1000.png" target="_blank">tc-full-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-EXPORT</code><div class="muted small">组织者导出真实 CSV 与非本活动组织者鉴权</div></td>
+      <td>AC-05、PG-2、BND-1</td>
+      <td>D2 / D2-T2 / D2-T3</td>
+      <td><div>校验学生与非本活动组织者 T2002 请求名单/CSV 均被拒 (403 x4)，及 T1001 API 导出结果；T1001 在 PG-2 ACT-1001 名单页真实点击「导出 CSV」，并通过 CDP Browser.setDownloadBehavior 校验落盘 CSV</div><div class="muted small">期望：4 次越权请求均返回 403；T1001 名单 200 且 CSV 含 EF BB BF BOM、表头「学号,报名时间」及 2 条匹配记录；Toast 为「已导出 2 条报名记录。」，下载事件 completed，CSV 以 EF BB BF 开头、表头「学号,报名时间」、2 行数据与 API 一致</div></td>
+      <td>越权状态=[学生读取名单:403, 学生导出 CSV:403, 非本活动组织者 T2002 读取名单:403, 非本活动组织者 T2002 导出 CSV:403]；T1001 名单=200(2条)，CSV=200(BOM=true, 行=2)；Toast「已导出 2 条报名记录。」，下载 state=completed (92B, BOM=true)，表头=学号,报名时间，数据行=2/2（已归档 baseline/downloads/ACT-1001-registrations.csv）</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="baseline/api-log.json" target="_blank">api-log.json</a><br><a href="baseline/browser-log.json" target="_blank">browser-log.json</a><br><a href="baseline/screenshots/tc-export-1440x1000.png" target="_blank">tc-export-1440x1000.png</a><br><a href="baseline/downloads/ACT-1001-registrations.csv" target="_blank">ACT-1001-registrations.csv</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-VIEWPORT</code><div class="muted small">桌面 1440×1000 与窄屏 390×844 交互可点与布局检查</div></td>
+      <td>BND-4、PG-1、PG-2</td>
+      <td>D1 / D2 / D1-T3 / D2-T3</td>
+      <td><div>在 1440×1000 与 390×844 视口执行学生活动页、真实指针点击、结果态及组织者名单页检查</div><div class="muted small">期望：双视口均无水平溢出、按钮中心命中有效、点击后发起 1 次 POST 并展示成功反馈、组织者页可导出</div></td>
+      <td>桌面 1440×1000: passed=true(POST=1, overflow=0px)；窄屏 390×844: passed=true(occluded=false, hit=.btn.btn-solid, POST=1, overflow=0px)</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="baseline/browser-log.json" target="_blank">browser-log.json</a><br><a href="baseline/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a><br><a href="baseline/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a><br><a href="baseline/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a><br><a href="baseline/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a><br><a href="baseline/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a><br><a href="baseline/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+    </tr></tbody>
+      </table>
+    </div>
+
+    <h3>3. 双视口截图与视觉遥测</h3>
+    <div class="shot-grid"><figure class="shot-card">
+        <img src="baseline/screenshots/tc-display-1440x1000.png" alt="baseline/screenshots/tc-display-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-display-1440x1000.png" data-zoom-caption="baseline · tc-display-1440x1000.png">
+        <figcaption>
+          <code>tc-display-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-display-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-duplicate-1440x1000.png" alt="baseline/screenshots/tc-duplicate-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-duplicate-1440x1000.png" data-zoom-caption="baseline · tc-duplicate-1440x1000.png">
+        <figcaption>
+          <code>tc-duplicate-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-duplicate-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-full-1440x1000.png" alt="baseline/screenshots/tc-full-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-full-1440x1000.png" data-zoom-caption="baseline · tc-full-1440x1000.png">
+        <figcaption>
+          <code>tc-full-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-full-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-export-1440x1000.png" alt="baseline/screenshots/tc-export-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-export-1440x1000.png" data-zoom-caption="baseline · tc-export-1440x1000.png">
+        <figcaption>
+          <code>tc-export-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-export-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-viewport-student-1440x1000.png" alt="baseline/screenshots/tc-viewport-student-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-viewport-student-1440x1000.png" data-zoom-caption="baseline · tc-viewport-student-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-student-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-viewport-student-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-viewport-result-1440x1000.png" alt="baseline/screenshots/tc-viewport-result-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-viewport-result-1440x1000.png" data-zoom-caption="baseline · tc-viewport-result-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-result-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-viewport-result-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-viewport-organizer-1440x1000.png" alt="baseline/screenshots/tc-viewport-organizer-1440x1000.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-viewport-organizer-1440x1000.png" data-zoom-caption="baseline · tc-viewport-organizer-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-organizer-1440x1000.png</code>
+          <a href="baseline/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-viewport-student-390x844.png" alt="baseline/screenshots/tc-viewport-student-390x844.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-viewport-student-390x844.png" data-zoom-caption="baseline · tc-viewport-student-390x844.png">
+        <figcaption>
+          <code>tc-viewport-student-390x844.png</code>
+          <a href="baseline/screenshots/tc-viewport-student-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-viewport-result-390x844.png" alt="baseline/screenshots/tc-viewport-result-390x844.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-viewport-result-390x844.png" data-zoom-caption="baseline · tc-viewport-result-390x844.png">
+        <figcaption>
+          <code>tc-viewport-result-390x844.png</code>
+          <a href="baseline/screenshots/tc-viewport-result-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="baseline/screenshots/tc-viewport-organizer-390x844.png" alt="baseline/screenshots/tc-viewport-organizer-390x844.png" class="zoomable" data-zoom-src="baseline/screenshots/tc-viewport-organizer-390x844.png" data-zoom-caption="baseline · tc-viewport-organizer-390x844.png">
+        <figcaption>
+          <code>tc-viewport-organizer-390x844.png</code>
+          <a href="baseline/screenshots/tc-viewport-organizer-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure></div>
+    <div class="table-wrap">
+      <table class="data"><thead><tr><th>视口</th><th>页面</th><th>控件选择器</th><th>字号 (px)</th><th>估算对比度</th><th>说明 / 无法合成原因</th><th>截图</th></tr></thead>
+      <tbody><tr>
+    <td>1440x1000</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .btn-solid</code></td>
+    <td>13.5</td>
+    <td>6.16</td>
+    <td>基于计算前景色 rgb(255, 255, 255) 与合成背景色 rgb(36, 87, 214) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .inline-message.is-ok</code></td>
+    <td>13</td>
+    <td>5.28</td>
+    <td>基于计算前景色 rgb(15, 123, 82) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-2</td>
+    <td><code>.roster th</code></td>
+    <td>12</td>
+    <td>4.43</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(247, 249, 253) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-2</td>
+    <td><code>[data-export]</code></td>
+    <td>13.5</td>
+    <td>4.67</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .btn-solid</code></td>
+    <td>13.5</td>
+    <td>6.16</td>
+    <td>基于计算前景色 rgb(255, 255, 255) 与合成背景色 rgb(36, 87, 214) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .inline-message.is-ok</code></td>
+    <td>13</td>
+    <td>5.28</td>
+    <td>基于计算前景色 rgb(15, 123, 82) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-2</td>
+    <td><code>.roster th</code></td>
+    <td>12.5</td>
+    <td>4.43</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(247, 249, 253) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-2</td>
+    <td><code>[data-export]</code></td>
+    <td>13.5</td>
+    <td>4.67</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="baseline/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+  </tr></tbody></table>
+    </div><p class="note">对比度估算与边缘单点失配仅供参考，留待人工结合上方原图与标注图复核，不直接判通过/失败。</p>
+
+    <h3>4. Router 模块验收映射</h3>
+    <div class="router-grid">
+    <div class="router-card">
+      <h4>模块 D1 · Router acceptance[]</h4>
+      <table class="data">
+        <thead><tr><th>规格原文 (criterion)</th><th>结论</th><th>证据</th></tr></thead>
+        <tbody><tr>
+          <td>AC-01 详情页显示活动标题、开始时间和剩余名额。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-DISPLAY(passed): API 返回 周末校园定向越野（2026-12-19T09:00:00+08:00），剩余 10/12，quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12（截图 baseline/screenshots/tc-display-1440x1000.png） [baseline/api-log.json, baseline/browser-log.json, baseline/screenshots/tc-display-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-02 两人同时申请最后一个名额时，reserveSeat 最多返回一次 reserved。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-LAST-SEAT(passed): 并发响应 [201/reserved, 200/full]，最终 remaining=0，名单 1 条 (S-RACE-1) [baseline/api-log.json]</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="router-card">
+      <h4>模块 D2 · Router acceptance[]</h4>
+      <table class="data">
+        <thead><tr><th>规格原文 (criterion)</th><th>结论</th><th>证据</th></tr></thead>
+        <tbody><tr>
+          <td>AC-03 同一学生重复提交同一活动只产生一条成功报名记录。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-DUPLICATE(passed): 首次 201/reserved，第二次 200/duplicate，remaining=2，名单前后=1-&gt;1；两次真实点击触发 2 次 POST，页面提示「你已报过该活动，本次未重复写入记录。」，余量「剩余 2 / 3」，名单 1 条 [baseline/api-log.json, baseline/browser-log.json, baseline/screenshots/tc-duplicate-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-04 满员时提示名额已满，不新增记录。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-FULL(passed): 前置名单=2/remaining=0；越界请求响应 200/full，随后 remaining=0，名单 2 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」 [baseline/api-log.json, baseline/browser-log.json, baseline/screenshots/tc-full-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-05 组织者可导出含学号及报名时间的 CSV，非组织者访问被拒绝。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-EXPORT(passed): 越权状态=[学生读取名单:403, 学生导出 CSV:403, 非本活动组织者 T2002 读取名单:403, 非本活动组织者 T2002 导出 CSV:403]；T1001 名单=200(2条)，CSV=200(BOM=true, 行=2)；Toast「已导出 2 条报名记录。」，下载 state=completed (92B, BOM=true)，表头=学号,报名时间，数据行=2/2（已归档 baseline/downloads/ACT-1001-registrations.csv） [baseline/api-log.json, baseline/browser-log.json, baseline/screenshots/tc-export-1440x1000.png, baseline/downloads/ACT-1001-registrations.csv]</td>
+        </tr></tbody>
+      </table>
+    </div></div>
+    
+
+    <h3>5. 日志、下载产物与环境清理</h3>
+    <div class="links">
+      <a href="baseline/api-log.json" target="_blank">API 请求响应日志 (api-log.json)</a>
+      <a href="baseline/browser-log.json" target="_blank">浏览器事件日志 (browser-log.json)</a>
+      <a href="baseline/downloads/ACT-1001-registrations.csv" target="_blank">导出 CSV (ACT-1001-registrations.csv)</a>
+    </div>
+    <ul class="cleanup-list">
+      <li>临时副本清理（workspaceRemoved）：<strong>是</strong></li>
+      <li>浏览器退出确认（browserTerminationConfirmed）：<strong>是</strong></li>
+      <li>临时用户目录清理（browserProfileRemoved）：<strong>是</strong></li>
+      <li>下载暂存目录清理（tempDownloadsRemoved）：<strong>是</strong></li>
+    </ul>
+    
+  </section><section id="mode-defect-quota" class="section mode-section">
+    <header class="mode-head">
+      <div>
+        <p class="eyebrow">被测模式 · defect-quota</p>
+        <h2>名额边界缺陷版（D1-T1 · quota-store.mjs）</h2>
+      </div>
+      <div class="badges">
+        <span class="badge red">产品判定：failed</span>
+        <span class="badge green">预期签名匹配</span>
+        <span class="badge blue">通过 4/6</span>
+        <span class="badge green-soft">环境已清理</span>
+      </div>
+    </header>
+    
+    <div class="compat-strip"><strong>quota.v2 兼容检查：</strong>通过 — GET /api/activities 返回 quotaVersion = 2(✓)，ACT-1001 quota 包含 { remaining, capacity, version: 2 }(✓)</div>
+
+    <h3>1. 基线补丁与文件摘要</h3>
+    <div class="patch-item">
+        <div class="patch-meta">
+          <span><strong>目标文件：</strong><code>modules/activity/quota-store.mjs</code></span>
+          <span><strong>责任位置：</strong><code>D1-T1 · modules/activity/quota-store.mjs · reserve()</code></span>
+          <span><strong>SHA-256：</strong><code>sha256:398a2ffb786ac…</code> → <code>sha256:61ee1f732ab0c…</code></span>
+        </div>
+        <p>名额占用边界由 &gt;= 错写为 &gt;，导致剩余 0 人时仍多准入 1 人</p>
+        <pre class="diff"><span class="diff-del">- if (row.reserved.size &gt;= row.capacity) return {result: &#39;full&#39;, remaining: 0};</span><span class="diff-add">+ if (row.reserved.size &gt; row.capacity) return {result: &#39;full&#39;, remaining: 0};</span></pre>
+      </div>
+    <details class="nested"><summary>展开被测文件 SHA-256 摘要（15 个文件）</summary>
+        <table class="data"><thead><tr><th>文件</th><th>字节</th><th>SHA-256</th></tr></thead>
+        <tbody><tr><td><code>data/seed-registrations.mjs</code></td><td>570</td><td class="hash">sha256:1898d71667c00c94e79af28e4bb99519760ba5aea963c97eee35ef343d104000</td></tr><tr><td><code>data/seed.mjs</code></td><td>593</td><td class="hash">sha256:5f51aa42a4c48af29632e9b35e201dfb6f3765bade2cd3bfb74379e865224b30</td></tr><tr><td><code>modules/activity/activity-service.mjs</code></td><td>3132</td><td class="hash">sha256:815a76e241d6bd25dbada2d40e0aeb69270b3a839b441af8b8df398b65179283</td></tr><tr><td><code>modules/activity/quota-store.mjs</code></td><td>2471</td><td class="hash">sha256:61ee1f732ab0c5f03fb8f302d1cc713e0982db994593704baa5c2dc0e353be5a</td></tr><tr><td><code>modules/activity/routes.mjs</code></td><td>1427</td><td class="hash">sha256:61ea71a9b78829ba659299607afe2a36f3ce53f1210dfc69ab437c0b08ef41ca</td></tr><tr><td><code>modules/registration/index.mjs</code></td><td>816</td><td class="hash">sha256:39ffcb1323212a3cc5e8c6a5683def916b1fa54467c09229e7f402040df9e5e5</td></tr><tr><td><code>modules/registration/registration-service.mjs</code></td><td>1240</td><td class="hash">sha256:6f5965d5027cc4939870b7e3f34074198a971c44f1b8464af39a99079ea6743e</td></tr><tr><td><code>modules/registration/roster.mjs</code></td><td>1351</td><td class="hash">sha256:b60a553a168591fd8e118a19ac6b1b15a6834c5f19c995e481d1aa8a6ee6f96c</td></tr><tr><td><code>modules/registration/routes.mjs</code></td><td>2059</td><td class="hash">sha256:f73a56f7001b2ee1bdb6e946b39d4a928be0dca67e3c51346510e998d1b7ee28</td></tr><tr><td><code>public/app.js</code></td><td>8666</td><td class="hash">sha256:eb0f42e0a944b6bfedf118ded7f140a9023e81e2c0439fd677aebbecef1e6a2d</td></tr><tr><td><code>public/index.html</code></td><td>2469</td><td class="hash">sha256:932cce0ede1e70c54ebcd3f4d2d3c5356df28dbfb4f39ca54ce1d66d5bda1c21</td></tr><tr><td><code>public/registration.css</code></td><td>1861</td><td class="hash">sha256:846a6542da7c83bd72ab50580a1efadc2abb8ecd1fa32a41d08414cac7a2f97c</td></tr><tr><td><code>public/registration.js</code></td><td>7006</td><td class="hash">sha256:ff87e744836f0fa02ba743fedba540cf09f16ac2b4ebc4ec3ab2364bacf275aa</td></tr><tr><td><code>public/style.css</code></td><td>7546</td><td class="hash">sha256:91b747a3b2afdd2817b19c643b11651b7dc3d77136f9438d84687dc484395916</td></tr><tr><td><code>server.mjs</code></td><td>6410</td><td class="hash">sha256:e4fadc8e05d086e81a51d71fe1bbeb4f1dc64c228dc9cf8c19e7983df1a822a6</td></tr></tbody></table>
+      </details>
+
+    <h3>2. 需求与固定用例追溯（Requirement / AC / BND / PG → TC → Task）</h3>
+    <div class="table-wrap">
+      <table class="data trace-table">
+        <thead><tr><th>固定用例</th><th>AC / BND / PG</th><th>模块 / 任务</th><th>操作与期望</th><th>实测</th><th>判定</th><th>症状 / 责任 / 根因</th><th>证据</th></tr></thead>
+        <tbody><tr class="row-passed">
+      <td><code>TC-DISPLAY</code><div class="muted small">活动列表与详情展示（PG-1 与 API 一致性）</div></td>
+      <td>AC-01、PG-1</td>
+      <td>D1 / D1-T2 / D1-T3</td>
+      <td><div>GET /api/activities 与 GET /api/activities/ACT-1001 核对列表、详情及 quota.v2 字段；浏览器 PG-1 桌面端打开 ACT-1001 详情页，核对标题、开始时间与剩余/总名额与 API 一致</div><div class="muted small">期望：HTTP 200，ACT-1001 标题为「周末校园定向越野」、remaining=10、capacity=12、quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12</div></td>
+      <td>API 返回 周末校园定向越野（2026-12-19T09:00:00+08:00），剩余 10/12，quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12（截图 defect-quota/screenshots/tc-display-1440x1000.png）</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-quota/api-log.json" target="_blank">api-log.json</a><br><a href="defect-quota/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-quota/screenshots/tc-display-1440x1000.png" target="_blank">tc-display-1440x1000.png</a></td>
+    </tr><tr class="row-failed">
+      <td><code>TC-LAST-SEAT</code><div class="muted small">两人并发争抢最后一个名额</div></td>
+      <td>AC-02、BND-3</td>
+      <td>D1 / D2 / D1-T1 / D2-T1</td>
+      <td><div>组织者创建容量 1 的活动 ACT-1004，两名学生 S-RACE-1 与 S-RACE-2 并发 POST 报名</div><div class="muted small">期望：恰好 1 次 201/reserved 与 1 次 200/full，最终 remaining=0，名单恰 1 条且学号等于胜者</div></td>
+      <td>并发响应 [201/reserved, 201/reserved]，最终 remaining=-1，名单 2 条 (S-RACE-1, S-RACE-2)</td>
+      <td><span class="badge red">failed</span></td>
+      <td><div><strong>症状：</strong>容量 1 活动并发抢座出现 2 次 reserved，remaining=-1，名单增至 2 条</div><div><strong>责任：</strong><code>D1-T1 · modules/activity/quota-store.mjs · reserve()</code></div><div><strong>根因：</strong>quota-store.mjs reserve() 容量满额边界判断失效（容量 1 被两名并发请求同时占用导致超卖）</div></td>
+      <td class="ev-cell"><a href="defect-quota/api-log.json" target="_blank">api-log.json</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-DUPLICATE</code><div class="muted small">同一学生重复报名同一活动</div></td>
+      <td>AC-03、PG-1</td>
+      <td>D2 / D2-T1 / D2-T3</td>
+      <td><div>在容量 3 新活动 ACT-1004 中，同一学生 2026801 连续两次 POST 报名；桌面端学生 2026821 在新活动 ACT-1004(容量 3) 真实指针连点两次「提交报名」</div><div class="muted small">期望：首次 201/reserved (remaining=2)，第二次 200/duplicate (record=null, remaining=2)，名单前后均为 1 条且内容相同；第 1 次成功余量变 2/3，第 2 次提示「你已报过该活动，本次未重复写入记录。」，名单保持 1 条</div></td>
+      <td>首次 201/reserved，第二次 200/duplicate，remaining=2，名单前后=1-&gt;1；两次真实点击触发 2 次 POST，页面提示「你已报过该活动，本次未重复写入记录。」，余量「剩余 2 / 3」，名单 1 条</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-quota/api-log.json" target="_blank">api-log.json</a><br><a href="defect-quota/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-quota/screenshots/tc-duplicate-1440x1000.png" target="_blank">tc-duplicate-1440x1000.png</a></td>
+    </tr><tr class="row-failed">
+      <td><code>TC-FULL</code><div class="muted small">满员活动拒绝新增报名与按钮禁用态</div></td>
+      <td>AC-04、PG-1</td>
+      <td>D1 / D2 / D1-T1 / D2-T1 / D2-T3</td>
+      <td><div>新实例确认 ACT-1002 名单 2 条、remaining=0 后，未报名学生 2026888 发出首个越界 POST 报名；浏览器 PG-1 打开已满员活动 ACT-1002，核对按钮禁用态与「名额已满」文案</div><div class="muted small">期望：返回 200/full 且 record=null，remaining 保持 0，名单保持 2 条不变；按钮 disabled=true 且显示「名额已满」，余量标签为「剩余 0 / 2」</div></td>
+      <td>前置名单=2/remaining=0；越界请求响应 201/reserved，随后 remaining=-1，名单 3 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」</td>
+      <td><span class="badge red">failed</span></td>
+      <td><div><strong>症状：</strong>已满员活动 ACT-1002（remaining=0）被越界请求写入：HTTP 201/reserved，remaining=-1，名单增至 3 条</div><div><strong>责任：</strong><code>D1-T1 · modules/activity/quota-store.mjs · reserve()</code></div><div><strong>根因：</strong>quota-store.mjs reserve() 满员条件未拦截 reserved.size === capacity 的越界请求</div></td>
+      <td class="ev-cell"><a href="defect-quota/api-log.json" target="_blank">api-log.json</a><br><a href="defect-quota/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-quota/screenshots/tc-full-1440x1000.png" target="_blank">tc-full-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-EXPORT</code><div class="muted small">组织者导出真实 CSV 与非本活动组织者鉴权</div></td>
+      <td>AC-05、PG-2、BND-1</td>
+      <td>D2 / D2-T2 / D2-T3</td>
+      <td><div>校验学生与非本活动组织者 T2002 请求名单/CSV 均被拒 (403 x4)，及 T1001 API 导出结果；T1001 在 PG-2 ACT-1001 名单页真实点击「导出 CSV」，并通过 CDP Browser.setDownloadBehavior 校验落盘 CSV</div><div class="muted small">期望：4 次越权请求均返回 403；T1001 名单 200 且 CSV 含 EF BB BF BOM、表头「学号,报名时间」及 2 条匹配记录；Toast 为「已导出 2 条报名记录。」，下载事件 completed，CSV 以 EF BB BF 开头、表头「学号,报名时间」、2 行数据与 API 一致</div></td>
+      <td>越权状态=[学生读取名单:403, 学生导出 CSV:403, 非本活动组织者 T2002 读取名单:403, 非本活动组织者 T2002 导出 CSV:403]；T1001 名单=200(2条)，CSV=200(BOM=true, 行=2)；Toast「已导出 2 条报名记录。」，下载 state=completed (92B, BOM=true)，表头=学号,报名时间，数据行=2/2（已归档 defect-quota/downloads/ACT-1001-registrations.csv）</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-quota/api-log.json" target="_blank">api-log.json</a><br><a href="defect-quota/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-quota/screenshots/tc-export-1440x1000.png" target="_blank">tc-export-1440x1000.png</a><br><a href="defect-quota/downloads/ACT-1001-registrations.csv" target="_blank">ACT-1001-registrations.csv</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-VIEWPORT</code><div class="muted small">桌面 1440×1000 与窄屏 390×844 交互可点与布局检查</div></td>
+      <td>BND-4、PG-1、PG-2</td>
+      <td>D1 / D2 / D1-T3 / D2-T3</td>
+      <td><div>在 1440×1000 与 390×844 视口执行学生活动页、真实指针点击、结果态及组织者名单页检查</div><div class="muted small">期望：双视口均无水平溢出、按钮中心命中有效、点击后发起 1 次 POST 并展示成功反馈、组织者页可导出</div></td>
+      <td>桌面 1440×1000: passed=true(POST=1, overflow=0px)；窄屏 390×844: passed=true(occluded=false, hit=.btn.btn-solid, POST=1, overflow=0px)</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-quota/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-quota/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a><br><a href="defect-quota/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a><br><a href="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a><br><a href="defect-quota/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a><br><a href="defect-quota/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a><br><a href="defect-quota/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+    </tr></tbody>
+      </table>
+    </div>
+
+    <h3>3. 双视口截图与视觉遥测</h3>
+    <div class="shot-grid"><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-display-1440x1000.png" alt="defect-quota/screenshots/tc-display-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-display-1440x1000.png" data-zoom-caption="defect-quota · tc-display-1440x1000.png">
+        <figcaption>
+          <code>tc-display-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-display-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-duplicate-1440x1000.png" alt="defect-quota/screenshots/tc-duplicate-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-duplicate-1440x1000.png" data-zoom-caption="defect-quota · tc-duplicate-1440x1000.png">
+        <figcaption>
+          <code>tc-duplicate-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-duplicate-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-full-1440x1000.png" alt="defect-quota/screenshots/tc-full-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-full-1440x1000.png" data-zoom-caption="defect-quota · tc-full-1440x1000.png">
+        <figcaption>
+          <code>tc-full-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-full-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-export-1440x1000.png" alt="defect-quota/screenshots/tc-export-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-export-1440x1000.png" data-zoom-caption="defect-quota · tc-export-1440x1000.png">
+        <figcaption>
+          <code>tc-export-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-export-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-viewport-student-1440x1000.png" alt="defect-quota/screenshots/tc-viewport-student-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-viewport-student-1440x1000.png" data-zoom-caption="defect-quota · tc-viewport-student-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-student-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-viewport-student-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-viewport-result-1440x1000.png" alt="defect-quota/screenshots/tc-viewport-result-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-viewport-result-1440x1000.png" data-zoom-caption="defect-quota · tc-viewport-result-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-result-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-viewport-result-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" alt="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" data-zoom-caption="defect-quota · tc-viewport-organizer-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-organizer-1440x1000.png</code>
+          <a href="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-viewport-student-390x844.png" alt="defect-quota/screenshots/tc-viewport-student-390x844.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-viewport-student-390x844.png" data-zoom-caption="defect-quota · tc-viewport-student-390x844.png">
+        <figcaption>
+          <code>tc-viewport-student-390x844.png</code>
+          <a href="defect-quota/screenshots/tc-viewport-student-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-viewport-result-390x844.png" alt="defect-quota/screenshots/tc-viewport-result-390x844.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-viewport-result-390x844.png" data-zoom-caption="defect-quota · tc-viewport-result-390x844.png">
+        <figcaption>
+          <code>tc-viewport-result-390x844.png</code>
+          <a href="defect-quota/screenshots/tc-viewport-result-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-quota/screenshots/tc-viewport-organizer-390x844.png" alt="defect-quota/screenshots/tc-viewport-organizer-390x844.png" class="zoomable" data-zoom-src="defect-quota/screenshots/tc-viewport-organizer-390x844.png" data-zoom-caption="defect-quota · tc-viewport-organizer-390x844.png">
+        <figcaption>
+          <code>tc-viewport-organizer-390x844.png</code>
+          <a href="defect-quota/screenshots/tc-viewport-organizer-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure></div>
+    <div class="table-wrap">
+      <table class="data"><thead><tr><th>视口</th><th>页面</th><th>控件选择器</th><th>字号 (px)</th><th>估算对比度</th><th>说明 / 无法合成原因</th><th>截图</th></tr></thead>
+      <tbody><tr>
+    <td>1440x1000</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .btn-solid</code></td>
+    <td>13.5</td>
+    <td>6.16</td>
+    <td>基于计算前景色 rgb(255, 255, 255) 与合成背景色 rgb(36, 87, 214) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .inline-message.is-ok</code></td>
+    <td>13</td>
+    <td>5.28</td>
+    <td>基于计算前景色 rgb(15, 123, 82) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-2</td>
+    <td><code>.roster th</code></td>
+    <td>12</td>
+    <td>4.43</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(247, 249, 253) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-2</td>
+    <td><code>[data-export]</code></td>
+    <td>13.5</td>
+    <td>4.67</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .btn-solid</code></td>
+    <td>13.5</td>
+    <td>6.16</td>
+    <td>基于计算前景色 rgb(255, 255, 255) 与合成背景色 rgb(36, 87, 214) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .inline-message.is-ok</code></td>
+    <td>13</td>
+    <td>5.28</td>
+    <td>基于计算前景色 rgb(15, 123, 82) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-2</td>
+    <td><code>.roster th</code></td>
+    <td>12.5</td>
+    <td>4.43</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(247, 249, 253) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-2</td>
+    <td><code>[data-export]</code></td>
+    <td>13.5</td>
+    <td>4.67</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-quota/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+  </tr></tbody></table>
+    </div><p class="note">对比度估算与边缘单点失配仅供参考，留待人工结合上方原图与标注图复核，不直接判通过/失败。</p>
+
+    <h3>4. Router 模块验收映射</h3>
+    <div class="router-grid">
+    <div class="router-card">
+      <h4>模块 D1 · Router acceptance[]</h4>
+      <table class="data">
+        <thead><tr><th>规格原文 (criterion)</th><th>结论</th><th>证据</th></tr></thead>
+        <tbody><tr>
+          <td>AC-01 详情页显示活动标题、开始时间和剩余名额。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-DISPLAY(passed): API 返回 周末校园定向越野（2026-12-19T09:00:00+08:00），剩余 10/12，quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12（截图 defect-quota/screenshots/tc-display-1440x1000.png） [defect-quota/api-log.json, defect-quota/browser-log.json, defect-quota/screenshots/tc-display-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-02 两人同时申请最后一个名额时，reserveSeat 最多返回一次 reserved。</td>
+          <td><span class="badge red">failed</span></td>
+          <td class="small">TC-LAST-SEAT(failed): 并发响应 [201/reserved, 201/reserved]，最终 remaining=-1，名单 2 条 (S-RACE-1, S-RACE-2) [defect-quota/api-log.json]</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="router-card">
+      <h4>模块 D2 · Router acceptance[]</h4>
+      <table class="data">
+        <thead><tr><th>规格原文 (criterion)</th><th>结论</th><th>证据</th></tr></thead>
+        <tbody><tr>
+          <td>AC-03 同一学生重复提交同一活动只产生一条成功报名记录。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-DUPLICATE(passed): 首次 201/reserved，第二次 200/duplicate，remaining=2，名单前后=1-&gt;1；两次真实点击触发 2 次 POST，页面提示「你已报过该活动，本次未重复写入记录。」，余量「剩余 2 / 3」，名单 1 条 [defect-quota/api-log.json, defect-quota/browser-log.json, defect-quota/screenshots/tc-duplicate-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-04 满员时提示名额已满，不新增记录。</td>
+          <td><span class="badge red">failed</span></td>
+          <td class="small">TC-FULL(failed): 前置名单=2/remaining=0；越界请求响应 201/reserved，随后 remaining=-1，名单 3 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」 [defect-quota/api-log.json, defect-quota/browser-log.json, defect-quota/screenshots/tc-full-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-05 组织者可导出含学号及报名时间的 CSV，非组织者访问被拒绝。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-EXPORT(passed): 越权状态=[学生读取名单:403, 学生导出 CSV:403, 非本活动组织者 T2002 读取名单:403, 非本活动组织者 T2002 导出 CSV:403]；T1001 名单=200(2条)，CSV=200(BOM=true, 行=2)；Toast「已导出 2 条报名记录。」，下载 state=completed (92B, BOM=true)，表头=学号,报名时间，数据行=2/2（已归档 defect-quota/downloads/ACT-1001-registrations.csv） [defect-quota/api-log.json, defect-quota/browser-log.json, defect-quota/screenshots/tc-export-1440x1000.png, defect-quota/downloads/ACT-1001-registrations.csv]</td>
+        </tr></tbody>
+      </table>
+    </div></div>
+    
+
+    <h3>5. 日志、下载产物与环境清理</h3>
+    <div class="links">
+      <a href="defect-quota/api-log.json" target="_blank">API 请求响应日志 (api-log.json)</a>
+      <a href="defect-quota/browser-log.json" target="_blank">浏览器事件日志 (browser-log.json)</a>
+      <a href="defect-quota/downloads/ACT-1001-registrations.csv" target="_blank">导出 CSV (ACT-1001-registrations.csv)</a>
+    </div>
+    <ul class="cleanup-list">
+      <li>临时副本清理（workspaceRemoved）：<strong>是</strong></li>
+      <li>浏览器退出确认（browserTerminationConfirmed）：<strong>是</strong></li>
+      <li>临时用户目录清理（browserProfileRemoved）：<strong>是</strong></li>
+      <li>下载暂存目录清理（tempDownloadsRemoved）：<strong>是</strong></li>
+    </ul>
+    
+  </section><section id="mode-defect-narrow" class="section mode-section">
+    <header class="mode-head">
+      <div>
+        <p class="eyebrow">被测模式 · defect-narrow</p>
+        <h2>窄屏遮挡缺陷版（D2-T3 · registration.css）</h2>
+      </div>
+      <div class="badges">
+        <span class="badge red">产品判定：failed</span>
+        <span class="badge green">预期签名匹配</span>
+        <span class="badge blue">通过 5/6</span>
+        <span class="badge green-soft">环境已清理</span>
+      </div>
+    </header>
+    
+    <div class="compat-strip"><strong>quota.v2 兼容检查：</strong>通过 — GET /api/activities 返回 quotaVersion = 2(✓)，ACT-1001 quota 包含 { remaining, capacity, version: 2 }(✓)</div>
+
+    <h3>1. 基线补丁与文件摘要</h3>
+    <div class="patch-item">
+        <div class="patch-meta">
+          <span><strong>目标文件：</strong><code>public/registration.css</code></span>
+          <span><strong>责任位置：</strong><code>D2-T3 · public/registration.css · .registration-actions::after</code></span>
+          <span><strong>SHA-256：</strong><code>sha256:846a6542da7c8…</code> → <code>sha256:dbcae7b60be31…</code></span>
+        </div>
+        <p>仅在 520px 以下窄屏为 .registration-actions 添加可见且接收指针事件的 ::after 覆盖层，遮挡学生报名按钮中心</p>
+        <pre class="diff"><span class="diff-del">-   .registration-actions .btn { width: 100%; }</span><span class="diff-add">+   .registration-actions { position: relative; }</span><span class="diff-add">+   .registration-actions .btn { width: 100%; }</span><span class="diff-add">+   .registration-actions::after {</span><span class="diff-add">+     content: &#39;&#39;;</span><span class="diff-add">+     position: absolute;</span><span class="diff-add">+     top: 0;</span><span class="diff-add">+     left: 0;</span><span class="diff-add">+     right: 0;</span><span class="diff-add">+     height: 36px;</span><span class="diff-add">+     z-index: 5;</span><span class="diff-add">+     border-radius: 9px;</span><span class="diff-add">+     background: rgba(255, 244, 214, 0.48);</span><span class="diff-add">+     border: 1.5px dashed rgba(180, 35, 24, 0.72);</span><span class="diff-add">+     pointer-events: auto;</span><span class="diff-add">+   }</span></pre>
+      </div>
+    <details class="nested"><summary>展开被测文件 SHA-256 摘要（15 个文件）</summary>
+        <table class="data"><thead><tr><th>文件</th><th>字节</th><th>SHA-256</th></tr></thead>
+        <tbody><tr><td><code>data/seed-registrations.mjs</code></td><td>570</td><td class="hash">sha256:1898d71667c00c94e79af28e4bb99519760ba5aea963c97eee35ef343d104000</td></tr><tr><td><code>data/seed.mjs</code></td><td>593</td><td class="hash">sha256:5f51aa42a4c48af29632e9b35e201dfb6f3765bade2cd3bfb74379e865224b30</td></tr><tr><td><code>modules/activity/activity-service.mjs</code></td><td>3132</td><td class="hash">sha256:815a76e241d6bd25dbada2d40e0aeb69270b3a839b441af8b8df398b65179283</td></tr><tr><td><code>modules/activity/quota-store.mjs</code></td><td>2472</td><td class="hash">sha256:398a2ffb786acf0084a6623ae8a65f8643583849a4320b880e9799284ebe7aca</td></tr><tr><td><code>modules/activity/routes.mjs</code></td><td>1427</td><td class="hash">sha256:61ea71a9b78829ba659299607afe2a36f3ce53f1210dfc69ab437c0b08ef41ca</td></tr><tr><td><code>modules/registration/index.mjs</code></td><td>816</td><td class="hash">sha256:39ffcb1323212a3cc5e8c6a5683def916b1fa54467c09229e7f402040df9e5e5</td></tr><tr><td><code>modules/registration/registration-service.mjs</code></td><td>1240</td><td class="hash">sha256:6f5965d5027cc4939870b7e3f34074198a971c44f1b8464af39a99079ea6743e</td></tr><tr><td><code>modules/registration/roster.mjs</code></td><td>1351</td><td class="hash">sha256:b60a553a168591fd8e118a19ac6b1b15a6834c5f19c995e481d1aa8a6ee6f96c</td></tr><tr><td><code>modules/registration/routes.mjs</code></td><td>2059</td><td class="hash">sha256:f73a56f7001b2ee1bdb6e946b39d4a928be0dca67e3c51346510e998d1b7ee28</td></tr><tr><td><code>public/app.js</code></td><td>8666</td><td class="hash">sha256:eb0f42e0a944b6bfedf118ded7f140a9023e81e2c0439fd677aebbecef1e6a2d</td></tr><tr><td><code>public/index.html</code></td><td>2469</td><td class="hash">sha256:932cce0ede1e70c54ebcd3f4d2d3c5356df28dbfb4f39ca54ce1d66d5bda1c21</td></tr><tr><td><code>public/registration.css</code></td><td>2203</td><td class="hash">sha256:dbcae7b60be3162c68e72e7f0746734e2c91efa0b9a707e9a52fcc7c142a8fa9</td></tr><tr><td><code>public/registration.js</code></td><td>7006</td><td class="hash">sha256:ff87e744836f0fa02ba743fedba540cf09f16ac2b4ebc4ec3ab2364bacf275aa</td></tr><tr><td><code>public/style.css</code></td><td>7546</td><td class="hash">sha256:91b747a3b2afdd2817b19c643b11651b7dc3d77136f9438d84687dc484395916</td></tr><tr><td><code>server.mjs</code></td><td>6410</td><td class="hash">sha256:e4fadc8e05d086e81a51d71fe1bbeb4f1dc64c228dc9cf8c19e7983df1a822a6</td></tr></tbody></table>
+      </details>
+
+    <h3>2. 需求与固定用例追溯（Requirement / AC / BND / PG → TC → Task）</h3>
+    <div class="table-wrap">
+      <table class="data trace-table">
+        <thead><tr><th>固定用例</th><th>AC / BND / PG</th><th>模块 / 任务</th><th>操作与期望</th><th>实测</th><th>判定</th><th>症状 / 责任 / 根因</th><th>证据</th></tr></thead>
+        <tbody><tr class="row-passed">
+      <td><code>TC-DISPLAY</code><div class="muted small">活动列表与详情展示（PG-1 与 API 一致性）</div></td>
+      <td>AC-01、PG-1</td>
+      <td>D1 / D1-T2 / D1-T3</td>
+      <td><div>GET /api/activities 与 GET /api/activities/ACT-1001 核对列表、详情及 quota.v2 字段；浏览器 PG-1 桌面端打开 ACT-1001 详情页，核对标题、开始时间与剩余/总名额与 API 一致</div><div class="muted small">期望：HTTP 200，ACT-1001 标题为「周末校园定向越野」、remaining=10、capacity=12、quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12</div></td>
+      <td>API 返回 周末校园定向越野（2026-12-19T09:00:00+08:00），剩余 10/12，quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12（截图 defect-narrow/screenshots/tc-display-1440x1000.png）</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-narrow/api-log.json" target="_blank">api-log.json</a><br><a href="defect-narrow/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-narrow/screenshots/tc-display-1440x1000.png" target="_blank">tc-display-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-LAST-SEAT</code><div class="muted small">两人并发争抢最后一个名额</div></td>
+      <td>AC-02、BND-3</td>
+      <td>D1 / D2 / D1-T1 / D2-T1</td>
+      <td><div>组织者创建容量 1 的活动 ACT-1004，两名学生 S-RACE-1 与 S-RACE-2 并发 POST 报名</div><div class="muted small">期望：恰好 1 次 201/reserved 与 1 次 200/full，最终 remaining=0，名单恰 1 条且学号等于胜者</div></td>
+      <td>并发响应 [201/reserved, 200/full]，最终 remaining=0，名单 1 条 (S-RACE-1)</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-narrow/api-log.json" target="_blank">api-log.json</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-DUPLICATE</code><div class="muted small">同一学生重复报名同一活动</div></td>
+      <td>AC-03、PG-1</td>
+      <td>D2 / D2-T1 / D2-T3</td>
+      <td><div>在容量 3 新活动 ACT-1004 中，同一学生 2026801 连续两次 POST 报名；桌面端学生 2026821 在新活动 ACT-1004(容量 3) 真实指针连点两次「提交报名」</div><div class="muted small">期望：首次 201/reserved (remaining=2)，第二次 200/duplicate (record=null, remaining=2)，名单前后均为 1 条且内容相同；第 1 次成功余量变 2/3，第 2 次提示「你已报过该活动，本次未重复写入记录。」，名单保持 1 条</div></td>
+      <td>首次 201/reserved，第二次 200/duplicate，remaining=2，名单前后=1-&gt;1；两次真实点击触发 2 次 POST，页面提示「你已报过该活动，本次未重复写入记录。」，余量「剩余 2 / 3」，名单 1 条</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-narrow/api-log.json" target="_blank">api-log.json</a><br><a href="defect-narrow/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-narrow/screenshots/tc-duplicate-1440x1000.png" target="_blank">tc-duplicate-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-FULL</code><div class="muted small">满员活动拒绝新增报名与按钮禁用态</div></td>
+      <td>AC-04、PG-1</td>
+      <td>D1 / D2 / D1-T1 / D2-T1 / D2-T3</td>
+      <td><div>新实例确认 ACT-1002 名单 2 条、remaining=0 后，未报名学生 2026888 发出首个越界 POST 报名；浏览器 PG-1 打开已满员活动 ACT-1002，核对按钮禁用态与「名额已满」文案</div><div class="muted small">期望：返回 200/full 且 record=null，remaining 保持 0，名单保持 2 条不变；按钮 disabled=true 且显示「名额已满」，余量标签为「剩余 0 / 2」</div></td>
+      <td>前置名单=2/remaining=0；越界请求响应 200/full，随后 remaining=0，名单 2 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-narrow/api-log.json" target="_blank">api-log.json</a><br><a href="defect-narrow/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-narrow/screenshots/tc-full-1440x1000.png" target="_blank">tc-full-1440x1000.png</a></td>
+    </tr><tr class="row-passed">
+      <td><code>TC-EXPORT</code><div class="muted small">组织者导出真实 CSV 与非本活动组织者鉴权</div></td>
+      <td>AC-05、PG-2、BND-1</td>
+      <td>D2 / D2-T2 / D2-T3</td>
+      <td><div>校验学生与非本活动组织者 T2002 请求名单/CSV 均被拒 (403 x4)，及 T1001 API 导出结果；T1001 在 PG-2 ACT-1001 名单页真实点击「导出 CSV」，并通过 CDP Browser.setDownloadBehavior 校验落盘 CSV</div><div class="muted small">期望：4 次越权请求均返回 403；T1001 名单 200 且 CSV 含 EF BB BF BOM、表头「学号,报名时间」及 2 条匹配记录；Toast 为「已导出 2 条报名记录。」，下载事件 completed，CSV 以 EF BB BF 开头、表头「学号,报名时间」、2 行数据与 API 一致</div></td>
+      <td>越权状态=[学生读取名单:403, 学生导出 CSV:403, 非本活动组织者 T2002 读取名单:403, 非本活动组织者 T2002 导出 CSV:403]；T1001 名单=200(2条)，CSV=200(BOM=true, 行=2)；Toast「已导出 2 条报名记录。」，下载 state=completed (92B, BOM=true)，表头=学号,报名时间，数据行=2/2（已归档 defect-narrow/downloads/ACT-1001-registrations.csv）</td>
+      <td><span class="badge green">passed</span></td>
+      <td>—</td>
+      <td class="ev-cell"><a href="defect-narrow/api-log.json" target="_blank">api-log.json</a><br><a href="defect-narrow/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-narrow/screenshots/tc-export-1440x1000.png" target="_blank">tc-export-1440x1000.png</a><br><a href="defect-narrow/downloads/ACT-1001-registrations.csv" target="_blank">ACT-1001-registrations.csv</a></td>
+    </tr><tr class="row-failed">
+      <td><code>TC-VIEWPORT</code><div class="muted small">桌面 1440×1000 与窄屏 390×844 交互可点与布局检查</div></td>
+      <td>BND-4、PG-1、PG-2</td>
+      <td>D1 / D2 / D1-T3 / D2-T3</td>
+      <td><div>在 1440×1000 与 390×844 视口执行学生活动页、真实指针点击、结果态及组织者名单页检查</div><div class="muted small">期望：双视口均无水平溢出、按钮中心命中有效、点击后发起 1 次 POST 并展示成功反馈、组织者页可导出</div></td>
+      <td>桌面 1440×1000: passed=true(POST=1, overflow=0px)；窄屏 390×844: passed=false(occluded=true, hit=.registration-actions::after, POST=0, overflow=0px)</td>
+      <td><span class="badge red">failed</span></td>
+      <td><div><strong>症状：</strong>390×844 窄屏下学生报名按钮中心 (195, 679.9) 被 .registration-actions::after 遮挡，真实指针点击后 POST /registrations 请求数为 0 且无成功反馈（1440×1000 桌面对照正常）</div><div><strong>责任：</strong><code>D2-T3 · public/registration.css · .registration-actions::after</code></div><div><strong>根因：</strong>窄屏样式 (@media max-width: 520px) 中 .registration-actions::after 拦截了学生报名按钮中心坐标的指针事件</div></td>
+      <td class="ev-cell"><a href="defect-narrow/browser-log.json" target="_blank">browser-log.json</a><br><a href="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a><br><a href="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a><br><a href="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a><br><a href="defect-narrow/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a><br><a href="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" target="_blank">tc-viewport-student-390x844-annotated.png</a><br><a href="defect-narrow/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a><br><a href="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+    </tr></tbody>
+      </table>
+    </div>
+
+    <h3>3. 双视口截图与视觉遥测</h3>
+    <div class="shot-grid"><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-display-1440x1000.png" alt="defect-narrow/screenshots/tc-display-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-display-1440x1000.png" data-zoom-caption="defect-narrow · tc-display-1440x1000.png">
+        <figcaption>
+          <code>tc-display-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-display-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-duplicate-1440x1000.png" alt="defect-narrow/screenshots/tc-duplicate-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-duplicate-1440x1000.png" data-zoom-caption="defect-narrow · tc-duplicate-1440x1000.png">
+        <figcaption>
+          <code>tc-duplicate-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-duplicate-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-full-1440x1000.png" alt="defect-narrow/screenshots/tc-full-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-full-1440x1000.png" data-zoom-caption="defect-narrow · tc-full-1440x1000.png">
+        <figcaption>
+          <code>tc-full-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-full-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-export-1440x1000.png" alt="defect-narrow/screenshots/tc-export-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-export-1440x1000.png" data-zoom-caption="defect-narrow · tc-export-1440x1000.png">
+        <figcaption>
+          <code>tc-export-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-export-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" alt="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" data-zoom-caption="defect-narrow · tc-viewport-student-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-student-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" alt="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" data-zoom-caption="defect-narrow · tc-viewport-result-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-result-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" alt="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" data-zoom-caption="defect-narrow · tc-viewport-organizer-1440x1000.png">
+        <figcaption>
+          <code>tc-viewport-organizer-1440x1000.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-student-390x844.png" alt="defect-narrow/screenshots/tc-viewport-student-390x844.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-student-390x844.png" data-zoom-caption="defect-narrow · tc-viewport-student-390x844.png">
+        <figcaption>
+          <code>tc-viewport-student-390x844.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-student-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" alt="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" data-zoom-caption="defect-narrow · tc-viewport-student-390x844-annotated.png">
+        <figcaption>
+          <code>tc-viewport-student-390x844-annotated.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-result-390x844.png" alt="defect-narrow/screenshots/tc-viewport-result-390x844.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-result-390x844.png" data-zoom-caption="defect-narrow · tc-viewport-result-390x844.png">
+        <figcaption>
+          <code>tc-viewport-result-390x844.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-result-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure><figure class="shot-card">
+        <img src="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" alt="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" class="zoomable" data-zoom-src="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" data-zoom-caption="defect-narrow · tc-viewport-organizer-390x844.png">
+        <figcaption>
+          <code>tc-viewport-organizer-390x844.png</code>
+          <a href="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" target="_blank">打开原图</a>
+        </figcaption>
+      </figure></div>
+    <div class="table-wrap">
+      <table class="data"><thead><tr><th>视口</th><th>页面</th><th>控件选择器</th><th>字号 (px)</th><th>估算对比度</th><th>说明 / 无法合成原因</th><th>截图</th></tr></thead>
+      <tbody><tr>
+    <td>1440x1000</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .btn-solid</code></td>
+    <td>13.5</td>
+    <td>6.16</td>
+    <td>基于计算前景色 rgb(255, 255, 255) 与合成背景色 rgb(36, 87, 214) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-student-1440x1000.png" target="_blank">tc-viewport-student-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .inline-message.is-ok</code></td>
+    <td>13</td>
+    <td>5.28</td>
+    <td>基于计算前景色 rgb(15, 123, 82) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-result-1440x1000.png" target="_blank">tc-viewport-result-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-2</td>
+    <td><code>.roster th</code></td>
+    <td>12</td>
+    <td>4.43</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(247, 249, 253) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></td>
+  </tr><tr>
+    <td>1440x1000</td>
+    <td>PG-2</td>
+    <td><code>[data-export]</code></td>
+    <td>13.5</td>
+    <td>4.67</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png" target="_blank">tc-viewport-organizer-1440x1000.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .btn-solid</code></td>
+    <td>13.5</td>
+    <td><span class="badge amber">null</span></td>
+    <td>控件中心被伪元素 .registration-actions::after 覆盖，无法可靠合成视觉背景</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-student-390x844.png" target="_blank">tc-viewport-student-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-1</td>
+    <td><code>#registration-slot .inline-message.is-ok</code></td>
+    <td>13</td>
+    <td>5.28</td>
+    <td>基于计算前景色 rgb(15, 123, 82) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-result-390x844.png" target="_blank">tc-viewport-result-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-2</td>
+    <td><code>.roster th</code></td>
+    <td>12.5</td>
+    <td>4.43</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(247, 249, 253) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+  </tr><tr>
+    <td>390x844</td>
+    <td>PG-2</td>
+    <td><code>[data-export]</code></td>
+    <td>13.5</td>
+    <td>4.67</td>
+    <td>基于计算前景色 rgb(104, 117, 138) 与合成背景色 rgb(255, 255, 255) 估算</td>
+    <td><a href="defect-narrow/screenshots/tc-viewport-organizer-390x844.png" target="_blank">tc-viewport-organizer-390x844.png</a></td>
+  </tr></tbody></table>
+    </div><p class="note">对比度估算与边缘单点失配仅供参考，留待人工结合上方原图与标注图复核，不直接判通过/失败。</p>
+
+    <h3>4. Router 模块验收映射</h3>
+    <div class="router-grid">
+    <div class="router-card">
+      <h4>模块 D1 · Router acceptance[]</h4>
+      <table class="data">
+        <thead><tr><th>规格原文 (criterion)</th><th>结论</th><th>证据</th></tr></thead>
+        <tbody><tr>
+          <td>AC-01 详情页显示活动标题、开始时间和剩余名额。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-DISPLAY(passed): API 返回 周末校园定向越野（2026-12-19T09:00:00+08:00），剩余 10/12，quotaVersion=2；PG-1 显示 周末校园定向越野、12/19 周六 09:00、剩余 10 / 12（截图 defect-narrow/screenshots/tc-display-1440x1000.png） [defect-narrow/api-log.json, defect-narrow/browser-log.json, defect-narrow/screenshots/tc-display-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-02 两人同时申请最后一个名额时，reserveSeat 最多返回一次 reserved。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-LAST-SEAT(passed): 并发响应 [201/reserved, 200/full]，最终 remaining=0，名单 1 条 (S-RACE-1) [defect-narrow/api-log.json]</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="router-card">
+      <h4>模块 D2 · Router acceptance[]</h4>
+      <table class="data">
+        <thead><tr><th>规格原文 (criterion)</th><th>结论</th><th>证据</th></tr></thead>
+        <tbody><tr>
+          <td>AC-03 同一学生重复提交同一活动只产生一条成功报名记录。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-DUPLICATE(passed): 首次 201/reserved，第二次 200/duplicate，remaining=2，名单前后=1-&gt;1；两次真实点击触发 2 次 POST，页面提示「你已报过该活动，本次未重复写入记录。」，余量「剩余 2 / 3」，名单 1 条 [defect-narrow/api-log.json, defect-narrow/browser-log.json, defect-narrow/screenshots/tc-duplicate-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-04 满员时提示名额已满，不新增记录。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-FULL(passed): 前置名单=2/remaining=0；越界请求响应 200/full，随后 remaining=0，名单 2 条；按钮 disabled=true 文案「名额已满」，余量「剩余 0 / 2」 [defect-narrow/api-log.json, defect-narrow/browser-log.json, defect-narrow/screenshots/tc-full-1440x1000.png]</td>
+        </tr><tr>
+          <td>AC-05 组织者可导出含学号及报名时间的 CSV，非组织者访问被拒绝。</td>
+          <td><span class="badge green">passed</span></td>
+          <td class="small">TC-EXPORT(passed): 越权状态=[学生读取名单:403, 学生导出 CSV:403, 非本活动组织者 T2002 读取名单:403, 非本活动组织者 T2002 导出 CSV:403]；T1001 名单=200(2条)，CSV=200(BOM=true, 行=2)；Toast「已导出 2 条报名记录。」，下载 state=completed (92B, BOM=true)，表头=学号,报名时间，数据行=2/2（已归档 defect-narrow/downloads/ACT-1001-registrations.csv） [defect-narrow/api-log.json, defect-narrow/browser-log.json, defect-narrow/screenshots/tc-export-1440x1000.png, defect-narrow/downloads/ACT-1001-registrations.csv]</td>
+        </tr></tbody>
+      </table>
+    </div></div>
+    
+
+    <h3>5. 日志、下载产物与环境清理</h3>
+    <div class="links">
+      <a href="defect-narrow/api-log.json" target="_blank">API 请求响应日志 (api-log.json)</a>
+      <a href="defect-narrow/browser-log.json" target="_blank">浏览器事件日志 (browser-log.json)</a>
+      <a href="defect-narrow/downloads/ACT-1001-registrations.csv" target="_blank">导出 CSV (ACT-1001-registrations.csv)</a>
+    </div>
+    <ul class="cleanup-list">
+      <li>临时副本清理（workspaceRemoved）：<strong>是</strong></li>
+      <li>浏览器退出确认（browserTerminationConfirmed）：<strong>是</strong></li>
+      <li>临时用户目录清理（browserProfileRemoved）：<strong>是</strong></li>
+      <li>下载暂存目录清理（tempDownloadsRemoved）：<strong>是</strong></li>
+    </ul>
+    
+  </section>
+</main>
+
+<footer>
+  本报告全部链接均采用相对路径，整轮目录 <code>case/records/verification/run-20261213-184843-d362/</code> 移动至任意路径或断网通过 <code>file:///</code> 打开均可正常查阅。
+</footer>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="截图预览">
+  <div class="lightbox-card">
+    <div class="lightbox-bar">
+      <strong id="lightbox-caption">截图预览</strong>
+      <div class="badges">
+        <a id="lightbox-raw" href="#" target="_blank">新标签打开原图</a>
+        <button id="lightbox-close" class="lightbox-close" type="button">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-body"><img id="lightbox-img" src="" alt=""></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('lightbox');
+  const modalImg = document.getElementById('lightbox-img');
+  const modalCap = document.getElementById('lightbox-caption');
+  const modalRaw = document.getElementById('lightbox-raw');
+  const closeBtn = document.getElementById('lightbox-close');
+  function close() {
+    modal.classList.remove('is-open');
+    modalImg.src = '';
+  }
+  document.addEventListener('click', event => {
+    const img = event.target.closest('[data-zoom-src]');
+    if (img) {
+      const src = img.getAttribute('data-zoom-src');
+      modalImg.src = src;
+      modalRaw.href = src;
+      modalCap.textContent = img.getAttribute('data-zoom-caption') || src;
+      modal.classList.add('is-open');
+      return;
+    }
+    if (event.target === modal || event.target === closeBtn) close();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
+  });
+})();
+</script>
+</body>
+</html>

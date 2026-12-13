@@ -1,0 +1,592 @@
+TAP version 13
+# Subtest: 活动列表返回 quota.v2 名额与种子数据
+ok 1 - 活动列表返回 quota.v2 名额与种子数据
+  ---
+  duration_ms: 65.4995
+  type: 'test'
+  ...
+# Subtest: 学生报名、重复报名与满员不写记录
+ok 2 - 学生报名、重复报名与满员不写记录
+  ---
+  duration_ms: 21.6729
+  type: 'test'
+  ...
+# Subtest: 组织者鉴权：学生与另一位组织者被拒绝，本活动组织者可导出 CSV
+ok 3 - 组织者鉴权：学生与另一位组织者被拒绝，本活动组织者可导出 CSV
+  ---
+  duration_ms: 13.8934
+  type: 'test'
+  ...
+# Subtest: 创建活动仅组织者可用，并出现在列表与详情中
+ok 4 - 创建活动仅组织者可用，并出现在列表与详情中
+  ---
+  duration_ms: 12.512
+  type: 'test'
+  ...
+# Subtest: 两人同时抢最后一个名额最多一人成功
+ok 5 - 两人同时抢最后一个名额最多一人成功
+  ---
+  duration_ms: 11.6899
+  type: 'test'
+  ...
+# Subtest: 页面与报名脚本可加载
+ok 6 - 页面与报名脚本可加载
+  ---
+  duration_ms: 10.1368
+  type: 'test'
+  ...
+# Subtest: 分层与单 DEV 两种模式完成同一任务集，并按 CR1 重交
+ok 7 - 分层与单 DEV 两种模式完成同一任务集，并按 CR1 重交
+  ---
+  duration_ms: 681.4407
+  type: 'test'
+  ...
+# Subtest: 交付记录与报告保留两种模式的任务、交接与名额变更
+ok 8 - 交付记录与报告保留两种模式的任务、交接与名额变更
+  ---
+  duration_ms: 13.3196
+  type: 'test'
+  ...
+# Subtest: EXPECTED_SIGNATURES 准确校验 baseline、defect-quota 与 defect-narrow，并捕获漏检、越界失败与签名漂移
+ok 9 - EXPECTED_SIGNATURES 准确校验 baseline、defect-quota 与 defect-narrow，并捕获漏检、越界失败与签名漂移
+  ---
+  duration_ms: 1.6908
+  type: 'test'
+  ...
+# Subtest: deriveRouterAcceptance 使用 campus.confirmed.json 原文按模块映射，并暂缓缺测模块
+ok 10 - deriveRouterAcceptance 使用 campus.confirmed.json 原文按模块映射，并暂缓缺测模块
+  ---
+  duration_ms: 4.195
+  type: 'test'
+  ...
+# Subtest: findBrowserExecutable({ simulateMissing: true }) 抛出 E_BROWSER_NOT_FOUND 并列出探测路径与修复办法
+ok 11 - findBrowserExecutable({ simulateMissing: true }) 抛出 E_BROWSER_NOT_FOUND 并列出探测路径与修复办法
+  ---
+  duration_ms: 2.6303
+  type: 'test'
+  ...
+# Subtest: 补丁基线片段匹配：精确单次命中成功，缺失/漂移/重复片段抛出 E_PATCH_DRIFT
+ok 12 - 补丁基线片段匹配：精确单次命中成功，缺失/漂移/重复片段抛出 E_PATCH_DRIFT
+  ---
+  duration_ms: 56.824
+  type: 'test'
+  ...
+# Subtest: taskDepths follows a linear chain and a diamond
+ok 13 - taskDepths follows a linear chain and a diamond
+  ---
+  duration_ms: 1.5456
+  type: 'test'
+  ...
+# Subtest: criticalChain chooses the greatest-depth branch with id tie break
+ok 14 - criticalChain chooses the greatest-depth branch with id tie break
+  ---
+  duration_ms: 7.1906
+  type: 'test'
+  ...
+# Subtest: rollbackCausality reads rollback and invalidated notes
+ok 15 - rollbackCausality reads rollback and invalidated notes
+  ---
+  duration_ms: 0.3493
+  type: 'test'
+  ...
+# Subtest: rollbackCausality keeps the latest round for a task
+ok 16 - rollbackCausality keeps the latest round for a task
+  ---
+  duration_ms: 1.2043
+  type: 'test'
+  ...
+# Subtest: only unanimous agreement in the same round can confirm a revised proposal
+ok 17 - only unanimous agreement in the same round can confirm a revised proposal
+  ---
+  duration_ms: 4.6509
+  type: 'test'
+  ...
+# Subtest: 没有讨论时结论为空且门控不通过
+ok 18 - 没有讨论时结论为空且门控不通过
+  ---
+  duration_ms: 1.4485
+  type: 'test'
+  ...
+# Subtest: 提炼后按 D/Q 编号给出决策与待确认项，并附行号依据
+ok 19 - 提炼后按 D/Q 编号给出决策与待确认项，并附行号依据
+  ---
+  duration_ms: 0.9354
+  type: 'test'
+  ...
+# Subtest: 确认轮里立场没登记齐时门控不通过，登记齐后通过
+ok 20 - 确认轮里立场没登记齐时门控不通过，登记齐后通过
+  ---
+  duration_ms: 1.864
+  type: 'test'
+  ...
+# Subtest: 确认后结论定稿，标题引用已确认提案
+ok 21 - 确认后结论定稿，标题引用已确认提案
+  ---
+  duration_ms: 0.279
+  type: 'test'
+  ...
+# Subtest: 本轮出现反对时门控列出待处理的人
+ok 22 - 本轮出现反对时门控列出待处理的人
+  ---
+  duration_ms: 0.2159
+  type: 'test'
+  ...
+# Subtest: 导入的历史轮次若漏了异议回应，门控能指出上一轮未回应的人
+ok 23 - 导入的历史轮次若漏了异议回应，门控能指出上一轮未回应的人
+  ---
+  duration_ms: 0.2017
+  type: 'test'
+  ...
+# Subtest: 决策表导出包含编号、行号依据与门控结论
+ok 24 - 决策表导出包含编号、行号依据与门控结论
+  ---
+  duration_ms: 0.4257
+  type: 'test'
+  ...
+# Subtest: 旧版记录（无轮次）也能蒸馏，但门控停在待起草
+ok 25 - 旧版记录（无轮次）也能蒸馏，但门控停在待起草
+  ---
+  duration_ms: 0.1701
+  type: 'test'
+  ...
+# Subtest: viewport math clamps, fits, and round trips coordinates
+ok 26 - viewport math clamps, fits, and round trips coordinates
+  ---
+  duration_ms: 1.5151
+  type: 'test'
+  ...
+# Subtest: orderLayers removes a two-layer crossing and is idempotent
+ok 27 - orderLayers removes a two-layer crossing and is idempotent
+  ---
+  duration_ms: 0.3887
+  type: 'test'
+  ...
+# Subtest: transitive focus chains cover a diamond and isolated node
+ok 28 - transitive focus chains cover a diamond and isolated node
+  ---
+  duration_ms: 21.4664
+  type: 'test'
+  ...
+# Subtest: stepSpring converges monotonically and settles accurately at target
+ok 29 - stepSpring converges monotonically and settles accurately at target
+  ---
+  duration_ms: 0.795
+  type: 'test'
+  ...
+# Subtest: stepSpring clamps huge dt spikes cleanly
+ok 30 - stepSpring clamps huge dt spikes cleanly
+  ---
+  duration_ms: 0.1828
+  type: 'test'
+  ...
+# Subtest: samplePolyline interpolates accurately along multi-segment orthogonal path
+ok 31 - samplePolyline interpolates accurately along multi-segment orthogonal path
+  ---
+  duration_ms: 2.4842
+  type: 'test'
+  ...
+# Subtest: rollbackAffectedIds marks the rolled-back target and transitive dependents only
+ok 32 - rollbackAffectedIds marks the rolled-back target and transitive dependents only
+  ---
+  duration_ms: 1.8285
+  type: 'test'
+  ...
+# Subtest: recordEvent 补齐所有可选字段默认值并生成 event_id/timestamp
+ok 33 - recordEvent 补齐所有可选字段默认值并生成 event_id/timestamp
+  ---
+  duration_ms: 1.6318
+  type: 'test'
+  ...
+# Subtest: recordEvent 浅拷贝入参，不修改调用方对象
+ok 34 - recordEvent 浅拷贝入参，不修改调用方对象
+  ---
+  duration_ms: 0.2165
+  type: 'test'
+  ...
+# Subtest: 未知 event_type / reason_code 只 warn 不 throw
+ok 35 - 未知 event_type / reason_code 只 warn 不 throw
+  ---
+  duration_ms: 0.3563
+  type: 'test'
+  ...
+# Subtest: 正文键被剔除并 warn，调用方对象保持不变
+ok 36 - 正文键被剔除并 warn，调用方对象保持不变
+  ---
+  duration_ms: 0.246
+  type: 'test'
+  ...
+# Subtest: recordEvent 内部异常不抛出
+ok 37 - recordEvent 内部异常不抛出
+  ---
+  duration_ms: 0.1876
+  type: 'test'
+  ...
+# Subtest: event_id 唯一且 timestamp 每次补齐
+ok 38 - event_id 唯一且 timestamp 每次补齐
+  ---
+  duration_ms: 0.2032
+  type: 'test'
+  ...
+# Subtest: mergeStructuredEvents 与 takeStructuredEvents 往返一致
+ok 39 - mergeStructuredEvents 与 takeStructuredEvents 往返一致
+  ---
+  duration_ms: 0.224
+  type: 'test'
+  ...
+# Subtest: buildSummary 现算五个字段且不修改传入事件数组
+ok 40 - buildSummary 现算五个字段且不修改传入事件数组
+  ---
+  duration_ms: 2.7268
+  type: 'test'
+  ...
+# Subtest: 状态变更记录 from/to 成对并带 actor/t_id/batch_id
+ok 41 - 状态变更记录 from/to 成对并带 actor/t_id/batch_id
+  ---
+  duration_ms: 0.3339
+  type: 'test'
+  ...
+# Subtest: ATTEMPT attempt_number 读取既有计数且引用前驱尝试
+ok 42 - ATTEMPT attempt_number 读取既有计数且引用前驱尝试
+  ---
+  duration_ms: 0.5452
+  type: 'test'
+  ...
+# Subtest: 回退预览 → 执行回退 → 交付确认顺序不断
+ok 43 - 回退预览 → 执行回退 → 交付确认顺序不断
+  ---
+  duration_ms: 0.8193
+  type: 'test'
+  ...
+# Subtest: summary 可回答交锋次数、退回原因与批次序列
+ok 44 - summary 可回答交锋次数、退回原因与批次序列
+  ---
+  duration_ms: 0.6393
+  type: 'test'
+  ...
+# Subtest: 人工干预两类可区分，payload_ref 只存字段路径
+ok 45 - 人工干预两类可区分，payload_ref 只存字段路径
+  ---
+  duration_ms: 0.4934
+  type: 'test'
+  ...
+# Subtest: HANDOFF 只保留产物路径引用
+ok 46 - HANDOFF 只保留产物路径引用
+  ---
+  duration_ms: 0.2409
+  type: 'test'
+  ...
+# Subtest: BATCH_PLANNED 与 TEST_CASES_ASSIGNED 在阶段计算完成后记录
+ok 47 - BATCH_PLANNED 与 TEST_CASES_ASSIGNED 在阶段计算完成后记录
+  ---
+  duration_ms: 0.416
+  type: 'test'
+  ...
+# Subtest: 导出 → 恢复 → 深度比对无损
+ok 48 - 导出 → 恢复 → 深度比对无损
+  ---
+  duration_ms: 1.1466
+  type: 'test'
+  ...
+# Subtest: 旧格式事件兼容：缺字段补默认值、旧字段保留
+ok 49 - 旧格式事件兼容：缺字段补默认值、旧字段保留
+  ---
+  duration_ms: 0.1204
+  type: 'test'
+  ...
+# Subtest: fixture 按 T12 过滤链无断点并覆盖第 2 批重跑
+ok 50 - fixture 按 T12 过滤链无断点并覆盖第 2 批重跑
+  ---
+  duration_ms: 15.2353
+  type: 'test'
+  ...
+# Subtest: 批次划分覆盖全部任务、不超并行上限、前置总在更早批次
+ok 51 - 批次划分覆盖全部任务、不超并行上限、前置总在更早批次
+  ---
+  duration_ms: 8.3516
+  type: 'test'
+  ...
+# Subtest: 按批次推进时每批开始时任务可开始，且批次排满才顺延
+ok 52 - 按批次推进时每批开始时任务可开始，且批次排满才顺延
+  ---
+  duration_ms: 5.0833
+  type: 'test'
+  ...
+# Subtest: 关键路径优先让批次排满，总批次数不劣于按计划顺序排批
+ok 53 - 关键路径优先让批次排满，总批次数不劣于按计划顺序排批
+  ---
+  duration_ms: 1.7534
+  type: 'test'
+  ...
+# Subtest: 编排补齐的前置任务同样出现在交付边里，任务图与执行门禁一致
+ok 54 - 编排补齐的前置任务同样出现在交付边里，任务图与执行门禁一致
+  ---
+  duration_ms: 0.4566
+  type: 'test'
+  ...
+# Subtest: 篡改或过期的批次编排会被拒绝
+ok 55 - 篡改或过期的批次编排会被拒绝
+  ---
+  duration_ms: 1.0085
+  type: 'test'
+  ...
+# Subtest: 编排器拒绝无效并行上限、重复交付物、自依赖和循环依赖
+ok 56 - 编排器拒绝无效并行上限、重复交付物、自依赖和循环依赖
+  ---
+  duration_ms: 0.4822
+  type: 'test'
+  ...
+# Subtest: 回退只重置目标与全部下游，无关分支与历史记录保持原样
+ok 57 - 回退只重置目标与全部下游，无关分支与历史记录保持原样
+  ---
+  duration_ms: 3.1245
+  type: 'test'
+  ...
+# Subtest: 同一毫秒内的两轮回退按轮次区分因果，不互相串台
+ok 58 - 同一毫秒内的两轮回退按轮次区分因果，不互相串台
+  ---
+  duration_ms: 9.2603
+  type: 'test'
+  ...
+# Subtest: 回退后按前置关系重跑：目标修复才解锁单测门禁，无关任务不需重跑
+ok 59 - 回退后按前置关系重跑：目标修复才解锁单测门禁，无关任务不需重跑
+  ---
+  duration_ms: 1.3125
+  type: 'test'
+  ...
+# Subtest: confirmed specs validate IDs, contracts, dependencies, and acceptance before dispatch
+ok 60 - confirmed specs validate IDs, contracts, dependencies, and acceptance before dispatch
+  ---
+  duration_ms: 6.9438
+  type: 'test'
+  ...
+# Subtest: acceptance criteria require numbered text and consistent IDs across modules
+ok 61 - acceptance criteria require numbered text and consistent IDs across modules
+  ---
+  duration_ms: 1.316
+  type: 'test'
+  ...
+# Subtest: dispatch supplies current evidence from direct dependencies only
+ok 62 - dispatch supplies current evidence from direct dependencies only
+  ---
+  duration_ms: 1.6918
+  type: 'test'
+  ...
+# Subtest: agent dispatch blocks mock and transitive mixed evidence by default
+ok 63 - agent dispatch blocks mock and transitive mixed evidence by default
+  ---
+  duration_ms: 0.6485
+  type: 'test'
+  ...
+# Subtest: an unrecorded legacy origin cannot satisfy strict agent dispatch
+ok 64 - an unrecorded legacy origin cannot satisfy strict agent dispatch
+  ---
+  duration_ms: 0.5038
+  type: 'test'
+  ...
+# Subtest: invalid and failed deliveries leave dependencies waiting and allow a fresh attempt
+ok 65 - invalid and failed deliveries leave dependencies waiting and allow a fresh attempt
+  ---
+  duration_ms: 0.7123
+  type: 'test'
+  ...
+# Subtest: pending change suspends the transitive branch and rejection restores its deliverables
+ok 66 - pending change suspends the transitive branch and rejection restores its deliverables
+  ---
+  duration_ms: 0.9495
+  type: 'test'
+  ...
+# Subtest: approval archives prior evidence and requeues only the affected branch at the new revision
+ok 67 - approval archives prior evidence and requeues only the affected branch at the new revision
+  ---
+  duration_ms: 0.7782
+  type: 'test'
+  ...
+# Subtest: change resolution and job completion preserve unrelated in-flight work
+ok 68 - change resolution and job completion preserve unrelated in-flight work
+  ---
+  duration_ms: 0.4596
+  type: 'test'
+  ...
+# Subtest: a dispatch job cannot complete a different run of the same project
+ok 69 - a dispatch job cannot complete a different run of the same project
+  ---
+  duration_ms: 0.3363
+  type: 'test'
+  ...
+# Subtest: contract consumers start independently and an approved provider change invalidates their branch
+ok 70 - contract consumers start independently and an approved provider change invalidates their branch
+  ---
+  duration_ms: 0.5769
+  type: 'test'
+  ...
+# Subtest: 从 4 号验收报告提取两条缺陷并保留责任与证据
+ok 71 - 从 4 号验收报告提取两条缺陷并保留责任与证据
+  ---
+  duration_ms: 6.7766
+  type: 'test'
+  ...
+# Subtest: 责任任务不唯一时标记归属不清
+ok 72 - 责任任务不唯一时标记归属不清
+  ---
+  duration_ms: 2.4185
+  type: 'test'
+  ...
+# Subtest: 缺陷只能派到任务基线中存在的实现任务
+ok 73 - 缺陷只能派到任务基线中存在的实现任务
+  ---
+  duration_ms: 2.1009
+  type: 'test'
+  ...
+# Subtest: 局部回退复用 rollbackTask 并保留跨模块下游
+ok 74 - 局部回退复用 rollbackTask 并保留跨模块下游
+  ---
+  duration_ms: 4.1138
+  type: 'test'
+  ...
+# Subtest: 复验签名与基线不一致时按失败处理
+ok 75 - 复验签名与基线不一致时按失败处理
+  ---
+  duration_ms: 1.6145
+  type: 'test'
+  ...
+# Subtest: 重复失败与结论不清进入人工决策，决策后仍可关闭
+ok 76 - 重复失败与结论不清进入人工决策，决策后仍可关闭
+  ---
+  duration_ms: 2.9834
+  type: 'test'
+  ...
+# Subtest: 重放同一轮评审可见单条关闭、另一条待处理及最终两条通过
+ok 77 - 重放同一轮评审可见单条关闭、另一条待处理及最终两条通过
+  ---
+  duration_ms: 1.8227
+  type: 'test'
+  ...
+# Subtest: --escalate 演练人工决策入口后仍能完成两条关闭
+ok 78 - --escalate 演练人工决策入口后仍能完成两条关闭
+  ---
+  duration_ms: 1.8266
+  type: 'test'
+  ...
+# === 5 号 Review 与逐条核销 (review-determinism) ===
+# 验收来源: case/records/verification/run-20261211-215820-65f6/verification-report.json
+# 最终判定: passed
+# - DEF-01 [代码缺陷]: 已关闭 | 派发 D1-T1 | 回退 RB-D1-T1-1 | 复验 1 轮
+# - DEF-02 [代码缺陷]: 已关闭 | 派发 D2-T3 | 回退 RB-D2-T3-1 | 复验 2 轮
+# 交接点: 第 5 步 DEF-01 单独关闭，其余 DEF-02=已派发（待处理）
+# LEDGER_JSON=C:\\Users\\REDACTED\\AppData\\Local\\Temp\\review-a-qQrS5w\\defect-ledger.json
+# SUMMARY_MD=C:\\Users\\REDACTED\\AppData\\Local\\Temp\\review-a-qQrS5w\\result-summary.md
+# EVENTS_JSON=C:\\Users\\REDACTED\\AppData\\Local\\Temp\\review-a-qQrS5w\\review-events.json
+# === 5 号 Review 与逐条核销 (review-determinism) ===
+# 验收来源: case/records/verification/run-20261211-215820-65f6/verification-report.json
+# 最终判定: passed
+# - DEF-01 [代码缺陷]: 已关闭 | 派发 D1-T1 | 回退 RB-D1-T1-1 | 复验 1 轮
+# - DEF-02 [代码缺陷]: 已关闭 | 派发 D2-T3 | 回退 RB-D2-T3-1 | 复验 2 轮
+# 交接点: 第 5 步 DEF-01 单独关闭，其余 DEF-02=已派发（待处理）
+# LEDGER_JSON=C:\\Users\\REDACTED\\AppData\\Local\\Temp\\review-b-pmDmLx\\defect-ledger.json
+# SUMMARY_MD=C:\\Users\\REDACTED\\AppData\\Local\\Temp\\review-b-pmDmLx\\result-summary.md
+# EVENTS_JSON=C:\\Users\\REDACTED\\AppData\\Local\\Temp\\review-b-pmDmLx\\review-events.json
+# Subtest: CLI 同输入同编号生成逐字节一致的台账
+ok 79 - CLI 同输入同编号生成逐字节一致的台账
+  ---
+  duration_ms: 18.5611
+  type: 'test'
+  ...
+# Subtest: competing decisions write one result and return the latest version to the stale tab
+ok 80 - competing decisions write one result and return the latest version to the stale tab
+  ---
+  duration_ms: 18.5214
+  type: 'test'
+  ...
+# Subtest: concurrent imports and writes preserve independent runs and deduplicate the same spec
+ok 81 - concurrent imports and writes preserve independent runs and deduplicate the same spec
+  ---
+  duration_ms: 2.3023
+  type: 'test'
+  ...
+# Subtest: legacy saved runs migrate once and keep their saved view preference
+ok 82 - legacy saved runs migrate once and keep their saved view preference
+  ---
+  duration_ms: 0.4529
+  type: 'test'
+  ...
+# Subtest: official confirmed travel spec keeps the frozen digest, full contracts and explicit dependencies
+ok 83 - official confirmed travel spec keeps the frozen digest, full contracts and explicit dependencies
+  ---
+  duration_ms: 6.5124
+  type: 'test'
+  ...
+# Subtest: cross-module trace combines requirement and acceptance references with stable AC and RULE IDs
+ok 84 - cross-module trace combines requirement and acceptance references with stable AC and RULE IDs
+  ---
+  duration_ms: 1.451
+  type: 'test'
+  ...
+# Subtest: import declines review, stale, unresolved, blocked and tampered specifications
+ok 85 - import declines review, stale, unresolved, blocked and tampered specifications
+  ---
+  duration_ms: 4.2962
+  type: 'test'
+  ...
+# Subtest: duplicate and dangling acceptance references fail validation before dispatch
+ok 86 - duplicate and dangling acceptance references fail validation before dispatch
+  ---
+  duration_ms: 2.4061
+  type: 'test'
+  ...
+# Subtest: the travel Trip contract edge applies only to the documented interfaces, and flat specs pass through
+ok 87 - the travel Trip contract edge applies only to the documented interfaces, and flat specs pass through
+  ---
+  duration_ms: 2.2025
+  type: 'test'
+  ...
+# Subtest: unit tests gate handoffs and review runs in parallel
+ok 88 - unit tests gate handoffs and review runs in parallel
+  ---
+  duration_ms: 1.2049
+  type: 'test'
+  ...
+# Subtest: a shared contract enables coding branches and real joint integration
+ok 89 - a shared contract enables coding branches and real joint integration
+  ---
+  duration_ms: 0.6523
+  type: 'test'
+  ...
+# Subtest: rollback resets only the implementation and downstream states, retaining notes
+ok 90 - rollback resets only the implementation and downstream states, retaining notes
+  ---
+  duration_ms: 1.3639
+  type: 'test'
+  ...
+# Subtest: test case associations are assigned by the workflow and remain valid
+ok 91 - test case associations are assigned by the workflow and remain valid
+  ---
+  duration_ms: 0.8672
+  type: 'test'
+  ...
+# Subtest: a failed review returns to the reviewed code and preserves unrelated work
+ok 92 - a failed review returns to the reviewed code and preserves unrelated work
+  ---
+  duration_ms: 0.2647
+  type: 'test'
+  ...
+# Subtest: previous plans without test metadata retain their original dependencies
+ok 93 - previous plans without test metadata retain their original dependencies
+  ---
+  duration_ms: 0.1878
+  type: 'test'
+  ...
+# Subtest: agent handoffs only include the confirmed attempt and a rejected review blocks delivery
+ok 94 - agent handoffs only include the confirmed attempt and a rejected review blocks delivery
+  ---
+  duration_ms: 0.6216
+  type: 'test'
+  ...
+1..94
+# tests 94
+# suites 0
+# pass 94
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 852.5346
