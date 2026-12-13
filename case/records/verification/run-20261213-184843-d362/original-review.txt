@@ -1,0 +1,9 @@
+=== 5 号 Review 与逐条核销 (review-run-20261211-215820-65f6) ===
+验收来源: case/records/verification/run-20261211-215820-65f6/verification-report.json
+最终判定: passed
+- DEF-01 [代码缺陷]: 已关闭 | 派发 D1-T1 | 回退 RB-D1-T1-1 | 复验 1 轮
+- DEF-02 [代码缺陷]: 已关闭 | 派发 D2-T3 | 回退 RB-D2-T3-1 | 复验 2 轮
+交接点: 第 5 步 DEF-01 单独关闭，其余 DEF-02=已派发（待处理）
+LEDGER_JSON=C:\Users\REDACTED\AppData\Local\Temp\SE6 clean 65e184\SE6\case\records\verification\run-20261213-184843-d362\original-review\defect-ledger.json
+SUMMARY_MD=C:\Users\REDACTED\AppData\Local\Temp\SE6 clean 65e184\SE6\case\records\verification\run-20261213-184843-d362\original-review\result-summary.md
+EVENTS_JSON=C:\Users\REDACTED\AppData\Local\Temp\SE6 clean 65e184\SE6\case\records\verification\run-20261213-184843-d362\original-review\review-events.json

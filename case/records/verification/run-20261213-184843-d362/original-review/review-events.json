@@ -1,0 +1,37 @@
+[
+  {
+    "sequence": 1,
+    "event_type": "ROLLBACK_EXECUTED",
+    "entity_ref": "D1-T1",
+    "t_id": "D1-T1",
+    "batch_id": "B1",
+    "from_status": "done",
+    "to_status": "failed",
+    "actor": "human",
+    "reason_code": "HUMAN_REJECTED",
+    "affected_task_ids": [
+      "D1-T2",
+      "D2-T1",
+      "D1-T3",
+      "D2-T2",
+      "D2-T3",
+      "RV-DEF-01"
+    ],
+    "evidence_ref": "runtime.RV-DEF-01.notes[0]"
+  },
+  {
+    "sequence": 2,
+    "event_type": "ROLLBACK_EXECUTED",
+    "entity_ref": "D2-T3",
+    "t_id": "D2-T3",
+    "batch_id": "B4",
+    "from_status": "done",
+    "to_status": "failed",
+    "actor": "human",
+    "reason_code": "HUMAN_REJECTED",
+    "affected_task_ids": [
+      "RV-DEF-02"
+    ],
+    "evidence_ref": "runtime.RV-DEF-02.notes[0]"
+  }
+]

@@ -1,0 +1,1450 @@
+{
+  "file": "spec/cases/travel/spec.confirmed.json",
+  "ok": true,
+  "failed": 0,
+  "total": 288,
+  "details": [
+    {
+      "id": "V1.meta",
+      "ok": true,
+      "message": "缺少 meta"
+    },
+    {
+      "id": "V1.project",
+      "ok": true,
+      "message": "meta.project 缺失或过长"
+    },
+    {
+      "id": "V1.goal",
+      "ok": true,
+      "message": "meta.goal 缺失（旧版工作台必填，导入时直接取用）"
+    },
+    {
+      "id": "V1.scope",
+      "ok": true,
+      "message": "meta.scope 缺失（旧版工作台必填，导入时直接取用）"
+    },
+    {
+      "id": "V1.version",
+      "ok": true,
+      "message": "meta.version 必须形如 v1.0"
+    },
+    {
+      "id": "V1.status",
+      "ok": true,
+      "message": "meta.status 必须是 draft/review/confirmed/stale"
+    },
+    {
+      "id": "V1.confirmedBy",
+      "ok": true,
+      "message": "已确认规格必须写 meta.confirmedBy"
+    },
+    {
+      "id": "V1.confirmedAt",
+      "ok": true,
+      "message": "已确认规格必须写合法的 meta.confirmedAt"
+    },
+    {
+      "id": "V2.SRC-1.kind",
+      "ok": true,
+      "message": "SRC-1 依据类型必须是 用户原话/讨论决定/技术事实/假设"
+    },
+    {
+      "id": "V2.SRC-1.text",
+      "ok": true,
+      "message": "SRC-1 缺少依据原文"
+    },
+    {
+      "id": "V2.SRC-1.where",
+      "ok": true,
+      "message": "SRC-1 缺少出处；无出处的依据等于没有依据"
+    },
+    {
+      "id": "V2.SRC-2.kind",
+      "ok": true,
+      "message": "SRC-2 依据类型必须是 用户原话/讨论决定/技术事实/假设"
+    },
+    {
+      "id": "V2.SRC-2.text",
+      "ok": true,
+      "message": "SRC-2 缺少依据原文"
+    },
+    {
+      "id": "V2.SRC-2.where",
+      "ok": true,
+      "message": "SRC-2 缺少出处；无出处的依据等于没有依据"
+    },
+    {
+      "id": "V2.SRC-3.kind",
+      "ok": true,
+      "message": "SRC-3 依据类型必须是 用户原话/讨论决定/技术事实/假设"
+    },
+    {
+      "id": "V2.SRC-3.text",
+      "ok": true,
+      "message": "SRC-3 缺少依据原文"
+    },
+    {
+      "id": "V2.SRC-3.where",
+      "ok": true,
+      "message": "SRC-3 缺少出处；无出处的依据等于没有依据"
+    },
+    {
+      "id": "V3.R1.text",
+      "ok": true,
+      "message": "R1 需求描述缺失或过长"
+    },
+    {
+      "id": "V3.R1.modules",
+      "ok": true,
+      "message": "R1 必须挂到存在的模块"
+    },
+    {
+      "id": "V3.R1.acceptance",
+      "ok": true,
+      "message": "R1 必须至少挂一条存在的验收条件"
+    },
+    {
+      "id": "V3.R1.source",
+      "ok": true,
+      "message": "R1 必须至少挂一条存在的依据"
+    },
+    {
+      "id": "V3.R2.text",
+      "ok": true,
+      "message": "R2 需求描述缺失或过长"
+    },
+    {
+      "id": "V3.R2.modules",
+      "ok": true,
+      "message": "R2 必须挂到存在的模块"
+    },
+    {
+      "id": "V3.R2.acceptance",
+      "ok": true,
+      "message": "R2 必须至少挂一条存在的验收条件"
+    },
+    {
+      "id": "V3.R2.source",
+      "ok": true,
+      "message": "R2 必须至少挂一条存在的依据"
+    },
+    {
+      "id": "V3.R3.text",
+      "ok": true,
+      "message": "R3 需求描述缺失或过长"
+    },
+    {
+      "id": "V3.R3.modules",
+      "ok": true,
+      "message": "R3 必须挂到存在的模块"
+    },
+    {
+      "id": "V3.R3.acceptance",
+      "ok": true,
+      "message": "R3 必须至少挂一条存在的验收条件"
+    },
+    {
+      "id": "V3.R3.source",
+      "ok": true,
+      "message": "R3 必须至少挂一条存在的依据"
+    },
+    {
+      "id": "V3.R4.text",
+      "ok": true,
+      "message": "R4 需求描述缺失或过长"
+    },
+    {
+      "id": "V3.R4.modules",
+      "ok": true,
+      "message": "R4 必须挂到存在的模块"
+    },
+    {
+      "id": "V3.R4.acceptance",
+      "ok": true,
+      "message": "R4 必须至少挂一条存在的验收条件"
+    },
+    {
+      "id": "V3.R4.source",
+      "ok": true,
+      "message": "R4 必须至少挂一条存在的依据"
+    },
+    {
+      "id": "V3.R5.text",
+      "ok": true,
+      "message": "R5 需求描述缺失或过长"
+    },
+    {
+      "id": "V3.R5.modules",
+      "ok": true,
+      "message": "R5 必须挂到存在的模块"
+    },
+    {
+      "id": "V3.R5.acceptance",
+      "ok": true,
+      "message": "R5 必须至少挂一条存在的验收条件"
+    },
+    {
+      "id": "V3.R5.source",
+      "ok": true,
+      "message": "R5 必须至少挂一条存在的依据"
+    },
+    {
+      "id": "V3.R6.text",
+      "ok": true,
+      "message": "R6 需求描述缺失或过长"
+    },
+    {
+      "id": "V3.R6.modules",
+      "ok": true,
+      "message": "R6 必须挂到存在的模块"
+    },
+    {
+      "id": "V3.R6.acceptance",
+      "ok": true,
+      "message": "R6 必须至少挂一条存在的验收条件"
+    },
+    {
+      "id": "V3.R6.source",
+      "ok": true,
+      "message": "R6 必须至少挂一条存在的依据"
+    },
+    {
+      "id": "V4.ENT-1.name",
+      "ok": true,
+      "message": "ENT-1 缺少实体名"
+    },
+    {
+      "id": "V4.ENT-1.fields",
+      "ok": true,
+      "message": "ENT-1 必须列出字段"
+    },
+    {
+      "id": "V4.ENT-1.days.type",
+      "ok": true,
+      "message": "ENT-1 字段 days 缺少类型"
+    },
+    {
+      "id": "V4.ENT-1.days.constraint",
+      "ok": true,
+      "message": "ENT-1 字段 days 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-1.days.source",
+      "ok": true,
+      "message": "ENT-1 字段 days 缺少依据"
+    },
+    {
+      "id": "V4.ENT-1.spots.type",
+      "ok": true,
+      "message": "ENT-1 字段 spots 缺少类型"
+    },
+    {
+      "id": "V4.ENT-1.spots.constraint",
+      "ok": true,
+      "message": "ENT-1 字段 spots 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-1.spots.source",
+      "ok": true,
+      "message": "ENT-1 字段 spots 缺少依据"
+    },
+    {
+      "id": "V4.ENT-1.unique",
+      "ok": true,
+      "message": "ENT-1 unique 必须是数组，没有唯一键写空数组"
+    },
+    {
+      "id": "V4.ENT-2.name",
+      "ok": true,
+      "message": "ENT-2 缺少实体名"
+    },
+    {
+      "id": "V4.ENT-2.fields",
+      "ok": true,
+      "message": "ENT-2 必须列出字段"
+    },
+    {
+      "id": "V4.ENT-2.name.type",
+      "ok": true,
+      "message": "ENT-2 字段 name 缺少类型"
+    },
+    {
+      "id": "V4.ENT-2.name.constraint",
+      "ok": true,
+      "message": "ENT-2 字段 name 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-2.name.source",
+      "ok": true,
+      "message": "ENT-2 字段 name 缺少依据"
+    },
+    {
+      "id": "V4.ENT-2.hours.type",
+      "ok": true,
+      "message": "ENT-2 字段 hours 缺少类型"
+    },
+    {
+      "id": "V4.ENT-2.hours.constraint",
+      "ok": true,
+      "message": "ENT-2 字段 hours 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-2.hours.source",
+      "ok": true,
+      "message": "ENT-2 字段 hours 缺少依据"
+    },
+    {
+      "id": "V4.ENT-2.unique",
+      "ok": true,
+      "message": "ENT-2 unique 必须是数组，没有唯一键写空数组"
+    },
+    {
+      "id": "V4.ENT-3.name",
+      "ok": true,
+      "message": "ENT-3 缺少实体名"
+    },
+    {
+      "id": "V4.ENT-3.fields",
+      "ok": true,
+      "message": "ENT-3 必须列出字段"
+    },
+    {
+      "id": "V4.ENT-3.days.type",
+      "ok": true,
+      "message": "ENT-3 字段 days 缺少类型"
+    },
+    {
+      "id": "V4.ENT-3.days.constraint",
+      "ok": true,
+      "message": "ENT-3 字段 days 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-3.days.source",
+      "ok": true,
+      "message": "ENT-3 字段 days 缺少依据"
+    },
+    {
+      "id": "V4.ENT-3.unscheduled.type",
+      "ok": true,
+      "message": "ENT-3 字段 unscheduled 缺少类型"
+    },
+    {
+      "id": "V4.ENT-3.unscheduled.constraint",
+      "ok": true,
+      "message": "ENT-3 字段 unscheduled 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-3.unscheduled.source",
+      "ok": true,
+      "message": "ENT-3 字段 unscheduled 缺少依据"
+    },
+    {
+      "id": "V4.ENT-3.merged.type",
+      "ok": true,
+      "message": "ENT-3 字段 merged 缺少类型"
+    },
+    {
+      "id": "V4.ENT-3.merged.constraint",
+      "ok": true,
+      "message": "ENT-3 字段 merged 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-3.merged.source",
+      "ok": true,
+      "message": "ENT-3 字段 merged 缺少依据"
+    },
+    {
+      "id": "V4.ENT-3.unique",
+      "ok": true,
+      "message": "ENT-3 unique 必须是数组，没有唯一键写空数组"
+    },
+    {
+      "id": "V4.ENT-4.name",
+      "ok": true,
+      "message": "ENT-4 缺少实体名"
+    },
+    {
+      "id": "V4.ENT-4.fields",
+      "ok": true,
+      "message": "ENT-4 必须列出字段"
+    },
+    {
+      "id": "V4.ENT-4.dayIndex.type",
+      "ok": true,
+      "message": "ENT-4 字段 dayIndex 缺少类型"
+    },
+    {
+      "id": "V4.ENT-4.dayIndex.constraint",
+      "ok": true,
+      "message": "ENT-4 字段 dayIndex 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-4.dayIndex.source",
+      "ok": true,
+      "message": "ENT-4 字段 dayIndex 缺少依据"
+    },
+    {
+      "id": "V4.ENT-4.items.type",
+      "ok": true,
+      "message": "ENT-4 字段 items 缺少类型"
+    },
+    {
+      "id": "V4.ENT-4.items.constraint",
+      "ok": true,
+      "message": "ENT-4 字段 items 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-4.items.source",
+      "ok": true,
+      "message": "ENT-4 字段 items 缺少依据"
+    },
+    {
+      "id": "V4.ENT-4.totalHours.type",
+      "ok": true,
+      "message": "ENT-4 字段 totalHours 缺少类型"
+    },
+    {
+      "id": "V4.ENT-4.totalHours.constraint",
+      "ok": true,
+      "message": "ENT-4 字段 totalHours 缺少约束（范围/单位/精度/默认值）"
+    },
+    {
+      "id": "V4.ENT-4.totalHours.source",
+      "ok": true,
+      "message": "ENT-4 字段 totalHours 缺少依据"
+    },
+    {
+      "id": "V4.ENT-4.unique",
+      "ok": true,
+      "message": "ENT-4 unique 必须是数组，没有唯一键写空数组"
+    },
+    {
+      "id": "V5.RULE-1.text",
+      "ok": true,
+      "message": "RULE-1 规则描述缺失"
+    },
+    {
+      "id": "V5.RULE-1.source",
+      "ok": true,
+      "message": "RULE-1 没有依据：不得进入规格"
+    },
+    {
+      "id": "V5.RULE-1.counterExample",
+      "ok": true,
+      "message": "RULE-1 缺少反例；填不出反例说明规则没想清"
+    },
+    {
+      "id": "V5.RULE-1.decision",
+      "ok": true,
+      "message": "RULE-1 已确认规则必须写明冲突时的处理决定"
+    },
+    {
+      "id": "V5.RULE-2.text",
+      "ok": true,
+      "message": "RULE-2 规则描述缺失"
+    },
+    {
+      "id": "V5.RULE-2.source",
+      "ok": true,
+      "message": "RULE-2 没有依据：不得进入规格"
+    },
+    {
+      "id": "V5.RULE-2.counterExample",
+      "ok": true,
+      "message": "RULE-2 缺少反例；填不出反例说明规则没想清"
+    },
+    {
+      "id": "V5.RULE-2.decision",
+      "ok": true,
+      "message": "RULE-2 已确认规则必须写明冲突时的处理决定"
+    },
+    {
+      "id": "V5.RULE-3.text",
+      "ok": true,
+      "message": "RULE-3 规则描述缺失"
+    },
+    {
+      "id": "V5.RULE-3.source",
+      "ok": true,
+      "message": "RULE-3 没有依据：不得进入规格"
+    },
+    {
+      "id": "V5.RULE-3.counterExample",
+      "ok": true,
+      "message": "RULE-3 缺少反例；填不出反例说明规则没想清"
+    },
+    {
+      "id": "V5.RULE-3.decision",
+      "ok": true,
+      "message": "RULE-3 已确认规则必须写明冲突时的处理决定"
+    },
+    {
+      "id": "V5.RULE-4.text",
+      "ok": true,
+      "message": "RULE-4 规则描述缺失"
+    },
+    {
+      "id": "V5.RULE-4.source",
+      "ok": true,
+      "message": "RULE-4 没有依据：不得进入规格"
+    },
+    {
+      "id": "V5.RULE-4.counterExample",
+      "ok": true,
+      "message": "RULE-4 缺少反例；填不出反例说明规则没想清"
+    },
+    {
+      "id": "V5.RULE-4.decision",
+      "ok": true,
+      "message": "RULE-4 已确认规则必须写明冲突时的处理决定"
+    },
+    {
+      "id": "V5.RULE-5.text",
+      "ok": true,
+      "message": "RULE-5 规则描述缺失"
+    },
+    {
+      "id": "V5.RULE-5.source",
+      "ok": true,
+      "message": "RULE-5 没有依据：不得进入规格"
+    },
+    {
+      "id": "V5.RULE-5.counterExample",
+      "ok": true,
+      "message": "RULE-5 缺少反例；填不出反例说明规则没想清"
+    },
+    {
+      "id": "V5.RULE-5.decision",
+      "ok": true,
+      "message": "RULE-5 已确认规则必须写明冲突时的处理决定"
+    },
+    {
+      "id": "V5.RULE-6.text",
+      "ok": true,
+      "message": "RULE-6 规则描述缺失"
+    },
+    {
+      "id": "V5.RULE-6.source",
+      "ok": true,
+      "message": "RULE-6 没有依据：不得进入规格"
+    },
+    {
+      "id": "V5.RULE-6.counterExample",
+      "ok": true,
+      "message": "RULE-6 缺少反例；填不出反例说明规则没想清"
+    },
+    {
+      "id": "V5.RULE-6.decision",
+      "ok": true,
+      "message": "RULE-6 已确认规则必须写明冲突时的处理决定"
+    },
+    {
+      "id": "V6.BND-1.kind",
+      "ok": true,
+      "message": "BND-1 kind 必须是 不做/异常"
+    },
+    {
+      "id": "V6.BND-1.text",
+      "ok": true,
+      "message": "BND-1 缺少边界描述"
+    },
+    {
+      "id": "V6.BND-1.source",
+      "ok": true,
+      "message": "BND-1 缺少依据"
+    },
+    {
+      "id": "V6.BND-2.kind",
+      "ok": true,
+      "message": "BND-2 kind 必须是 不做/异常"
+    },
+    {
+      "id": "V6.BND-2.text",
+      "ok": true,
+      "message": "BND-2 缺少边界描述"
+    },
+    {
+      "id": "V6.BND-2.source",
+      "ok": true,
+      "message": "BND-2 缺少依据"
+    },
+    {
+      "id": "V6.BND-3.kind",
+      "ok": true,
+      "message": "BND-3 kind 必须是 不做/异常"
+    },
+    {
+      "id": "V6.BND-3.text",
+      "ok": true,
+      "message": "BND-3 缺少边界描述"
+    },
+    {
+      "id": "V6.BND-3.page",
+      "ok": true,
+      "message": "BND-3 异常必须挂到存在的页面"
+    },
+    {
+      "id": "V6.BND-3.source",
+      "ok": true,
+      "message": "BND-3 缺少依据"
+    },
+    {
+      "id": "V6.BND-4.kind",
+      "ok": true,
+      "message": "BND-4 kind 必须是 不做/异常"
+    },
+    {
+      "id": "V6.BND-4.text",
+      "ok": true,
+      "message": "BND-4 缺少边界描述"
+    },
+    {
+      "id": "V6.BND-4.page",
+      "ok": true,
+      "message": "BND-4 异常必须挂到存在的页面"
+    },
+    {
+      "id": "V6.BND-4.source",
+      "ok": true,
+      "message": "BND-4 缺少依据"
+    },
+    {
+      "id": "V6.BND-5.kind",
+      "ok": true,
+      "message": "BND-5 kind 必须是 不做/异常"
+    },
+    {
+      "id": "V6.BND-5.text",
+      "ok": true,
+      "message": "BND-5 缺少边界描述"
+    },
+    {
+      "id": "V6.BND-5.page",
+      "ok": true,
+      "message": "BND-5 异常必须挂到存在的页面"
+    },
+    {
+      "id": "V6.BND-5.source",
+      "ok": true,
+      "message": "BND-5 缺少依据"
+    },
+    {
+      "id": "V7.PG-1.name",
+      "ok": true,
+      "message": "PG-1 缺少页面名"
+    },
+    {
+      "id": "V7.PG-1.behaviors",
+      "ok": true,
+      "message": "PG-1 必须列页面行为"
+    },
+    {
+      "id": "V7.PG-1.1.id",
+      "ok": true,
+      "message": "PG-1 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-1.1.trigger",
+      "ok": true,
+      "message": "PG-1.1 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-1.1.observable",
+      "ok": true,
+      "message": "PG-1.1 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-1.1.source",
+      "ok": true,
+      "message": "PG-1.1 缺少依据"
+    },
+    {
+      "id": "V7.PG-1.2.id",
+      "ok": true,
+      "message": "PG-1 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-1.2.trigger",
+      "ok": true,
+      "message": "PG-1.2 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-1.2.observable",
+      "ok": true,
+      "message": "PG-1.2 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-1.2.source",
+      "ok": true,
+      "message": "PG-1.2 缺少依据"
+    },
+    {
+      "id": "V7.PG-1.3.id",
+      "ok": true,
+      "message": "PG-1 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-1.3.trigger",
+      "ok": true,
+      "message": "PG-1.3 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-1.3.observable",
+      "ok": true,
+      "message": "PG-1.3 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-1.3.source",
+      "ok": true,
+      "message": "PG-1.3 缺少依据"
+    },
+    {
+      "id": "V7.PG-1.4.id",
+      "ok": true,
+      "message": "PG-1 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-1.4.trigger",
+      "ok": true,
+      "message": "PG-1.4 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-1.4.observable",
+      "ok": true,
+      "message": "PG-1.4 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-1.4.source",
+      "ok": true,
+      "message": "PG-1.4 缺少依据"
+    },
+    {
+      "id": "V7.PG-2.name",
+      "ok": true,
+      "message": "PG-2 缺少页面名"
+    },
+    {
+      "id": "V7.PG-2.behaviors",
+      "ok": true,
+      "message": "PG-2 必须列页面行为"
+    },
+    {
+      "id": "V7.PG-2.1.id",
+      "ok": true,
+      "message": "PG-2 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-2.1.trigger",
+      "ok": true,
+      "message": "PG-2.1 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-2.1.observable",
+      "ok": true,
+      "message": "PG-2.1 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-2.1.source",
+      "ok": true,
+      "message": "PG-2.1 缺少依据"
+    },
+    {
+      "id": "V7.PG-2.2.id",
+      "ok": true,
+      "message": "PG-2 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-2.2.trigger",
+      "ok": true,
+      "message": "PG-2.2 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-2.2.observable",
+      "ok": true,
+      "message": "PG-2.2 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-2.2.source",
+      "ok": true,
+      "message": "PG-2.2 缺少依据"
+    },
+    {
+      "id": "V7.PG-2.3.id",
+      "ok": true,
+      "message": "PG-2 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-2.3.trigger",
+      "ok": true,
+      "message": "PG-2.3 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-2.3.observable",
+      "ok": true,
+      "message": "PG-2.3 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-2.3.source",
+      "ok": true,
+      "message": "PG-2.3 缺少依据"
+    },
+    {
+      "id": "V7.PG-2.4.id",
+      "ok": true,
+      "message": "PG-2 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-2.4.trigger",
+      "ok": true,
+      "message": "PG-2.4 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-2.4.observable",
+      "ok": true,
+      "message": "PG-2.4 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-2.4.source",
+      "ok": true,
+      "message": "PG-2.4 缺少依据"
+    },
+    {
+      "id": "V7.PG-2.5.id",
+      "ok": true,
+      "message": "PG-2 的行为编号应形如 PG-1.1"
+    },
+    {
+      "id": "V7.PG-2.5.trigger",
+      "ok": true,
+      "message": "PG-2.5 缺少触发条件"
+    },
+    {
+      "id": "V7.PG-2.5.observable",
+      "ok": true,
+      "message": "PG-2.5 缺少可观察结果（文案/颜色/可点性）"
+    },
+    {
+      "id": "V7.PG-2.5.source",
+      "ok": true,
+      "message": "PG-2.5 缺少依据"
+    },
+    {
+      "id": "V8.AC-1.requirements",
+      "ok": true,
+      "message": "AC-1 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-1.rules",
+      "ok": true,
+      "message": "AC-1 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-1.given",
+      "ok": true,
+      "message": "AC-1 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-1.when",
+      "ok": true,
+      "message": "AC-1 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-1.then",
+      "ok": true,
+      "message": "AC-1 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-1.assertive",
+      "ok": true,
+      "message": "AC-1 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-1.evidence",
+      "ok": true,
+      "message": "AC-1 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-1.source",
+      "ok": true,
+      "message": "AC-1 缺少依据"
+    },
+    {
+      "id": "V8.AC-2.requirements",
+      "ok": true,
+      "message": "AC-2 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-2.rules",
+      "ok": true,
+      "message": "AC-2 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-2.given",
+      "ok": true,
+      "message": "AC-2 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-2.when",
+      "ok": true,
+      "message": "AC-2 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-2.then",
+      "ok": true,
+      "message": "AC-2 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-2.assertive",
+      "ok": true,
+      "message": "AC-2 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-2.evidence",
+      "ok": true,
+      "message": "AC-2 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-2.source",
+      "ok": true,
+      "message": "AC-2 缺少依据"
+    },
+    {
+      "id": "V8.AC-3.requirements",
+      "ok": true,
+      "message": "AC-3 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-3.rules",
+      "ok": true,
+      "message": "AC-3 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-3.given",
+      "ok": true,
+      "message": "AC-3 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-3.when",
+      "ok": true,
+      "message": "AC-3 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-3.then",
+      "ok": true,
+      "message": "AC-3 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-3.assertive",
+      "ok": true,
+      "message": "AC-3 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-3.evidence",
+      "ok": true,
+      "message": "AC-3 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-3.source",
+      "ok": true,
+      "message": "AC-3 缺少依据"
+    },
+    {
+      "id": "V8.AC-4.requirements",
+      "ok": true,
+      "message": "AC-4 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-4.rules",
+      "ok": true,
+      "message": "AC-4 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-4.given",
+      "ok": true,
+      "message": "AC-4 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-4.when",
+      "ok": true,
+      "message": "AC-4 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-4.then",
+      "ok": true,
+      "message": "AC-4 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-4.assertive",
+      "ok": true,
+      "message": "AC-4 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-4.evidence",
+      "ok": true,
+      "message": "AC-4 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-4.source",
+      "ok": true,
+      "message": "AC-4 缺少依据"
+    },
+    {
+      "id": "V8.AC-5.requirements",
+      "ok": true,
+      "message": "AC-5 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-5.rules",
+      "ok": true,
+      "message": "AC-5 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-5.given",
+      "ok": true,
+      "message": "AC-5 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-5.when",
+      "ok": true,
+      "message": "AC-5 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-5.then",
+      "ok": true,
+      "message": "AC-5 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-5.assertive",
+      "ok": true,
+      "message": "AC-5 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-5.evidence",
+      "ok": true,
+      "message": "AC-5 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-5.source",
+      "ok": true,
+      "message": "AC-5 缺少依据"
+    },
+    {
+      "id": "V8.AC-6.requirements",
+      "ok": true,
+      "message": "AC-6 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-6.rules",
+      "ok": true,
+      "message": "AC-6 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-6.given",
+      "ok": true,
+      "message": "AC-6 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-6.when",
+      "ok": true,
+      "message": "AC-6 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-6.then",
+      "ok": true,
+      "message": "AC-6 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-6.assertive",
+      "ok": true,
+      "message": "AC-6 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-6.evidence",
+      "ok": true,
+      "message": "AC-6 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-6.source",
+      "ok": true,
+      "message": "AC-6 缺少依据"
+    },
+    {
+      "id": "V8.AC-7.requirements",
+      "ok": true,
+      "message": "AC-7 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-7.rules",
+      "ok": true,
+      "message": "AC-7 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-7.given",
+      "ok": true,
+      "message": "AC-7 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-7.when",
+      "ok": true,
+      "message": "AC-7 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-7.then",
+      "ok": true,
+      "message": "AC-7 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-7.assertive",
+      "ok": true,
+      "message": "AC-7 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-7.evidence",
+      "ok": true,
+      "message": "AC-7 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-7.source",
+      "ok": true,
+      "message": "AC-7 缺少依据"
+    },
+    {
+      "id": "V8.AC-8.requirements",
+      "ok": true,
+      "message": "AC-8 必须挂到存在的需求"
+    },
+    {
+      "id": "V8.AC-8.rules",
+      "ok": true,
+      "message": "AC-8 必须挂到存在的规则，或声明 noRule 并写理由"
+    },
+    {
+      "id": "V8.AC-8.given",
+      "ok": true,
+      "message": "AC-8 缺少前置条件"
+    },
+    {
+      "id": "V8.AC-8.when",
+      "ok": true,
+      "message": "AC-8 缺少执行动作"
+    },
+    {
+      "id": "V8.AC-8.then",
+      "ok": true,
+      "message": "AC-8 缺少可判定的预期结果"
+    },
+    {
+      "id": "V8.AC-8.assertive",
+      "ok": true,
+      "message": "AC-8 预期结果没有可观察的落点（数值/文案/状态），无法被第三方判定"
+    },
+    {
+      "id": "V8.AC-8.evidence",
+      "ok": true,
+      "message": "AC-8 缺少证据形式（截图/DOM 断言/命令输出）"
+    },
+    {
+      "id": "V8.AC-8.source",
+      "ok": true,
+      "message": "AC-8 缺少依据"
+    },
+    {
+      "id": "V9.MOD-1.title",
+      "ok": true,
+      "message": "MOD-1 缺少模块名"
+    },
+    {
+      "id": "V9.MOD-1.responsibility",
+      "ok": true,
+      "message": "MOD-1 缺少职责描述"
+    },
+    {
+      "id": "V9.MOD-1.requirements",
+      "ok": true,
+      "message": "MOD-1 必须挂到存在的需求"
+    },
+    {
+      "id": "V9.MOD-1.inputs",
+      "ok": true,
+      "message": "MOD-1 接口约定缺少 inputs"
+    },
+    {
+      "id": "V9.MOD-1.outputs",
+      "ok": true,
+      "message": "MOD-1 接口约定缺少 outputs"
+    },
+    {
+      "id": "V9.MOD-1.errors",
+      "ok": true,
+      "message": "MOD-1 接口约定缺少 errors（异常出口）"
+    },
+    {
+      "id": "V9.MOD-1.dependencies",
+      "ok": true,
+      "message": "MOD-1 dependencies 必须是存在的其他模块"
+    },
+    {
+      "id": "V9.MOD-2.title",
+      "ok": true,
+      "message": "MOD-2 缺少模块名"
+    },
+    {
+      "id": "V9.MOD-2.responsibility",
+      "ok": true,
+      "message": "MOD-2 缺少职责描述"
+    },
+    {
+      "id": "V9.MOD-2.requirements",
+      "ok": true,
+      "message": "MOD-2 必须挂到存在的需求"
+    },
+    {
+      "id": "V9.MOD-2.inputs",
+      "ok": true,
+      "message": "MOD-2 接口约定缺少 inputs"
+    },
+    {
+      "id": "V9.MOD-2.outputs",
+      "ok": true,
+      "message": "MOD-2 接口约定缺少 outputs"
+    },
+    {
+      "id": "V9.MOD-2.errors",
+      "ok": true,
+      "message": "MOD-2 接口约定缺少 errors（异常出口）"
+    },
+    {
+      "id": "V9.MOD-2.dependencies",
+      "ok": true,
+      "message": "MOD-2 dependencies 必须是存在的其他模块"
+    },
+    {
+      "id": "V9.MOD-3.title",
+      "ok": true,
+      "message": "MOD-3 缺少模块名"
+    },
+    {
+      "id": "V9.MOD-3.responsibility",
+      "ok": true,
+      "message": "MOD-3 缺少职责描述"
+    },
+    {
+      "id": "V9.MOD-3.requirements",
+      "ok": true,
+      "message": "MOD-3 必须挂到存在的需求"
+    },
+    {
+      "id": "V9.MOD-3.inputs",
+      "ok": true,
+      "message": "MOD-3 接口约定缺少 inputs"
+    },
+    {
+      "id": "V9.MOD-3.outputs",
+      "ok": true,
+      "message": "MOD-3 接口约定缺少 outputs"
+    },
+    {
+      "id": "V9.MOD-3.errors",
+      "ok": true,
+      "message": "MOD-3 接口约定缺少 errors（异常出口）"
+    },
+    {
+      "id": "V9.MOD-3.dependencies",
+      "ok": true,
+      "message": "MOD-3 dependencies 必须是存在的其他模块"
+    },
+    {
+      "id": "V9.MOD-4.title",
+      "ok": true,
+      "message": "MOD-4 缺少模块名"
+    },
+    {
+      "id": "V9.MOD-4.responsibility",
+      "ok": true,
+      "message": "MOD-4 缺少职责描述"
+    },
+    {
+      "id": "V9.MOD-4.requirements",
+      "ok": true,
+      "message": "MOD-4 必须挂到存在的需求"
+    },
+    {
+      "id": "V9.MOD-4.inputs",
+      "ok": true,
+      "message": "MOD-4 接口约定缺少 inputs"
+    },
+    {
+      "id": "V9.MOD-4.outputs",
+      "ok": true,
+      "message": "MOD-4 接口约定缺少 outputs"
+    },
+    {
+      "id": "V9.MOD-4.errors",
+      "ok": true,
+      "message": "MOD-4 接口约定缺少 errors（异常出口）"
+    },
+    {
+      "id": "V9.MOD-4.dependencies",
+      "ok": true,
+      "message": "MOD-4 dependencies 必须是存在的其他模块"
+    },
+    {
+      "id": "V9.coverage",
+      "ok": true,
+      "message": "存在没有模块承接的需求：无"
+    },
+    {
+      "id": "V10.OPEN-1.question",
+      "ok": true,
+      "message": "OPEN-1 缺少问题描述"
+    },
+    {
+      "id": "V10.OPEN-1.options",
+      "ok": true,
+      "message": "OPEN-1 必须给出至少两个选项"
+    },
+    {
+      "id": "V10.OPEN-1.impact",
+      "ok": true,
+      "message": "OPEN-1 缺少影响说明（哪些验收会变）"
+    },
+    {
+      "id": "V10.OPEN-1.owner",
+      "ok": true,
+      "message": "OPEN-1 缺少有权决定的人"
+    },
+    {
+      "id": "V10.OPEN-1.status",
+      "ok": true,
+      "message": "OPEN-1 status 必须是 待确认/已定/转下游"
+    },
+    {
+      "id": "V10.OPEN-1.chosen",
+      "ok": true,
+      "message": "OPEN-1 已定项必须写出选定的选项（chosen）"
+    },
+    {
+      "id": "V10.OPEN-1.decidedBy",
+      "ok": true,
+      "message": "OPEN-1 已定项必须记录裁定人与时间"
+    },
+    {
+      "id": "V10.OPEN-2.question",
+      "ok": true,
+      "message": "OPEN-2 缺少问题描述"
+    },
+    {
+      "id": "V10.OPEN-2.options",
+      "ok": true,
+      "message": "OPEN-2 必须给出至少两个选项"
+    },
+    {
+      "id": "V10.OPEN-2.impact",
+      "ok": true,
+      "message": "OPEN-2 缺少影响说明（哪些验收会变）"
+    },
+    {
+      "id": "V10.OPEN-2.owner",
+      "ok": true,
+      "message": "OPEN-2 缺少有权决定的人"
+    },
+    {
+      "id": "V10.OPEN-2.status",
+      "ok": true,
+      "message": "OPEN-2 status 必须是 待确认/已定/转下游"
+    },
+    {
+      "id": "V10.OPEN-2.chosen",
+      "ok": true,
+      "message": "OPEN-2 已定项必须写出选定的选项（chosen）"
+    },
+    {
+      "id": "V10.OPEN-2.decidedBy",
+      "ok": true,
+      "message": "OPEN-2 已定项必须记录裁定人与时间"
+    },
+    {
+      "id": "V10.OPEN-3.question",
+      "ok": true,
+      "message": "OPEN-3 缺少问题描述"
+    },
+    {
+      "id": "V10.OPEN-3.options",
+      "ok": true,
+      "message": "OPEN-3 必须给出至少两个选项"
+    },
+    {
+      "id": "V10.OPEN-3.impact",
+      "ok": true,
+      "message": "OPEN-3 缺少影响说明（哪些验收会变）"
+    },
+    {
+      "id": "V10.OPEN-3.owner",
+      "ok": true,
+      "message": "OPEN-3 缺少有权决定的人"
+    },
+    {
+      "id": "V10.OPEN-3.status",
+      "ok": true,
+      "message": "OPEN-3 status 必须是 待确认/已定/转下游"
+    },
+    {
+      "id": "V10.OPEN-3.chosen",
+      "ok": true,
+      "message": "OPEN-3 已定项必须写出选定的选项（chosen）"
+    },
+    {
+      "id": "V10.OPEN-3.decidedBy",
+      "ok": true,
+      "message": "OPEN-3 已定项必须记录裁定人与时间"
+    },
+    {
+      "id": "V10.OPEN-4.question",
+      "ok": true,
+      "message": "OPEN-4 缺少问题描述"
+    },
+    {
+      "id": "V10.OPEN-4.options",
+      "ok": true,
+      "message": "OPEN-4 必须给出至少两个选项"
+    },
+    {
+      "id": "V10.OPEN-4.impact",
+      "ok": true,
+      "message": "OPEN-4 缺少影响说明（哪些验收会变）"
+    },
+    {
+      "id": "V10.OPEN-4.owner",
+      "ok": true,
+      "message": "OPEN-4 缺少有权决定的人"
+    },
+    {
+      "id": "V10.OPEN-4.status",
+      "ok": true,
+      "message": "OPEN-4 status 必须是 待确认/已定/转下游"
+    },
+    {
+      "id": "V10.OPEN-4.chosen",
+      "ok": true,
+      "message": "OPEN-4 已定项必须写出选定的选项（chosen）"
+    },
+    {
+      "id": "V10.OPEN-4.decidedBy",
+      "ok": true,
+      "message": "OPEN-4 已定项必须记录裁定人与时间"
+    },
+    {
+      "id": "V10.noPending",
+      "ok": true,
+      "message": "已确认规格仍留有 0 条待确认项（），不得作为基线派工"
+    },
+    {
+      "id": "V11.digest",
+      "ok": true,
+      "message": "meta.digest 与当前内容不一致；内容被改过，确认失效"
+    }
+  ],
+  "warn": [],
+  "digest": "sha256:479b249e83d1ee0254a363ba5cf7fcf2"
+}

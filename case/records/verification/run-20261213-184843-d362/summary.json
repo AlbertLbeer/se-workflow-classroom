@@ -1,0 +1,161 @@
+{
+  "runId": "run-20261213-184843-d362",
+  "node": "v26.1.0",
+  "platform": "win32",
+  "steps": [
+    "tests.txt",
+    "spec.json",
+    "router.txt",
+    "review.txt",
+    "human.txt",
+    "original-review.txt"
+  ],
+  "testsPassed": 94,
+  "spec": {
+    "total": 288,
+    "failed": 0,
+    "digest": "sha256:479b249e83d1ee0254a363ba5cf7fcf2"
+  },
+  "browser": "Edg/159.0.4402.55",
+  "registration": "报名成功，剩余 29 / 30 · 契约 v2",
+  "dev": {
+    "single": {
+      "modules": 2,
+      "tasks": 12,
+      "handoffPackages": 12,
+      "handoffsWithInputs": 10,
+      "allHandoffFiles": 76,
+      "assertions": 73,
+      "assertionsPassed": 73,
+      "dispatches": 4,
+      "moduleFiles": 15,
+      "moduleFileBytes": 47618,
+      "changes": 1
+    },
+    "layered": {
+      "modules": 2,
+      "tasks": 12,
+      "handoffPackages": 12,
+      "handoffsWithInputs": 10,
+      "allHandoffFiles": 76,
+      "assertions": 73,
+      "assertionsPassed": 73,
+      "dispatches": 4,
+      "moduleFiles": 15,
+      "moduleFileBytes": 47618,
+      "changes": 1
+    }
+  },
+  "verification": [
+    {
+      "mode": "baseline",
+      "totalCases": 6,
+      "passedCases": 6,
+      "failedCases": 0,
+      "notRunCases": 0,
+      "failed": []
+    },
+    {
+      "mode": "defect-quota",
+      "totalCases": 6,
+      "passedCases": 4,
+      "failedCases": 2,
+      "notRunCases": 0,
+      "failed": [
+        "TC-LAST-SEAT",
+        "TC-FULL"
+      ]
+    },
+    {
+      "mode": "defect-narrow",
+      "totalCases": 6,
+      "passedCases": 5,
+      "failedCases": 1,
+      "notRunCases": 0,
+      "failed": [
+        "TC-VIEWPORT"
+      ]
+    }
+  ],
+  "screenshots": 35,
+  "downloads": 3,
+  "review": {
+    "total": 2,
+    "counts": {
+      "detected": 0,
+      "assigned": 0,
+      "failed": 0,
+      "passed": 0,
+      "closed": 2,
+      "needs_human_decision": 0,
+      "waived": 0
+    },
+    "byCategory": {
+      "code_defect": {
+        "label": "代码缺陷",
+        "total": 2,
+        "closed": 2
+      },
+      "verification_gap": {
+        "label": "测试缺口",
+        "total": 0,
+        "closed": 0
+      },
+      "documentation_evidence": {
+        "label": "文档建议",
+        "total": 0,
+        "closed": 0
+      }
+    },
+    "firstClosedWhileOthersPending": {
+      "step": 5,
+      "defectId": "DEF-01",
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "assigned"
+      }
+    },
+    "finalVerdict": "passed",
+    "pendingDefectIds": []
+  },
+  "human": {
+    "total": 2,
+    "counts": {
+      "detected": 0,
+      "assigned": 0,
+      "failed": 0,
+      "passed": 0,
+      "closed": 2,
+      "needs_human_decision": 0,
+      "waived": 0
+    },
+    "byCategory": {
+      "code_defect": {
+        "label": "代码缺陷",
+        "total": 2,
+        "closed": 2
+      },
+      "verification_gap": {
+        "label": "测试缺口",
+        "total": 0,
+        "closed": 0
+      },
+      "documentation_evidence": {
+        "label": "文档建议",
+        "total": 0,
+        "closed": 0
+      }
+    },
+    "firstClosedWhileOthersPending": {
+      "step": 5,
+      "defectId": "DEF-01",
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "assigned"
+      }
+    },
+    "finalVerdict": "passed",
+    "pendingDefectIds": []
+  },
+  "verdict": "passed"
+}

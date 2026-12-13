@@ -1,0 +1,753 @@
+{
+  "schemaVersion": 1,
+  "reviewRunId": "review-run-20261213-184843-d362",
+  "source": {
+    "reportPath": "case/records/verification/run-20261213-184843-d362/verification-report.json",
+    "sourceRunId": "run-20261213-184843-d362",
+    "specId": "SPEC-CAMPUS",
+    "specVersion": "v1.0",
+    "gitCommit": null
+  },
+  "arrangement": {
+    "dependencies": {
+      "D1-T1": [],
+      "D1-T2": [
+        "D1-T1"
+      ],
+      "D1-T3": [
+        "D1-T2"
+      ],
+      "D2-T1": [
+        "D1-T1"
+      ],
+      "D2-T2": [
+        "D2-T1"
+      ],
+      "D2-T3": [
+        "D2-T1",
+        "D2-T2"
+      ]
+    },
+    "rounds": [
+      [
+        "D1-T1"
+      ],
+      [
+        "D1-T2",
+        "D2-T1"
+      ],
+      [
+        "D1-T3",
+        "D2-T2"
+      ],
+      [
+        "D2-T3"
+      ]
+    ]
+  },
+  "defects": [
+    {
+      "id": "DEF-01",
+      "title": "名额边界被越过：最后一个名额可被两人占用且满员仍可报名",
+      "mode": "defect-quota",
+      "category": "code_defect",
+      "categoryLabel": "代码缺陷",
+      "sourceRunId": "run-20261213-184843-d362",
+      "targetTask": "D1-T1",
+      "targetTitle": "名额存储与原子占用",
+      "owner": "活动管理 Worker · 名额存储",
+      "files": [
+        "modules/activity/quota-store.mjs"
+      ],
+      "ownership": "clear",
+      "ownershipNote": null,
+      "cases": [
+        {
+          "tcId": "TC-LAST-SEAT",
+          "symptom": "容量 1 活动并发抢座出现 2 次 reserved，remaining=-1，名单增至 2 条",
+          "observedSignature": {
+            "reservedCount": 2,
+            "fullCount": 0,
+            "statuses": [
+              201,
+              201
+            ],
+            "results": [
+              "reserved",
+              "reserved"
+            ],
+            "remaining": -1,
+            "rosterCount": 2,
+            "rosterStudentIds": [
+              "S-RACE-1",
+              "S-RACE-2"
+            ]
+          },
+          "expectedPassSignature": {
+            "reservedCount": 1,
+            "fullCount": 1,
+            "statuses": [
+              201,
+              200
+            ],
+            "results": [
+              "reserved",
+              "full"
+            ],
+            "remaining": 0,
+            "rosterCount": 1,
+            "rosterStudentIds": [
+              "S-RACE-1"
+            ]
+          },
+          "fault": {
+            "task": "D1-T1",
+            "file": "modules/activity/quota-store.mjs",
+            "symbol": "reserve()"
+          },
+          "evidencePaths": [
+            "defect-quota/api-log.json"
+          ]
+        },
+        {
+          "tcId": "TC-FULL",
+          "symptom": "已满员活动 ACT-1002（remaining=0）被越界请求写入：HTTP 201/reserved，remaining=-1，名单增至 3 条",
+          "observedSignature": {
+            "status": 201,
+            "result": "reserved",
+            "remaining": -1,
+            "rosterCount": 3,
+            "rosterStudentIds": [
+              "2026003",
+              "2026004",
+              "2026888"
+            ]
+          },
+          "expectedPassSignature": {
+            "status": 200,
+            "result": "full",
+            "remaining": 0,
+            "rosterCount": 2,
+            "rosterStudentIds": [
+              "2026003",
+              "2026004"
+            ]
+          },
+          "fault": {
+            "task": "D1-T1",
+            "file": "modules/activity/quota-store.mjs",
+            "symbol": "reserve()"
+          },
+          "evidencePaths": [
+            "defect-quota/api-log.json",
+            "defect-quota/browser-log.json",
+            "defect-quota/screenshots/tc-full-1440x1000.png"
+          ]
+        }
+      ],
+      "evidencePaths": [
+        "defect-quota/api-log.json",
+        "defect-quota/browser-log.json",
+        "defect-quota/screenshots/tc-full-1440x1000.png"
+      ],
+      "status": "closed",
+      "failures": 0,
+      "rounds": [
+        {
+          "round": 1,
+          "verdict": "passed",
+          "signatures": {
+            "TC-LAST-SEAT": {
+              "reservedCount": 1,
+              "fullCount": 1,
+              "statuses": [
+                201,
+                200
+              ],
+              "results": [
+                "reserved",
+                "full"
+              ],
+              "remaining": 0,
+              "rosterCount": 1,
+              "rosterStudentIds": [
+                "S-RACE-1"
+              ]
+            },
+            "TC-FULL": {
+              "status": 200,
+              "result": "full",
+              "remaining": 0,
+              "rosterCount": 2,
+              "rosterStudentIds": [
+                "2026003",
+                "2026004"
+              ]
+            }
+          },
+          "checkedCases": [
+            "TC-LAST-SEAT",
+            "TC-FULL"
+          ],
+          "mismatchedCases": [],
+          "evidence": [
+            {
+              "tcId": "TC-LAST-SEAT",
+              "round": 1,
+              "sourceRunId": "run-20261213-184843-d362",
+              "sourceMode": "defect-quota",
+              "evidencePaths": [
+                "defect-quota/api-log.json"
+              ],
+              "observedSignature": {
+                "reservedCount": 1,
+                "fullCount": 1,
+                "statuses": [
+                  201,
+                  200
+                ],
+                "results": [
+                  "reserved",
+                  "full"
+                ],
+                "remaining": 0,
+                "rosterCount": 1,
+                "rosterStudentIds": [
+                  "S-RACE-1"
+                ]
+              },
+              "expectedPassSignature": {
+                "reservedCount": 1,
+                "fullCount": 1,
+                "statuses": [
+                  201,
+                  200
+                ],
+                "results": [
+                  "reserved",
+                  "full"
+                ],
+                "remaining": 0,
+                "rosterCount": 1,
+                "rosterStudentIds": [
+                  "S-RACE-1"
+                ]
+              },
+              "fault": {
+                "task": "D1-T1",
+                "file": "modules/activity/quota-store.mjs",
+                "symbol": "reserve()"
+              }
+            },
+            {
+              "tcId": "TC-FULL",
+              "round": 1,
+              "sourceRunId": "run-20261213-184843-d362",
+              "sourceMode": "defect-quota",
+              "evidencePaths": [
+                "defect-quota/api-log.json",
+                "defect-quota/browser-log.json",
+                "defect-quota/screenshots/tc-full-1440x1000.png"
+              ],
+              "observedSignature": {
+                "status": 200,
+                "result": "full",
+                "remaining": 0,
+                "rosterCount": 2,
+                "rosterStudentIds": [
+                  "2026003",
+                  "2026004"
+                ]
+              },
+              "expectedPassSignature": {
+                "status": 200,
+                "result": "full",
+                "remaining": 0,
+                "rosterCount": 2,
+                "rosterStudentIds": [
+                  "2026003",
+                  "2026004"
+                ]
+              },
+              "fault": {
+                "task": "D1-T1",
+                "file": "modules/activity/quota-store.mjs",
+                "symbol": "reserve()"
+              }
+            }
+          ],
+          "note": "按 TC-LAST-SEAT 与 TC-FULL 的基线通过签名复验，边界恢复正常",
+          "escalated": false
+        }
+      ],
+      "rollback": {
+        "id": "RB-D1-T1-1",
+        "target": "D1-T1",
+        "affected": [
+          "D1-T2",
+          "D2-T1",
+          "D1-T3",
+          "D2-T2",
+          "D2-T3"
+        ],
+        "previewMatched": true,
+        "note": "名额边界失败签名指向 reserve() 的容量边界，回退 D1-T1 及其依赖任务",
+        "reusedFrom": "interaction.mjs/rollbackTask + rollbackScope",
+        "targetStatusAfter": "failed"
+      },
+      "decision": null,
+      "closedNote": "第一条通过后单独关闭，第二条保持待处理"
+    },
+    {
+      "id": "DEF-02",
+      "title": "窄屏报名按钮被伪元素遮挡，真实点击未发出报名请求",
+      "mode": "defect-narrow",
+      "category": "code_defect",
+      "categoryLabel": "代码缺陷",
+      "sourceRunId": "run-20261213-184843-d362",
+      "targetTask": "D2-T3",
+      "targetTitle": "报名与名单页面",
+      "owner": "报名管理 Worker · 页面交互",
+      "files": [
+        "public/registration.js",
+        "public/registration.css"
+      ],
+      "ownership": "clear",
+      "ownershipNote": null,
+      "cases": [
+        {
+          "tcId": "TC-VIEWPORT",
+          "symptom": "390×844 窄屏下学生报名按钮中心 (195, 679.9) 被 .registration-actions::after 遮挡，真实指针点击后 POST /registrations 请求数为 0 且无成功反馈（1440×1000 桌面对照正常）",
+          "observedSignature": {
+            "desktopPassed": true,
+            "narrowPassed": false,
+            "narrowOccluded": true,
+            "narrowRequestCount": 0,
+            "hitSelector": ".registration-actions::after",
+            "hitTag": "DIV",
+            "desktopOverflowPx": 0,
+            "narrowOverflowPx": 0
+          },
+          "expectedPassSignature": {
+            "desktopPassed": true,
+            "narrowPassed": true,
+            "narrowOccluded": false,
+            "narrowRequestCount": 1,
+            "hitSelector": ".btn.btn-solid",
+            "hitTag": "BUTTON",
+            "desktopOverflowPx": 0,
+            "narrowOverflowPx": 0
+          },
+          "fault": {
+            "task": "D2-T3",
+            "file": "public/registration.css",
+            "selector": ".registration-actions::after"
+          },
+          "evidencePaths": [
+            "defect-narrow/browser-log.json",
+            "defect-narrow/screenshots/tc-viewport-student-1440x1000.png",
+            "defect-narrow/screenshots/tc-viewport-result-1440x1000.png",
+            "defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png",
+            "defect-narrow/screenshots/tc-viewport-student-390x844.png",
+            "defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png",
+            "defect-narrow/screenshots/tc-viewport-result-390x844.png",
+            "defect-narrow/screenshots/tc-viewport-organizer-390x844.png"
+          ]
+        }
+      ],
+      "evidencePaths": [
+        "defect-narrow/browser-log.json",
+        "defect-narrow/screenshots/tc-viewport-student-1440x1000.png",
+        "defect-narrow/screenshots/tc-viewport-result-1440x1000.png",
+        "defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png",
+        "defect-narrow/screenshots/tc-viewport-student-390x844.png",
+        "defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png",
+        "defect-narrow/screenshots/tc-viewport-result-390x844.png",
+        "defect-narrow/screenshots/tc-viewport-organizer-390x844.png"
+      ],
+      "status": "closed",
+      "failures": 0,
+      "rounds": [
+        {
+          "round": 1,
+          "verdict": "unclear",
+          "signatures": {
+            "TC-VIEWPORT": {
+              "desktopPassed": true,
+              "narrowPassed": false,
+              "narrowOccluded": true,
+              "narrowRequestCount": 0,
+              "hitSelector": ".registration-actions::after",
+              "hitTag": "DIV",
+              "desktopOverflowPx": 0,
+              "narrowOverflowPx": 0
+            }
+          },
+          "checkedCases": [
+            "TC-VIEWPORT"
+          ],
+          "mismatchedCases": [
+            "TC-VIEWPORT"
+          ],
+          "evidence": [
+            {
+              "tcId": "TC-VIEWPORT",
+              "round": 1,
+              "sourceRunId": "run-20261213-184843-d362",
+              "sourceMode": "defect-narrow",
+              "evidencePaths": [
+                "defect-narrow/browser-log.json",
+                "defect-narrow/screenshots/tc-viewport-student-1440x1000.png",
+                "defect-narrow/screenshots/tc-viewport-result-1440x1000.png",
+                "defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png",
+                "defect-narrow/screenshots/tc-viewport-student-390x844.png",
+                "defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png",
+                "defect-narrow/screenshots/tc-viewport-result-390x844.png",
+                "defect-narrow/screenshots/tc-viewport-organizer-390x844.png"
+              ],
+              "observedSignature": {
+                "desktopPassed": true,
+                "narrowPassed": false,
+                "narrowOccluded": true,
+                "narrowRequestCount": 0,
+                "hitSelector": ".registration-actions::after",
+                "hitTag": "DIV",
+                "desktopOverflowPx": 0,
+                "narrowOverflowPx": 0
+              },
+              "expectedPassSignature": {
+                "desktopPassed": true,
+                "narrowPassed": true,
+                "narrowOccluded": false,
+                "narrowRequestCount": 1,
+                "hitSelector": ".btn.btn-solid",
+                "hitTag": "BUTTON",
+                "desktopOverflowPx": 0,
+                "narrowOverflowPx": 0
+              },
+              "fault": {
+                "task": "D2-T3",
+                "file": "public/registration.css",
+                "selector": ".registration-actions::after"
+              }
+            }
+          ],
+          "note": "截图与命中探针结论不一致，转人工确认归属",
+          "escalated": true,
+          "escalationReason": "归属不清或复验结论不明确，保留人工决策入口"
+        },
+        {
+          "round": 2,
+          "verdict": "passed",
+          "signatures": {
+            "TC-VIEWPORT": {
+              "desktopPassed": true,
+              "narrowPassed": true,
+              "narrowOccluded": false,
+              "narrowRequestCount": 1,
+              "hitSelector": ".btn.btn-solid",
+              "hitTag": "BUTTON",
+              "desktopOverflowPx": 0,
+              "narrowOverflowPx": 0
+            }
+          },
+          "checkedCases": [
+            "TC-VIEWPORT"
+          ],
+          "mismatchedCases": [],
+          "evidence": [
+            {
+              "tcId": "TC-VIEWPORT",
+              "round": 2,
+              "sourceRunId": "run-20261213-184843-d362",
+              "sourceMode": "defect-narrow",
+              "evidencePaths": [
+                "defect-narrow/browser-log.json",
+                "defect-narrow/screenshots/tc-viewport-student-1440x1000.png",
+                "defect-narrow/screenshots/tc-viewport-result-1440x1000.png",
+                "defect-narrow/screenshots/tc-viewport-organizer-1440x1000.png",
+                "defect-narrow/screenshots/tc-viewport-student-390x844.png",
+                "defect-narrow/screenshots/tc-viewport-student-390x844-annotated.png",
+                "defect-narrow/screenshots/tc-viewport-result-390x844.png",
+                "defect-narrow/screenshots/tc-viewport-organizer-390x844.png"
+              ],
+              "observedSignature": {
+                "desktopPassed": true,
+                "narrowPassed": true,
+                "narrowOccluded": false,
+                "narrowRequestCount": 1,
+                "hitSelector": ".btn.btn-solid",
+                "hitTag": "BUTTON",
+                "desktopOverflowPx": 0,
+                "narrowOverflowPx": 0
+              },
+              "expectedPassSignature": {
+                "desktopPassed": true,
+                "narrowPassed": true,
+                "narrowOccluded": false,
+                "narrowRequestCount": 1,
+                "hitSelector": ".btn.btn-solid",
+                "hitTag": "BUTTON",
+                "desktopOverflowPx": 0,
+                "narrowOverflowPx": 0
+              },
+              "fault": {
+                "task": "D2-T3",
+                "file": "public/registration.css",
+                "selector": ".registration-actions::after"
+              }
+            }
+          ],
+          "note": "移除遮挡层后真实点击发出请求，桌面与窄屏均恢复",
+          "escalated": false
+        }
+      ],
+      "rollback": {
+        "id": "RB-D2-T3-1",
+        "target": "D2-T3",
+        "affected": [],
+        "previewMatched": true,
+        "note": "窄屏中心命中 .registration-actions::after，回退 D2-T3 后重验版面和交互",
+        "reusedFrom": "interaction.mjs/rollbackTask + rollbackScope",
+        "targetStatusAfter": "failed"
+      },
+      "decision": {
+        "decision": "retry",
+        "label": "重试",
+        "targetTask": null,
+        "reason": "人工确认遮挡层由报名页面伪元素引入，继续复验",
+        "reassignReason": null,
+        "retryReason": "人工确认遮挡层由报名页面伪元素引入，继续复验",
+        "waiveReason": null,
+        "actor": "5 号"
+      },
+      "closedNote": "第二条复验通过并关闭"
+    }
+  ],
+  "timeline": [
+    {
+      "step": 1,
+      "action": "assign",
+      "defectId": "DEF-01",
+      "detail": {
+        "taskId": "D1-T1",
+        "owner": "活动管理 Worker · 名额存储"
+      },
+      "statusAfter": {
+        "DEF-01": "assigned",
+        "DEF-02": "detected"
+      }
+    },
+    {
+      "step": 2,
+      "action": "assign",
+      "defectId": "DEF-02",
+      "detail": {
+        "taskId": "D2-T3",
+        "owner": "报名管理 Worker · 页面交互"
+      },
+      "statusAfter": {
+        "DEF-01": "assigned",
+        "DEF-02": "assigned"
+      }
+    },
+    {
+      "step": 3,
+      "action": "rollback",
+      "defectId": "DEF-01",
+      "detail": {
+        "rollbackId": "RB-D1-T1-1",
+        "target": "D1-T1",
+        "affected": [
+          "D1-T2",
+          "D2-T1",
+          "D1-T3",
+          "D2-T2",
+          "D2-T3"
+        ]
+      },
+      "statusAfter": {
+        "DEF-01": "assigned",
+        "DEF-02": "assigned"
+      }
+    },
+    {
+      "step": 4,
+      "action": "reverify",
+      "defectId": "DEF-01",
+      "detail": {
+        "round": 1,
+        "verdict": "passed",
+        "escalated": false,
+        "status": "passed"
+      },
+      "statusAfter": {
+        "DEF-01": "passed",
+        "DEF-02": "assigned"
+      }
+    },
+    {
+      "step": 5,
+      "action": "close",
+      "defectId": "DEF-01",
+      "detail": {
+        "note": "第一条通过后单独关闭，第二条保持待处理"
+      },
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "assigned"
+      }
+    },
+    {
+      "step": 6,
+      "action": "rollback",
+      "defectId": "DEF-02",
+      "detail": {
+        "rollbackId": "RB-D2-T3-1",
+        "target": "D2-T3",
+        "affected": []
+      },
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "assigned"
+      }
+    },
+    {
+      "step": 7,
+      "action": "reverify",
+      "defectId": "DEF-02",
+      "detail": {
+        "round": 1,
+        "verdict": "unclear",
+        "escalated": true,
+        "status": "needs_human_decision"
+      },
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "needs_human_decision"
+      }
+    },
+    {
+      "step": 8,
+      "action": "decide",
+      "defectId": "DEF-02",
+      "detail": {
+        "decision": "retry",
+        "label": "重试",
+        "targetTask": null,
+        "reason": "人工确认遮挡层由报名页面伪元素引入，继续复验",
+        "reassignReason": null,
+        "retryReason": "人工确认遮挡层由报名页面伪元素引入，继续复验",
+        "waiveReason": null,
+        "actor": "5 号"
+      },
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "assigned"
+      }
+    },
+    {
+      "step": 9,
+      "action": "reverify",
+      "defectId": "DEF-02",
+      "detail": {
+        "round": 2,
+        "verdict": "passed",
+        "escalated": false,
+        "status": "passed"
+      },
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "passed"
+      }
+    },
+    {
+      "step": 10,
+      "action": "close",
+      "defectId": "DEF-02",
+      "detail": {
+        "note": "第二条复验通过并关闭"
+      },
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "closed"
+      }
+    }
+  ],
+  "events": [
+    {
+      "sequence": 1,
+      "event_type": "ROLLBACK_EXECUTED",
+      "entity_ref": "D1-T1",
+      "t_id": "D1-T1",
+      "batch_id": "B1",
+      "from_status": "done",
+      "to_status": "failed",
+      "actor": "human",
+      "reason_code": "HUMAN_REJECTED",
+      "affected_task_ids": [
+        "D1-T2",
+        "D2-T1",
+        "D1-T3",
+        "D2-T2",
+        "D2-T3",
+        "RV-DEF-01"
+      ],
+      "evidence_ref": "runtime.RV-DEF-01.notes[0]"
+    },
+    {
+      "sequence": 2,
+      "event_type": "ROLLBACK_EXECUTED",
+      "entity_ref": "D2-T3",
+      "t_id": "D2-T3",
+      "batch_id": "B4",
+      "from_status": "done",
+      "to_status": "failed",
+      "actor": "human",
+      "reason_code": "HUMAN_REJECTED",
+      "affected_task_ids": [
+        "RV-DEF-02"
+      ],
+      "evidence_ref": "runtime.RV-DEF-02.notes[0]"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "counts": {
+      "detected": 0,
+      "assigned": 0,
+      "failed": 0,
+      "passed": 0,
+      "closed": 2,
+      "needs_human_decision": 0,
+      "waived": 0
+    },
+    "byCategory": {
+      "code_defect": {
+        "label": "代码缺陷",
+        "total": 2,
+        "closed": 2
+      },
+      "verification_gap": {
+        "label": "测试缺口",
+        "total": 0,
+        "closed": 0
+      },
+      "documentation_evidence": {
+        "label": "文档建议",
+        "total": 0,
+        "closed": 0
+      }
+    },
+    "firstClosedWhileOthersPending": {
+      "step": 5,
+      "defectId": "DEF-01",
+      "statusAfter": {
+        "DEF-01": "closed",
+        "DEF-02": "assigned"
+      }
+    },
+    "finalVerdict": "passed",
+    "pendingDefectIds": []
+  }
+}
