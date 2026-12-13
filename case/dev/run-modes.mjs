@@ -1,6 +1,6 @@
 // 两种执行模式共用同一套任务、自检与 Router；差异只在执行者结构。
 import assert from 'node:assert/strict';
-import {readFile, rm} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {createProjectRouter, dispatchModule, requestModuleChange, resolveModuleChange} from '../../project-router.mjs';
 import {importConfirmedSpec} from '../../travel-spec.mjs';
@@ -133,7 +133,9 @@ export async function runMode(mode) {
     change: null,
   };
 
-  const workRoot = fileURLToPath(new URL(`../.work/${mode}/`, import.meta.url));
+  const workBase = fileURLToPath(new URL('../.work/', import.meta.url));
+  await mkdir(workBase, {recursive: true});
+  const workRoot = await mkdtemp(fileURLToPath(new URL(`../.work/${mode}-`, import.meta.url)));
   const runner = createModuleRunner({mode, record, workRoot});
   let complete = false;
 
