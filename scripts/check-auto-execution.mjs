@@ -8,26 +8,58 @@ import {join} from 'node:path';
 import {findBrowserExecutable, launchHeadlessBrowser} from '../case/verify/browser.mjs';
 
 function simulatedModel() {
+  let invalidChecks = 0, slowDone = false;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   globalThis.fetch = async (url, options) => {
     if (url !== 'https://api.deepseek.com/chat/completions') throw Error('意外请求');
     const {messages} = JSON.parse(options.body);
     const {task, candidate, previous, predecessors, note, design} = JSON.parse(messages[1].content);
-    const path = task.id+'.js';
-    const file = {path,content:'export const valid = n => n >= 0;'};
-    if (task.id !== 'T12' && !predecessors.some(p => p.id==='T12' && p.artifacts[0]?.content===file.content)) {
-      throw Error('下游没有收到修订后的文件');
+    const id = task.id, path = id + '.js';
+    const mode = design.split('。')[0];
+    const source = predecessors.find(p => p.id === 'T12')?.artifacts[0]?.content;
+    const fixed = 'export const valid = n => n >= 0;';
+    const original = 'export const valid = n => n > 0;';
+    if (mode === '暂停演练') await wait(350);
+    if (mode === '分支隔离') {
+      if (id === 'T4' && !candidate) { await wait(1500); slowDone = true; }
+      if (id === 'T5') return new Response(null,{status:503});
+      if (id === 'T1' && !candidate && slowDone) throw Error('等待了慢分支');
     }
-    const needsFix = candidate?.artifacts[0].content === 'TODO';
-    if (previous && !note.includes('补充校验')) throw Error('返修缺少检验意见');
-    const output = candidate ? {
-      verdict:design.includes('缺证据') ? 'needs_evidence' : needsFix ? 'changes_requested' : 'pass',
-      reason:needsFix ? '补充校验' : '检查输入边界',
-      files:[{path,finding:'检查负数时长'}],
-    } : {
-      summary:'生成测试样本',artifacts:[task.id==='T12' && (!previous || design.includes('重复失败')) ?
-        {path,content:'TODO'} : file], ...(task.review?{verdict:'pass'}:{}),
-    };
-    if (design.includes('暂停演练')) await new Promise(resolve=>setTimeout(resolve,350));
+    if (mode === '评审退回' && id === 'T1' && source === original) await wait(450);
+    let output;
+    if (candidate) {
+      const needsFix = candidate.artifacts[0].content.startsWith('TODO');
+      output = {
+        verdict:mode === '缺证据' ? 'needs_evidence' : needsFix ? 'changes_requested' : 'pass',
+        reason:needsFix ? '补充校验' : '已核对零值边界',
+        files:[{path,finding:'检查负数时长和零值'}],
+      };
+      if (mode === '检验重试' && id === 'T1' && invalidChecks++ < 3) {
+        delete output.reason;
+        if (messages.length > 2 && !messages.at(-1).content.includes('reason')) throw Error('未提示具体字段');
+      }
+    } else {
+      let content = fixed;
+      if (id === 'T12') {
+        if (mode === '评审退回' || mode === '评审超限') {
+          if (previous && !note.includes('零值被误拒')) throw Error('缺少评审原文');
+          content = !previous ? original : previous.artifacts[0].content === original ? fixed : original;
+        } else if (mode === '返修成功' || mode === '重复失败' || mode === '暂停演练') {
+          if (previous && !note.includes('补充校验')) throw Error('缺少检验意见');
+          if (!previous || mode === '重复失败') content = 'TODO' + (previous?.artifacts[0].content || '');
+        }
+      }
+      if (id === 'T1') content = source === original ? 'stale' : 'test-zero';
+      if (id === 'T3') {
+        const unit = predecessors.find(p => p.id === 'T1');
+        if (!unit.provisional || !unit.note.includes('尚未实测')) throw Error('脚本被误报为实测通过');
+        content = 'draft-only';
+      }
+      const reject = task.review && (mode === '评审超限' || (mode === '评审退回' && source === original));
+      if (reject) content = 'T12.js 零值被误拒，请允许零值';
+      output = {summary:'模拟候选文件', artifacts:[{path,content}],
+        ...(task.review ? {verdict:reject ? 'changes_requested' : 'pass'} : {})};
+    }
     return Response.json({model:'mock',choices:[{message:{content:JSON.stringify(output)}}]});
   };
 }
@@ -43,9 +75,13 @@ let browser;
 try {
   const [banner] = await once(server.stdout,'data',{signal:AbortSignal.timeout(10000)});
   const url = banner.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
-  const {plan} = JSON.parse(await readFile('test/fixtures/rollback-case.json','utf8'));
+  const {plan:base} = JSON.parse(await readFile('test/fixtures/rollback-case.json','utf8'));
   browser = await launchHeadlessBrowser({executable:findBrowserExecutable().executable,profileDir:join(scratch,'profile')});
-  for (const mode of ['返修成功','缺证据','重复失败','暂停演练']) {
+  for (const mode of ['返修成功','缺证据','重复失败','暂停演练','检验重试','评审退回','评审超限','分支隔离','实测失败']) {
+    const plan = structuredClone(base);
+    if (mode === '分支隔离') {
+      for (const id of ['T4','T5']) plan.tasks.push({...plan.tasks[0],id,output:id+'.js'});
+    }
     const file = join(scratch,'replay.json');
     await writeFile(file,JSON.stringify({plan,provider:'deepseek',model:'mock',spec:mode+'。行程校验应拒绝负数时长并允许正数。'}));
     await browser.withPage({url,waitForSelector:'#replay',downloadPath:scratch},async page=>{
@@ -66,20 +102,66 @@ try {
         assert.equal(await e('document.querySelectorAll(".exec-inspection").length'),0);
         await e(click);
       }
-      await waitFor(message+'.includes("本轮已停") || '+message+'.includes("调用失败")');
-      assert.doesNotMatch(await e(message),/调用失败/);
+      const stopped = message+'.includes("本轮已停") || '+message+'.includes("全部任务已交付")';
+      await waitFor(stopped,15000);
       const text=id=>e('document.querySelector("#execution-'+id+'").innerText');
+      const code=id=>e('document.querySelector("#execution-'+id+' pre")?.textContent');
+      const count=endpoint=>page.getTelemetry().requests.filter(r=>r.url.endsWith('/api/'+endpoint)).length;
+      const submit=async (id, label) => e(`(() => {
+        const card = document.querySelector('#execution-${id}');
+        const note = card.querySelector('textarea');
+        note.value = '模拟人工输入：零值用例已核查';
+        note.dispatchEvent(new Event('input'));
+        [...card.querySelectorAll('button')].find(b=>b.textContent==='${label}').click();
+      })()`);
       if (mode==='缺证据' || mode==='重复失败') {
         assert.match(await text('T12'),/失败待处理/);
         assert.match(await text('T1'),/等待前置/);
-        assert.equal(page.getTelemetry().requests.filter(r=>r.url.endsWith('/api/task-agent')).length,mode==='缺证据'?1:2);
+        assert.equal(count('task-agent'),mode==='缺证据'?1:3);
+      } else if (mode==='评审超限') {
+        assert.match(await text('T2'),/失败待处理/);
+        assert.match(await text('T12'),/2 \/ 2 轮/);
+        assert.match(await text('T3'),/等待前置/);
       } else {
+        if (mode==='检验重试') {
+          assert.match(await text('T1'),/reason/);
+          assert.equal(await code('T1'),'test-zero');
+          assert.equal(count('task-agent'),3);
+          await e(click);
+          await waitFor(stopped);
+          assert.equal(count('task-agent'),4,'重试不应重新生成 T1');
+        }
+        if (mode==='分支隔离') {
+          assert.match(await text('T4'),/已确认完成/);
+          assert.match(await text('T5'),/无法|服务|失败|请求/);
+        } else assert.doesNotMatch(await e(message),/调用失败/);
         assert.match(await text('T12'),/已确认完成/);
         assert.match(await text('T2'),/已确认完成/);
         assert.match(await text('T1'),/待实测/);
-        assert.match(await text('T3'),/等待前置/);
-        assert.equal(page.getTelemetry().requests.filter(r=>r.url.endsWith('/api/task-agent')).length,4);
-        assert.equal(page.getTelemetry().requests.filter(r=>r.url.endsWith('/api/task-check')).length,4);
+        assert.equal(await code('T1'),'test-zero');
+        assert.match(await text('T3'),/草稿待复核/);
+        assert.equal(await code('T3'),'draft-only');
+        if (mode==='评审退回') {
+          assert.match(await code('T12'),/n >= 0/);
+          assert.match(await text('T12'),/1 \/ 2 轮/);
+        }
+        if (mode==='返修成功') {
+          assert.equal(count('task-agent'),5);
+          assert.equal(count('task-check'),5);
+          await submit('T1','记录实测通过');
+          await e(click);
+          await waitFor(stopped);
+          assert.equal(count('task-agent'),5);
+          assert.equal(count('task-check'),6);
+          assert.match(await text('T3'),/待实测/);
+          await submit('T3','记录实测通过');
+          assert.match(await text('T3'),/已记录实测结果/);
+        }
+        if (mode==='实测失败') {
+          await submit('T1','报告失败');
+          assert.match(await text('T3'),/等待前置/);
+          assert.equal(await code('T3'),undefined);
+        }
       }
       assert.deepEqual(page.getTelemetry().pageErrors,[]);
       console.log(mode,'通过');

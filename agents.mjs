@@ -51,29 +51,47 @@ export function currentAgentOutput(record) {
 // 检验必须逐文件给出依据。单独的 verdict 或生成者的自评不能放行。
 export function validateInspection(value, output) {
   const text = (v, max) => typeof v === 'string' && v.trim() && v.length <= max;
-  if (!['pass', 'changes_requested', 'needs_evidence'].includes(value?.verdict) ||
-      !text(value.reason, 800) || !Array.isArray(value.files) ||
-      value.files.length !== output.artifacts.length) {
-    throw new Error('检验结果需包含明确结论、理由和逐文件检查');
+  if (!['pass','changes_requested','needs_evidence'].includes(value?.verdict)) {
+    throw new Error('检验 verdict 必须为 pass、changes_requested 或 needs_evidence');
+  }
+  if (!text(value.reason, 800)) throw new Error('检验 reason 需提供 1 至 800 字的具体理由');
+  const expected = output.artifacts.map(file => file.path);
+  if (!Array.isArray(value.files) || value.files.length !== expected.length) {
+    throw new Error('检验 files 必须逐一覆盖 ' + expected.join('、') + '，共 ' + expected.length + ' 项');
   }
   const files = output.artifacts.map(({path}) => {
     const item = value.files.find(entry => entry?.path === path);
-    if (!text(item?.finding, 400)) throw new Error('缺少文件检验依据：' + path);
+    if (!item) throw new Error('检验 files 缺少原路径 ' + path + '，请检查重复或错误的 path');
+    if (!text(item.finding, 400)) throw new Error(path + ' 的 finding 需提供 1 至 400 字的检查依据');
     return {path, finding:item.finding.trim()};
   });
   return {verdict:value.verdict, reason:value.reason.trim(), files};
 }
 
 export function inspectionAction(task, output, check, repaired = false) {
-  if (task.role === '评审' && output.verdict !== 'pass') return 'block';
-  if (check.verdict === 'changes_requested' && !repaired && task.role !== '评审') return 'repair';
+  if (task.role === '评审' && output.verdict === 'needs_evidence') return 'block';
+  if (check.verdict === 'changes_requested' && !repaired) return 'repair';
   if (check.verdict !== 'pass') return 'block';
+  if (task.role === '评审' && output.verdict !== 'pass') return 'block';
   return task.role === '测试' || task.test ? 'test' : 'deliver';
+}
+
+export const MAX_REPAIRS = 2;
+
+export function provisional(record) {
+  const output = currentAgentOutput(record);
+  return record?.status === 'running' && output?.inspection?.verdict === 'pass' &&
+    (!output.verdict || output.verdict === 'pass') && ['script','draft'].includes(output.stage);
 }
 
 export function approvedHandoffs(ids, runtime) {
   const handoffs = ids.map(id => {
     const record = runtime[id];
+    if (provisional(record)) {
+      const output = currentAgentOutput(record);
+      const note = output.stage === 'script' ? '测试脚本已审批，尚未实测' : '草稿，前置实测或复核未完成';
+      return {id, note, artifacts:output.artifacts, provisional:true};
+    }
     if (record?.status !== 'done') throw new Error(id + ' 尚未确认交付');
     const delivered = currentAgentOutput(record);
     const note = record.notes.findLast(item => item.action === 'complete')?.note ?? '';
@@ -82,7 +100,7 @@ export function approvedHandoffs(ids, runtime) {
   // 节点交接记录点：所有前置校验通过后才记录，产物仅以路径引用。
   for (const handoff of handoffs) {
     recordEvent({event_type: EVENT_TYPES.HANDOFF, entity_ref: handoff.id, t_id: handoff.id,
-      to_status: 'done', attempt_number: runtime[handoff.id].attempts, actor: 'agent',
+      to_status: handoff.provisional ? 'running' : 'done', attempt_number: runtime[handoff.id].attempts, actor: 'agent',
       evidence_ref: handoff.artifacts.length ? handoff.artifacts.map(file => file.path).join('|')
         : 'runtime.' + handoff.id + '.notes'});
   }
