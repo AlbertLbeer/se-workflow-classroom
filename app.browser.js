@@ -1931,9 +1931,44 @@
   function currentAgentOutput(record) {
     return record?.agentOutput && record.agentOutput.attempt === record.attempts ? record.agentOutput : void 0;
   }
+  function validateInspection(value, output) {
+    const text2 = (v, max) => typeof v === "string" && v.trim() && v.length <= max;
+    if (!["pass", "changes_requested", "needs_evidence"].includes(value?.verdict)) {
+      throw new Error("\u68C0\u9A8C verdict \u5FC5\u987B\u4E3A pass\u3001changes_requested \u6216 needs_evidence");
+    }
+    if (!text2(value.reason, 800)) throw new Error("\u68C0\u9A8C reason \u9700\u63D0\u4F9B 1 \u81F3 800 \u5B57\u7684\u5177\u4F53\u7406\u7531");
+    const expected = output.artifacts.map((file2) => file2.path);
+    if (!Array.isArray(value.files) || value.files.length !== expected.length) {
+      throw new Error("\u68C0\u9A8C files \u5FC5\u987B\u9010\u4E00\u8986\u76D6 " + expected.join("\u3001") + "\uFF0C\u5171 " + expected.length + " \u9879");
+    }
+    const files = output.artifacts.map(({ path }) => {
+      const item = value.files.find((entry) => entry?.path === path);
+      if (!item) throw new Error("\u68C0\u9A8C files \u7F3A\u5C11\u539F\u8DEF\u5F84 " + path + "\uFF0C\u8BF7\u68C0\u67E5\u91CD\u590D\u6216\u9519\u8BEF\u7684 path");
+      if (!text2(item.finding, 400)) throw new Error(path + " \u7684 finding \u9700\u63D0\u4F9B 1 \u81F3 400 \u5B57\u7684\u68C0\u67E5\u4F9D\u636E");
+      return { path, finding: item.finding.trim() };
+    });
+    return { verdict: value.verdict, reason: value.reason.trim(), files };
+  }
+  function inspectionAction(task, output, check5, repaired = false) {
+    if (task.role === "\u8BC4\u5BA1" && output.verdict === "needs_evidence") return "block";
+    if (check5.verdict === "changes_requested" && !repaired) return "repair";
+    if (check5.verdict !== "pass") return "block";
+    if (task.role === "\u8BC4\u5BA1" && output.verdict !== "pass") return "block";
+    return task.role === "\u6D4B\u8BD5" || task.test ? "test" : "deliver";
+  }
+  var MAX_REPAIRS = 2;
+  function provisional(record) {
+    const output = currentAgentOutput(record);
+    return record?.status === "running" && output?.inspection?.verdict === "pass" && (!output.verdict || output.verdict === "pass") && ["script", "draft"].includes(output.stage);
+  }
   function approvedHandoffs(ids, runtime) {
     const handoffs = ids.map((id) => {
       const record = runtime[id];
+      if (provisional(record)) {
+        const output = currentAgentOutput(record);
+        const note2 = output.stage === "script" ? "\u6D4B\u8BD5\u811A\u672C\u5DF2\u5BA1\u6279\uFF0C\u5C1A\u672A\u5B9E\u6D4B" : "\u8349\u7A3F\uFF0C\u524D\u7F6E\u5B9E\u6D4B\u6216\u590D\u6838\u672A\u5B8C\u6210";
+        return { id, note: note2, artifacts: output.artifacts, provisional: true };
+      }
       if (record?.status !== "done") throw new Error(id + " \u5C1A\u672A\u786E\u8BA4\u4EA4\u4ED8");
       const delivered = currentAgentOutput(record);
       const note = record.notes.findLast((item) => item.action === "complete")?.note ?? "";
@@ -1944,7 +1979,7 @@
         event_type: EVENT_TYPES.HANDOFF,
         entity_ref: handoff.id,
         t_id: handoff.id,
-        to_status: "done",
+        to_status: handoff.provisional ? "running" : "done",
         attempt_number: runtime[handoff.id].attempts,
         actor: "agent",
         evidence_ref: handoff.artifacts.length ? handoff.artifacts.map((file2) => file2.path).join("|") : "runtime." + handoff.id + ".notes"
@@ -1962,12 +1997,15 @@
     failed: "\u5931\u8D25\u5F85\u5904\u7406",
     done: "\u5DF2\u786E\u8BA4\u5B8C\u6210"
   };
+  function pendingEvidence(id, runtime, arrangement2) {
+    return arrangement2.dependencies[id].filter((parent) => runtime[parent]?.status !== "done");
+  }
   function taskState(id, runtime, arrangement2) {
     const saved = runtime[id];
     if (saved && saved.status !== "pending") return saved.status;
-    return arrangement2.dependencies[id].every((parent) => runtime[parent]?.status === "done") ? "ready" : "pending";
+    return pendingEvidence(id, runtime, arrangement2).every((parent) => provisional(runtime[parent])) ? "ready" : "pending";
   }
-  function transition(id, action, note, runtime, arrangement2) {
+  function transition(id, action, note, runtime, arrangement2, verifierTask) {
     if (!Object.hasOwn(arrangement2.dependencies, id)) throw new Error("\u4EFB\u52A1\u4E0D\u5B58\u5728");
     const state = taskState(id, runtime, arrangement2);
     const allowed = {
@@ -1982,10 +2020,23 @@
     if (typeof note !== "string" || !note.trim() || note.length > 2e3) throw new Error("\u8BF7\u586B\u5199\u5904\u7406\u8BF4\u660E\uFF0C\u5B8C\u6210\u65F6\u586B\u5199\u4EA4\u4ED8\u7269\u4F4D\u7F6E\u6216\u7ED3\u679C\u6458\u8981");
     const next = { start: "running", complete: "done", ask: "waiting", fail: "failed", answer: "running", retry: "running" };
     const record = runtime[id] ?? { status: "pending", attempts: 0, notes: [] };
+    if (verifierTask) {
+      const output2 = currentAgentOutput(record);
+      const decision = output2 && inspectionAction(verifierTask, output2, validateInspection(output2.inspection, output2), true);
+      if (verifierTask.id !== id || !decision || !(action === "complete" && decision === "deliver" || action === "fail" && decision === "block")) {
+        throw new Error("\u5F53\u524D\u4EFB\u52A1\u4E0D\u80FD\u7531\u68C0\u9A8C Agent \u81EA\u52A8\u4EA4\u4ED8");
+      }
+    }
+    if (action === "complete" && (record.repairPending || pendingEvidence(id, runtime, arrangement2).length || !verifierTask && currentAgentOutput(record)?.stage === "draft")) {
+      throw new Error("\u8BF7\u5148\u8865\u5F55\u524D\u7F6E\u5B9E\u6D4B\u7ED3\u679C\u5E76\u91CD\u65B0\u68C0\u9A8C\u8349\u7A3F");
+    }
     const verdict = currentAgentOutput(record)?.verdict;
     if (action === "complete" && verdict && verdict !== "pass") {
       throw new Error("\u8BC4\u5BA1\u5C1A\u672A\u901A\u8FC7\uFF0C\u8BF7\u8865\u5145\u8BC1\u636E\u6216\u8BB0\u5F55\u8FD4\u5DE5");
     }
+    const check5 = currentAgentOutput(record)?.inspection;
+    if (action === "complete" && check5 && check5.verdict !== "pass") throw new Error("\u68C0\u9A8C\u672A\u901A\u8FC7\uFF0C\u8BF7\u5148\u4FEE\u8BA2\u4EA7\u7269");
+    const failureReason = verifierTask ? REASON_CODES.VALIDATION_FAIL : reasonForTask(id);
     const attemptNumber = record.attempts + Number(action === "start" || action === "retry");
     const noteRef = "runtime." + id + ".notes[" + record.notes.length + "]";
     recordEvent2({
@@ -1995,8 +2046,8 @@
       from_status: state,
       to_status: next[action],
       batch_id: batchIdFor(id, arrangement2),
-      actor: ["start", "retry"].includes(action) ? "agent" : "human",
-      reason_code: action === "fail" ? reasonForTask(id) : action === "retry" ? REASON_CODES.HUMAN_REJECTED : null,
+      actor: verifierTask || ["start", "retry"].includes(action) ? "agent" : "human",
+      reason_code: action === "fail" ? failureReason : action === "retry" ? REASON_CODES.HUMAN_REJECTED : null,
       evidence_ref: noteRef
     });
     if (action === "fail" || action === "retry") {
@@ -2006,10 +2057,10 @@
         t_id: id,
         batch_id: batchIdFor(id, arrangement2),
         attempt_number: attemptNumber,
-        failed_tc_ids: taskCasesFor(id),
-        reason_code: action === "fail" ? reasonForTask(id) : REASON_CODES.HUMAN_REJECTED,
+        failed_tc_ids: verifierTask ? [] : taskCasesFor(id),
+        reason_code: action === "fail" ? failureReason : REASON_CODES.HUMAN_REJECTED,
         previous_attempt_ref: lastEventRef(EVENT_TYPES.ATTEMPT, id),
-        actor: "human",
+        actor: verifierTask ? "agent" : "human",
         evidence_ref: noteRef
       });
     }
@@ -2020,12 +2071,15 @@
         t_id: id,
         batch_id: batchIdFor(id, arrangement2),
         to_status: "done",
-        actor: "human",
+        actor: verifierTask ? "agent" : "human",
         evidence_ref: noteRef
       });
     }
+    const output = currentAgentOutput(record);
+    const cleared = output?.stage && action !== "answer" ? { agentOutput: { ...output, stage: void 0 } } : {};
     return {
       ...record,
+      ...cleared,
       status: next[action],
       attempts: record.attempts + Number(action === "start" || action === "retry"),
       notes: [...record.notes, { action, note: note.trim(), time: (/* @__PURE__ */ new Date()).toISOString() }]
@@ -2052,11 +2106,27 @@
   function rollbackTargets(task) {
     return task.test?.targets ?? (task.review ? [task.review.target] : []);
   }
-  function rollbackTask(checkpoint, target, note, runtime, arrangement2) {
+  function invalidateDependents(target, note, runtime, arrangement2) {
+    const updated = { ...runtime };
+    const affected = rollbackScope(target, arrangement2);
+    for (const id of affected) {
+      const record = runtime[id];
+      if (!record || record.status === "pending") continue;
+      updated[id] = {
+        ...record,
+        status: "pending",
+        agentOutput: void 0,
+        repairPending: void 0,
+        notes: [...record.notes, { action: "invalidated", target, note, time: (/* @__PURE__ */ new Date()).toISOString() }]
+      };
+    }
+    return { runtime: updated, affected };
+  }
+  function rollbackTask(checkpoint, target, note, runtime, arrangement2, actor = "human") {
     if (!rollbackTargets(checkpoint).includes(target) || !arrangement2.dependencies[checkpoint.id]?.includes(target)) {
       throw new Error("\u8BF7\u9009\u62E9\u8BE5\u6D4B\u8BD5\u6216\u8BC4\u5BA1\u5B9E\u9645\u4F9D\u8D56\u7684\u5B9E\u73B0\u4EFB\u52A1");
     }
-    if (runtime[checkpoint.id]?.status !== "failed" || runtime[target]?.status !== "done") {
+    if (runtime[checkpoint.id]?.status !== "failed" || runtime[target]?.status !== "done" && !provisional(runtime[target])) {
       throw new Error("\u6D4B\u8BD5\u6216\u8BC4\u5BA1\u987B\u5904\u4E8E\u5931\u8D25\u5F85\u5904\u7406\u72B6\u6001\uFF0C\u4E14\u5B9E\u73B0\u4EFB\u52A1\u5DF2\u4EA4\u4ED8");
     }
     if (typeof note !== "string" || !note.trim() || note.length > 2e3) {
@@ -2068,7 +2138,8 @@
     const rollbackId = "RB-" + target + "-" + ((runtime[target]?.notes ?? []).filter((item) => item.action === "rollback").length + 1);
     function mark(id, status, action) {
       const previous = runtime[id] ?? { attempts: 0, notes: [] };
-      updated[id] = { ...previous, status, notes: [...previous.notes, {
+      const agentOutput = action === "rollback" && previous.agentOutput ? { ...previous.agentOutput, stage: void 0 } : void 0;
+      updated[id] = { ...previous, status, agentOutput, repairPending: void 0, notes: [...previous.notes, {
         time,
         action,
         note: note.trim(),
@@ -2085,10 +2156,10 @@
       event_type: EVENT_TYPES.ROLLBACK_EXECUTED,
       entity_ref: target,
       t_id: target,
-      from_status: "done",
+      from_status: runtime[target].status,
       to_status: "failed",
       batch_id: batchIdFor(target, arrangement2),
-      actor: "human",
+      actor,
       reason_code: reasonForCheckpoint(checkpoint),
       affected_task_ids: affected,
       evidence_ref: "runtime." + checkpoint.id + ".notes[" + (runtime[checkpoint.id]?.notes.length ?? 0) + "]"
@@ -2116,16 +2187,29 @@
       if (!tasks.has(id) || !["pending", "running", "waiting", "failed", "done"].includes(record.status) || !Number.isInteger(record.attempts) || record.attempts < 0 || !Array.isArray(record.notes) || record.notes.length > 1e3 || record.notes.some((item) => typeof item.note !== "string" || item.note.length > 2e3)) {
         throw new Error("\u5BFC\u5165\u7684\u6267\u884C\u8BB0\u5F55\u65E0\u6548");
       }
+      if (record.repairs !== void 0 && (!Number.isInteger(record.repairs) || record.repairs < 0 || record.repairs > MAX_REPAIRS)) {
+        throw new Error("\u81EA\u52A8\u8FD4\u4FEE\u6B21\u6570\u65E0\u6548");
+      }
+      if (record.repairPending !== void 0 && (!record.repairs || !record.agentOutput || typeof record.repairPending !== "string" || !record.repairPending.trim() || record.repairPending.length > 2e3)) {
+        throw new Error("\u81EA\u52A8\u8FD4\u4FEE\u610F\u89C1\u65E0\u6548");
+      }
       if (record.agentOutput !== void 0) {
         const output = record.agentOutput;
         if (!output || !Number.isInteger(output.attempt) || output.attempt < 1 || output.attempt > record.attempts || typeof output.model !== "string" || !output.model.trim() || output.model.length > 150) {
           throw new Error("\u5BFC\u5165\u7684 Agent \u4EA7\u7269\u8BB0\u5F55\u65E0\u6548");
         }
         validateAgentOutput(output, tasks.get(id));
+        if (output.inspection !== void 0) validateInspection(output.inspection, output);
+        if (output.stage !== void 0 && (!provisional(record) || record.repairPending || output.stage === "script" && (tasks.get(id).role !== "\u6D4B\u8BD5" || pendingEvidence(id, runtime, arrangement2).length))) {
+          throw new Error("\u811A\u672C\u5BA1\u6279\u6216\u8349\u7A3F\u8BB0\u5F55\u65E0\u6548");
+        }
+        if (record.status === "done" && output.inspection && output.inspection.verdict !== "pass") {
+          throw new Error("\u5DF2\u4EA4\u4ED8\u7684\u4EA7\u7269\u68C0\u9A8C\u672A\u901A\u8FC7");
+        }
         const verdict = currentAgentOutput(record)?.verdict;
         if (record.status === "done" && verdict && verdict !== "pass") throw new Error("\u5DF2\u786E\u8BA4\u7684\u8BC4\u5BA1\u5FC5\u987B\u901A\u8FC7");
       }
-      if (record.status !== "pending" && arrangement2.dependencies[id].some((parent) => runtime[parent]?.status !== "done")) {
+      if (record.status !== "pending" && pendingEvidence(id, runtime, arrangement2).some((parent) => record.status === "done" || !provisional(runtime[parent]))) {
         throw new Error("\u6267\u884C\u8BB0\u5F55\u4E0E\u524D\u7F6E\u4EFB\u52A1\u72B6\u6001\u4E0D\u4E00\u81F4");
       }
     }
@@ -2943,6 +3027,7 @@
     let prevExecStates = /* @__PURE__ */ new Map();
     let suppressExecStagger = false;
     const pendingAgents = /* @__PURE__ */ new Map();
+    let autoRun = null, autoMessage = "";
     const noteDrafts = /* @__PURE__ */ new Map();
     const activity = document.getElementById("activity");
     const discussionResult = document.getElementById("discussion-result");
@@ -3346,67 +3431,211 @@
       form.append(node("p", "\u8BF7\u767B\u8BB0\u53C2\u4E0E\u8005\u5DF2\u7ECF\u8868\u8FBE\u7684\u7ACB\u573A\u3002", "hint"), registerBtn);
       return form;
     }
-    async function callNodeAgent(task) {
+    const agentErrors = /* @__PURE__ */ new Map();
+    function resetAffected(update, run2) {
+      runtime = update.runtime;
+      for (const id of update.affected) {
+        run2?.blocked.delete(id);
+        noteDrafts.delete(id);
+        agentErrors.delete(id);
+      }
+    }
+    function returnToDeveloper(task, output, arrangement2, run2) {
+      const target = task.review.target;
+      const source = runtime[target];
+      const repairs = source.repairs ?? (source.agentOutput?.repaired ? 1 : 0);
+      if (!currentAgentOutput(source) || repairs >= MAX_REPAIRS) return false;
+      const reason = ("\u8BC4\u5BA1 " + task.id + " \u8981\u6C42\u4FEE\u6539\u539F\u4EE3\u7801\uFF1A" + output.summary.slice(0, 400) + "\n" + output.artifacts.map((file2) => file2.path + "\n" + file2.content).join("\n")).slice(0, 2e3);
+      const update = rollbackTask(task, target, reason, runtime, arrangement2, "agent");
+      resetAffected(update, run2);
+      const retry = transition(target, "retry", "\u8C03\u7528\u5F00\u53D1 Agent \u4FEE\u8BA2\u8BC4\u5BA1\u6307\u51FA\u7684\u95EE\u9898", runtime, arrangement2);
+      runtime[target] = { ...retry, repairs: repairs + 1, repairPending: reason };
+      log(target, "\u8BC4\u5BA1\u9000\u56DE", reason, { affected: update.affected, agent: "\u4EE3\u7801\u8BC4\u5BA1 Agent" });
+      return true;
+    }
+    async function callNodeAgent(task, run2 = null) {
       const result2 = getResult();
       const arrangement2 = getArrangement();
-      const state = taskState(task.id, runtime, arrangement2);
-      if (isBusy() || pendingAgents.has(task.id) || pendingAgents.size >= arrangement2.capacity || !["ready", "running", "failed"].includes(state)) return;
+      const { id } = task;
+      const state = taskState(id, runtime, arrangement2);
+      if (autoRun !== run2 || isBusy() || pendingAgents.has(id) || pendingAgents.size >= arrangement2.capacity || !["ready", "running", "failed"].includes(state)) return;
       const token = {};
       const name = agentForTask(task).name;
-      const note = noteDrafts.get(task.id)?.trim() || "";
-      const saved = runtime[task.id];
+      const note = noteDrafts.get(id)?.trim() || "";
+      const saved = runtime[id];
       let started;
       const latestFailure = saved?.notes.findLast((item) => ["rollback", "fail", "invalidated"].includes(item.action))?.note;
       const instruction = [latestFailure ? "\u4E0A\u6B21\u95EE\u9898\uFF1A" + latestFailure : "", note].filter(Boolean).join("\n").slice(0, 2e3);
+      const current = () => getResult() === result2 && runtime[id] === started && pendingAgents.get(id) === token;
+      const update = (fields) => {
+        runtime[id] = started = { ...started, ...fields };
+      };
       try {
-        const handoffs = approvedHandoffs(arrangement2.dependencies[task.id], runtime);
+        const handoffs = approvedHandoffs(arrangement2.dependencies[id], runtime);
+        const draft2 = handoffs.some((item) => item.provisional);
         if (state !== "running") {
-          runtime[task.id] = transition(
-            task.id,
+          runtime[id] = transition(
+            id,
             state === "ready" ? "start" : "retry",
             "\u8C03\u7528 " + name,
             runtime,
             arrangement2
           );
         }
-        started = runtime[task.id];
-        pendingAgents.set(task.id, token);
-        log(task.id, "\u8C03\u7528", "\u8BFB\u53D6 " + handoffs.length + " \u4E2A\u524D\u7F6E\u4EFB\u52A1\u7684\u5DF2\u786E\u8BA4\u4EA4\u4ED8\u7269", { agent: name });
-        refreshExecution();
+        started = runtime[id];
+        pendingAgents.set(id, token);
+        agentErrors.delete(id);
+        if (!run2 && provisional(started)) {
+          resetAffected(invalidateDependents(id, "\u524D\u7F6E\u4EA7\u7269\u91CD\u65B0\u68C0\u9A8C", runtime, arrangement2), run2);
+          update({ agentOutput: { ...started.agentOutput, stage: void 0 } });
+        }
+        log(
+          id,
+          "\u8C03\u7528",
+          "\u8BFB\u53D6 " + handoffs.length + " \u4E2A\u524D\u7F6E\u4EFB\u52A1\u7684\u4EA7\u7269",
+          { agent: run2 && currentAgentOutput(started) ? "\u68C0\u9A8C Agent" : name }
+        );
         const design = result2.pipeline?.design;
         const designContext = design && { summary: design.summary, components: design.components.filter((part) => task.designs?.includes(part.id)) };
         const testPlan = result2.pipeline?.testPlan ?? result2.testPlan;
-        const data = await request("task-agent", {
+        const context = {
           plan: result2.plan,
-          taskId: task.id,
+          taskId: id,
           handoffs,
           designContext,
           spec: designContext ? void 0 : result2.spec,
-          cases: testPlan?.cases.filter((item) => item.task === task.id),
-          note: instruction,
-          previous: saved?.agentOutput
-        }, false);
-        if (getResult() !== result2 || runtime[task.id] !== started) return;
-        const output = validateAgentOutput(data.agentOutput, task);
-        runtime[task.id] = { ...started, agentOutput: { ...output, model: data.model, attempt: started.attempts } };
-        log(task.id, "\u5F85\u786E\u8BA4\u4EA4\u4ED8", output.summary, { agent: name, model: data.model, artifacts: output.artifacts.map((file2) => file2.path) });
-        for (const message of data.validations ?? []) log(task.id, "\u6821\u9A8C\u4FEE\u6B63", message, { agent: name });
+          cases: testPlan?.cases.filter((item) => item.task === id),
+          note: instruction
+        };
+        let output = run2 && !started.repairPending && currentAgentOutput(started);
+        for (; ; ) {
+          if (!output) {
+            const repair = started.repairPending;
+            token.phase = repair ? "\u6309\u610F\u89C1\u4FEE\u8BA2\u4E2D" : "Agent \u751F\u6210\u4E2D";
+            refreshExecution();
+            const previous = started.agentOutput;
+            const data2 = await request("task-agent", { ...context, note: repair || instruction, previous }, false);
+            if (!current()) return;
+            output = { ...validateAgentOutput(data2.agentOutput, task), model: data2.model, attempt: started.attempts };
+            if (repair && previous && !previous.artifacts.some((file2) => output.artifacts.some((next) => next.path === file2.path && next.content !== file2.content))) {
+              throw new Error("\u4FEE\u8BA2\u672A\u4FEE\u6539\u539F\u6587\u4EF6\uFF0C\u8BF7\u6838\u5BF9\u8FD4\u4FEE\u610F\u89C1\u540E\u91CD\u8BD5");
+            }
+            update({ agentOutput: output, repairPending: void 0 });
+            log(
+              id,
+              run2 ? "\u5DF2\u751F\u6210" : "\u5F85\u786E\u8BA4\u4EA4\u4ED8",
+              output.summary,
+              { agent: name, model: data2.model, artifacts: output.artifacts.map((file2) => file2.path) }
+            );
+            for (const message of data2.validations ?? []) log(id, "\u6821\u9A8C\u4FEE\u6B63", message, { agent: name });
+          }
+          if (!run2 || run2.paused) return;
+          token.phase = "\u68C0\u9A8C Agent \u9010\u6587\u4EF6\u6838\u5BF9\u4E2D";
+          refreshExecution();
+          const data = await request("task-check", { ...context, candidate: output }, false);
+          if (!current()) return;
+          for (const message of data.validations ?? []) log(id, "\u6821\u9A8C\u4FEE\u6B63", message, { agent: "\u68C0\u9A8C Agent" });
+          const inspection = { ...validateInspection(data.inspection, output), model: data.model };
+          if (provisional(started) && inspection.verdict !== "pass") {
+            resetAffected(invalidateDependents(id, inspection.reason, runtime, arrangement2), run2);
+            output = { ...output, stage: void 0 };
+          }
+          output = { ...output, inspection };
+          update({ agentOutput: output });
+          const repairs = started.repairs ?? (output.repaired ? 1 : 0);
+          const action = inspectionAction(task, output, inspection, repairs >= MAX_REPAIRS);
+          log(
+            id,
+            verdictLabels[inspection.verdict],
+            inspection.reason,
+            { agent: "\u68C0\u9A8C Agent", model: data.model, files: inspection.files, action }
+          );
+          if (run2.paused) return;
+          if (action === "repair") {
+            const reason = ("\u8BF7\u4FEE\u6B63\u68C0\u9A8C\u6307\u51FA\u7684\u95EE\u9898\uFF1A" + inspection.reason + "\n" + inspection.files.map((f) => f.path + " " + f.finding).join("\n") + "\n" + instruction).slice(0, 2e3);
+            update({ repairs: repairs + 1, repairPending: reason });
+            log(id, "\u81EA\u52A8\u8FD4\u4FEE " + (repairs + 1) + "/" + MAX_REPAIRS, reason, { agent: name });
+            output = void 0;
+            continue;
+          }
+          if (action === "block") {
+            const reason = inspection.verdict !== "pass" ? inspection.reason : output.summary;
+            runtime[id] = transition(id, "fail", reason, runtime, arrangement2, task);
+            if (task.review && output.verdict === "changes_requested" && inspection.verdict === "pass" && returnToDeveloper(task, output, arrangement2, run2)) return;
+            noteDrafts.set(id, reason);
+            log(id, "\u8F6C\u4EBA\u5DE5\u5904\u7406", reason, { agent: "\u68C0\u9A8C Agent" });
+          } else if (draft2 || action === "test") {
+            update({ agentOutput: { ...output, stage: draft2 ? "draft" : "script" } });
+            noteDrafts.delete(id);
+            log(id, draft2 ? "\u8349\u7A3F\u5F85\u590D\u6838" : "\u811A\u672C\u5F85\u5B9E\u6D4B", draft2 ? "\u524D\u7F6E\u5B9E\u6D4B\u672A\u5B8C\u6210\uFF0C\u6682\u4E0D\u4EA4\u4ED8\u3002" : "\u8BF7\u8FD0\u884C\u811A\u672C\u540E\u586B\u5199\u5B9E\u9645\u7ED3\u679C\u3002");
+          } else {
+            runtime[id] = transition(
+              id,
+              "complete",
+              "\u68C0\u9A8C Agent \u5DF2\u6838\u5BF9\u4EA4\u4ED8\uFF1A" + inspection.reason,
+              runtime,
+              arrangement2,
+              task
+            );
+            noteDrafts.delete(id);
+            log(id, "\u81EA\u52A8\u4EA4\u4ED8", inspection.reason, { agent: "\u68C0\u9A8C Agent" });
+          }
+          return;
+        }
       } catch (error) {
-        if (getResult() === result2 && (!started || runtime[task.id] === started)) {
-          log(task.id, "\u8C03\u7528\u5931\u8D25", error.message, { agent: name });
-          token.error = error.message;
+        if (getResult() === result2 && (!started || current())) {
+          log(id, "\u8C03\u7528\u5931\u8D25", error.message, { agent: token.phase?.startsWith("\u68C0\u9A8C") ? "\u68C0\u9A8C Agent" : name });
+          agentErrors.set(id, error.message);
+          run2?.blocked.add(id);
         }
       } finally {
-        if (pendingAgents.get(task.id) === token) pendingAgents.delete(task.id);
+        if (pendingAgents.get(id) === token) pendingAgents.delete(id);
         if (getResult() === result2) {
-          if (token.error) agentErrors.set(task.id, token.error);
-          else agentErrors.delete(task.id);
           suppressExecStagger = true;
           refreshExecution();
         }
       }
     }
-    const agentErrors = /* @__PURE__ */ new Map();
+    function eligible(task, arrangement2) {
+      const state = taskState(task.id, runtime, arrangement2);
+      if (state === "ready") return true;
+      if (state !== "running") return false;
+      const record = runtime[task.id];
+      if (provisional(record)) {
+        return record.agentOutput.stage === "draft" && !pendingEvidence(task.id, runtime, arrangement2).length;
+      }
+      return Boolean(currentAgentOutput(record) || record.repairPending || agentErrors.has(task.id) || record.notes.at(-1)?.note?.startsWith("\u8C03\u7528 "));
+    }
+    async function automate(plan) {
+      if (autoRun || pendingAgents.size || isBusy() || !await ready() || autoRun || pendingAgents.size || getResult()?.plan !== plan) return;
+      const run2 = autoRun = { paused: false, blocked: /* @__PURE__ */ new Set() };
+      const active2 = /* @__PURE__ */ new Map();
+      const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
+      execFilter = "all";
+      autoMessage = "";
+      try {
+        while (autoRun === run2 && getResult()?.plan === plan) {
+          if (!run2.paused && !isBusy()) {
+            const arrangement2 = getArrangement();
+            for (const id of arrangement2.rounds.flat()) {
+              if (active2.size >= arrangement2.capacity) break;
+              if (active2.has(id) || run2.blocked.has(id) || !eligible(tasks.get(id), arrangement2)) continue;
+              active2.set(id, callNodeAgent(tasks.get(id), run2).finally(() => active2.delete(id)));
+            }
+          }
+          if (!active2.size) break;
+          await Promise.race(active2.values());
+        }
+      } finally {
+        if (autoRun === run2) {
+          autoRun = null;
+          const remaining = plan.tasks.filter((t) => runtime[t.id]?.status !== "done");
+          autoMessage = run2.paused ? "\u5DF2\u6682\u505C\uFF0C\u5DF2\u751F\u6210\u7684\u4EA7\u7269\u5DF2\u4FDD\u7559\u3002" : run2.blocked.size ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8C03\u7528\u5931\u8D25\uFF1A" + [...run2.blocked].join("\u3001") + "\u3002\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u91CD\u8BD5\u3002" : remaining.length ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8BF7\u5904\u7406\u5F85\u5B9E\u6D4B\u3001\u5931\u8D25\u6216\u5F85\u8865\u5145\u4EFB\u52A1\u540E\u7EE7\u7EED\u3002" : "\u5168\u90E8\u4EFB\u52A1\u5DF2\u4EA4\u4ED8\u3002";
+          log("\u81EA\u52A8\u6267\u884C", "\u505C\u6B62", autoMessage);
+          refreshExecution();
+        }
+      }
+    }
     function renderExecution(container) {
       const { plan } = getResult();
       const arrangement2 = getArrangement();
@@ -3422,7 +3651,25 @@
         else if (state === "failed") filterCounts.failed++;
         else if (state === "done") filterCounts.done++;
       }
-      container.append(node("p", "\u8282\u70B9\u901A\u8FC7 DeepSeek API \u8C03\u7528\u5BF9\u5E94 Agent\u3002\u8D1F\u8D23\u4EBA\u786E\u8BA4\u540E\uFF0C\u4EA7\u7269\u624D\u4F1A\u4F20\u7ED9\u4F9D\u8D56\u5B83\u7684\u8282\u70B9\u3002\u6D4B\u8BD5\u811A\u672C\u7531\u8D1F\u8D23\u4EBA\u5728\u9879\u76EE\u73AF\u5883\u8FD0\u884C\u3002", "hint"));
+      const panel = node("div", "", "exec-auto");
+      const auto = button(autoRun ? autoRun.paused ? "\u6B63\u5728\u6682\u505C\u2026" : "\u6682\u505C\u81EA\u52A8\u6267\u884C" : "\u81EA\u52A8\u6267\u884C\u4E0E\u68C0\u9A8C", () => {
+        if (!autoRun) return automate(plan);
+        autoRun.paused = true;
+        refreshExecution();
+      });
+      auto.id = "auto-execute";
+      auto.className = "btn-solid";
+      auto.disabled = autoRun ? autoRun.paused : pendingAgents.size > 0 || !plan.tasks.some((t) => eligible(t, arrangement2));
+      const description = node("div");
+      const waitingTests = taskEntries.filter(({ task, state }) => state === "running" && task.role === "\u6D4B\u8BD5" && currentAgentOutput(runtime[task.id])?.stage === "script").map((e) => e.task.id);
+      const message = node("strong", autoRun ? autoRun.paused ? "\u7B49\u5F85\u672C\u6B21\u8BF7\u6C42\u7ED3\u675F\uFF0C\u4E0D\u518D\u6D3E\u53D1\u3002" : "\u81EA\u52A8\u6267\u884C\u4E2D \xB7 " + filterCounts.done + "/" + plan.tasks.length + " \u5DF2\u4EA4\u4ED8" : autoMessage || "\u6709\u7A7A\u4F4D\u5C31\u6D3E\u53D1\u5DF2\u5C31\u7EEA\u7684\u4EFB\u52A1");
+      message.setAttribute("role", "status");
+      description.append(message, node("p", "\u4F7F\u7528 DeepSeek \u5206\u522B\u751F\u6210\u548C\u68C0\u9A8C\uFF0C\u989D\u5916\u6D88\u8017 API \u989D\u5EA6\u3002\u6BCF\u9879\u6700\u591A\u81EA\u52A8\u8FD4\u4FEE\u4E24\u8F6E\u3002\u811A\u672C\u83B7\u6279\u540E\u53EF\u51C6\u5907\u4E0B\u6E38\u8349\u7A3F\uFF0C\u5B9E\u6D4B\u540E\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u590D\u6838\u3002", "hint"));
+      const drafts = taskEntries.filter(({ task }) => currentAgentOutput(runtime[task.id])?.stage === "draft").map((e) => e.task.id);
+      if (drafts.length) description.append(node("p", "\u8349\u7A3F\u5F85\u590D\u6838\uFF1A" + drafts.join("\u3001"), "hint"));
+      if (waitingTests.length) description.append(node("p", "\u5F85\u5B9E\u6D4B\uFF1A" + waitingTests.join("\u3001"), "hint"));
+      panel.append(description, auto);
+      container.append(panel);
       const toolbar = node("div", "", "exec-toolbar");
       const filters = node("div", "", "exec-filters");
       filters.setAttribute("aria-label", "\u6309\u4EFB\u52A1\u72B6\u6001\u7B5B\u9009");
@@ -3449,7 +3696,7 @@
         await Promise.all(available.slice(0, Math.max(0, arrangement2.capacity - pendingAgents.size)).map((id) => callNodeAgent(tasks.get(id))));
       });
       batch.className = "btn-ai";
-      batch.disabled = pendingAgents.size >= arrangement2.capacity || !filterCounts.ready;
+      batch.disabled = Boolean(autoRun) || pendingAgents.size >= arrangement2.capacity || !filterCounts.ready;
       toolbar.append(filters, batch);
       container.append(toolbar);
       const visibleEntries = taskEntries.filter(({ state }) => {
@@ -3476,13 +3723,14 @@
           card.classList.add("just-updated");
         }
         const agent = agentForTask(task);
-        const output = currentAgentOutput(runtime[task.id]);
+        const output = state === "pending" || state === "ready" ? void 0 : currentAgentOutput(runtime[task.id]);
+        const pending = pendingEvidence(task.id, runtime, arrangement2);
         const inFlight = pendingAgents.has(task.id);
         const head = node("div", "", "exec-head");
         const stateLine = node("p", "", "execution-status");
         stateLine.append(
           statusBadge(state, stateLabels[state], { rollbackAffected: affected.has(task.id) }),
-          node("span", " \xB7 " + agent.name + " \xB7 " + taskStage(task) + (inFlight ? " \xB7 Agent \u751F\u6210\u4E2D" : "") + " \xB7 \u5C1D\u8BD5 " + (runtime[task.id]?.attempts || 0) + " \u6B21", "exec-meta-text")
+          node("span", " \xB7 " + agent.name + " \xB7 " + taskStage(task) + (inFlight ? " \xB7 " + (pendingAgents.get(task.id).phase || "Agent \u751F\u6210\u4E2D") : "") + " \xB7 \u5C1D\u8BD5 " + (runtime[task.id]?.attempts || 0) + " \u6B21", "exec-meta-text")
         );
         head.append(node("h3", task.id + " \xB7 " + task.title), stateLine);
         card.append(head);
@@ -3495,6 +3743,17 @@
           failed: candidates.length ? "\u4E0B\u4E00\u6B65\uFF1A\u5728\u4E0B\u65B9\u9009\u5B9A\u7F3A\u9677\u6E90\u4EFB\u52A1\u6267\u884C\u300C\u56DE\u9000\u5E76\u8981\u6C42\u91CD\u9A8C\u300D\uFF0C\u6216\u300C\u4EBA\u5DE5\u91CD\u8BD5\u300D\u3002" : "\u4E0B\u4E00\u6B65\uFF1A\u6838\u67E5\u5931\u8D25\u8BF4\u660E\u540E\u70B9\u51FB\u300C\u4EBA\u5DE5\u91CD\u8BD5\u300D\u3002",
           done: "\u5DF2\u786E\u8BA4\u4EA4\u4ED8\uFF1A\u4EA7\u7269\u5DF2\u4F20\u9012\u5E76\u89E3\u9501\u4E0B\u6E38\u4F9D\u8D56\u3002"
         };
+        if (inFlight) nextTips[state] = pendingAgents.get(task.id).phase || "\u6B63\u5728\u8C03\u7528 Agent\u2026";
+        else if (output?.stage === "draft") {
+          nextTips.running = pending.length ? "\u8349\u7A3F\u5F85\u590D\u6838\uFF0C\u7B49\u5F85 " + pending.join("\u3001") + " \u5B9E\u6D4B\u6216\u4EA4\u4ED8\u3002" : "\u524D\u7F6E\u5DF2\u786E\u8BA4\uFF0C\u8BF7\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u590D\u6838\u8349\u7A3F\u3002";
+        } else if (output?.stage === "script") {
+          nextTips.running = "\u811A\u672C\u9759\u6001\u68C0\u67E5\u901A\u8FC7\uFF0C\u5F85\u5B9E\u6D4B\u3002\u8BF7\u8FD0\u884C\u811A\u672C\u540E\u586B\u5199\u5B9E\u9645\u7ED3\u679C\uFF0C\u5931\u8D25\u65F6\u70B9\u300C\u62A5\u544A\u5931\u8D25\u300D\u3002";
+        }
+        if (state === "failed" && (runtime[task.id]?.repairs === MAX_REPAIRS || task.review && runtime[task.review.target]?.repairs === MAX_REPAIRS)) {
+          nextTips.failed = "\u5DF2\u8FBE\u4E24\u8F6E\u81EA\u52A8\u8FD4\u4FEE\u4E0A\u9650\uFF0C\u8BF7\u4EBA\u5DE5\u6838\u5BF9\u610F\u89C1\u5E76\u5904\u7406\u3002";
+        }
+        if (state === "ready" && pending.length) nextTips.ready = "\u53EF\u51C6\u5907\u8349\u7A3F\uFF0C\u524D\u7F6E\u5B9E\u6D4B\u6216\u590D\u6838\u672A\u5B8C\u6210\u3002";
+        if (task.role === "\u6D4B\u8BD5" && state === "done") nextTips.done = "\u5DF2\u8BB0\u5F55\u5B9E\u6D4B\u7ED3\u679C\uFF1A" + runtime[task.id].notes.findLast((n) => n.action === "complete")?.note;
         if (nextTips[state]) {
           const tip = node("p", nextTips[state], "exec-next-tip");
           tip.dataset.state = state;
@@ -3507,6 +3766,7 @@
           specs.append(row);
         };
         addSpecRow("\u804C\u8D23", agent.duty);
+        if (runtime[task.id]?.repairs) addSpecRow("\u81EA\u52A8\u8FD4\u4FEE", runtime[task.id].repairs + " / " + MAX_REPAIRS + " \u8F6E");
         addSpecRow("\u9884\u671F\u4EA4\u4ED8\u7269", task.output);
         addSpecRow("\u524D\u7F6E", arrangement2.dependencies[task.id].map((id) => id + " " + stateLabels[taskState(id, runtime, arrangement2)]).join("\u3001") || "\u65E0");
         if (task.test) addSpecRow("\u6D4B\u8BD5\u76EE\u6807", task.test.targets.map((id) => id + " " + tasks.get(id).title).join("\u3001"));
@@ -3518,6 +3778,13 @@
         if (task.test) card.append(...renderCases(task));
         if (output) {
           const outputBox = node("div", "", "exec-output");
+          if (output.inspection) {
+            const check5 = output.inspection;
+            const details = node("details", "", "exec-inspection");
+            details.append(node("summary", "\u68C0\u9A8C Agent \xB7 " + verdictLabels[check5.verdict] + " \xB7 " + check5.reason));
+            for (const f of check5.files) details.append(node("p", f.path + " \xB7 " + f.finding));
+            outputBox.append(details);
+          }
           outputBox.append(node("p", (output.verdict ? verdictLabels[output.verdict] + " \xB7 " : "") + "DeepSeek \xB7 " + output.model + " \xB7 " + output.summary));
           for (const file2 of output.artifacts) {
             const detail2 = node("details", "", "agent-artifact");
@@ -3543,6 +3810,7 @@
           note.rows = 2;
           note.maxLength = 2e3;
           note.value = noteDrafts.get(task.id) ?? "";
+          note.disabled = Boolean(autoRun) || inFlight;
           note.addEventListener("input", () => noteDrafts.set(task.id, note.value));
           label.append(note);
           const actions = node("div", "", "execution-actions");
@@ -3553,14 +3821,19 @@
               if (!isBusy() && await ready() && getResult()?.plan === plan) await callNodeAgent(task);
             });
             invoke.className = "btn-ai";
-            invoke.disabled = inFlight || pendingAgents.size >= arrangement2.capacity;
+            invoke.disabled = Boolean(autoRun) || inFlight || pendingAgents.size >= arrangement2.capacity;
             actions.append(invoke);
           }
           for (const action of allowed) {
             const control = button(actionLabels[action], () => {
               try {
                 const evidence = note.value.trim() || (action === "complete" && output && task.role !== "\u6D4B\u8BD5" ? "\u5DF2\u786E\u8BA4 " + output.artifacts.map((file2) => file2.path).join("\u3001") : "");
-                runtime[task.id] = transition(task.id, action, evidence, runtime, arrangement2);
+                const next = transition(task.id, action, evidence, runtime, arrangement2);
+                if (provisional(runtime[task.id]) && action !== "complete") {
+                  resetAffected(invalidateDependents(task.id, evidence, runtime, arrangement2));
+                }
+                runtime[task.id] = next;
+                autoMessage = "";
                 log(task.id, actionLabels[action], evidence);
                 if (action === "ask" || action === "answer") recordEvent2({
                   event_type: EVENT_TYPES.HUMAN_INTERVENTION,
@@ -3579,9 +3852,11 @@
                 error.textContent = issue.message;
               }
             });
-            if (action === "complete") control.className = "btn-solid";
-            else if (action === "fail") control.className = "btn-danger-soft";
-            control.disabled = inFlight || action === "complete" && Boolean(output?.verdict && output.verdict !== "pass");
+            if (action === "complete") {
+              control.className = "btn-solid";
+              if (task.role === "\u6D4B\u8BD5") control.textContent = "\u8BB0\u5F55\u5B9E\u6D4B\u901A\u8FC7";
+            } else if (action === "fail") control.className = "btn-danger-soft";
+            control.disabled = Boolean(autoRun) || inFlight || action === "complete" && Boolean(pending.length || runtime[task.id]?.repairPending || output?.stage === "draft" || output?.verdict && output.verdict !== "pass" || output?.inspection && output.inspection.verdict !== "pass");
             actions.append(control);
           }
           if (state === "failed" && candidates.length) {
@@ -3598,7 +3873,8 @@
               try {
                 const id = targets.value;
                 const update = rollbackTask(task, id, note.value, runtime, arrangement2);
-                runtime = update.runtime;
+                autoMessage = "";
+                resetAffected(update);
                 log(
                   task.id,
                   "\u56DE\u9000\u5230 " + id,
@@ -3625,7 +3901,7 @@
             });
             rollback.className = "btn-warn-soft";
             const showImpact = () => {
-              rollback.disabled = !targets.value;
+              rollback.disabled = Boolean(autoRun) || !targets.value;
               impact.textContent = targets.value ? "\u4FEE\u590D " + targets.value + " \u540E\u91CD\u65B0\u9A8C\u8BC1 " + rollbackScope(targets.value, arrangement2).join("\u3001") + "\u3002" : "\u9009\u5B9A\u5B9E\u73B0\u4EFB\u52A1\u540E\u53EF\u9884\u89C8\u5F71\u54CD\u8303\u56F4\u3002";
               if (targets.value) recordEvent2({
                 event_type: EVENT_TYPES.ROLLBACK_PREVIEW,
@@ -3672,7 +3948,7 @@
       const result2 = getResult();
       if (!result2) return;
       const arrangement2 = getArrangement();
-      const lines = ["# " + result2.plan.project + " \xB7 task.md", "", "\u4EFB\u52A1\u6267\u884C\u8BB0\u5F55\u7531\u8D1F\u8D23\u4EBA\u586B\u5199\u3002", ""];
+      const lines = ["# " + result2.plan.project + " \xB7 task.md", "", "\u6267\u884C\u8BB0\u5F55\u5305\u542B\u4EBA\u5DE5\u5904\u7406\u4E0E Agent \u68C0\u9A8C\u3002\u9759\u6001\u68C0\u9A8C\u4E0D\u4EE3\u8868\u5B9E\u9645\u6D4B\u8BD5\u7ED3\u679C\u3002", ""];
       for (const task of result2.plan.tasks) {
         lines.push(
           "## " + task.id + " \xB7 " + task.title,
@@ -3699,6 +3975,8 @@
           "- Agent \u4EA7\u7269\uFF1A" + output.artifacts.map((file2) => file2.path).join("\u3001"),
           "- \u6A21\u578B\uFF1ADeepSeek \xB7 " + output.model
         );
+        if (output?.stage) lines.push(output.stage === "script" ? "- \u811A\u672C\u5DF2\u5BA1\u6279\uFF0C\u5F85\u5B9E\u6D4B" : "- \u8349\u7A3F\u5F85\u590D\u6838\uFF0C\u5C1A\u672A\u4EA4\u4ED8");
+        if (output?.inspection) lines.push("- \u68C0\u9A8C Agent\uFF1A" + verdictLabels[output.inspection.verdict] + " \xB7 " + output.inspection.reason, ...output.inspection.files.map((file2) => "  - " + file2.path + " \xB7 " + file2.finding));
         const testPlan = result2.pipeline?.testPlan ?? result2.testPlan;
         for (const test of testPlan?.cases.filter((test2) => test2.task === task.id) ?? []) {
           lines.push(
@@ -3743,6 +4021,8 @@
         renderActivity();
       },
       resetRuntime() {
+        autoRun = null;
+        autoMessage = "";
         runtime = {};
         execFilter = "all";
         prevExecStates.clear();
@@ -4847,7 +5127,7 @@
     replay.value = "";
     if (!chosen) return;
     try {
-      if (chosen.size > 1024 * 1024) throw new Error("\u7ED3\u679C\u6587\u4EF6\u6700\u591A 1 MB\u3002");
+      if (chosen.size > 16 * 1024 * 1024) throw new Error("\u7ED3\u679C\u6587\u4EF6\u6700\u591A 16 MB\u3002");
       const {
         provider,
         spec: source,
@@ -6204,7 +6484,7 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       lines.push("- " + edge.from + " \u2192 " + edge.to + " \xB7 " + edgeReason(edge, byTask.get(edge.to)));
     }
     if (!arrangement.edges.length) lines.push("\u65E0\u524D\u7F6E\u4EFB\u52A1\u3002");
-    lines.push("", "## \u6267\u884C\u6279\u6B21", "", "\u4E0A\u4E00\u6279\u5168\u90E8\u5B8C\u6210\u540E\uFF0C\u4E0B\u4E00\u6279\u624D\u5F00\u59CB\u3002\u540C\u6279\u4EFB\u52A1\u53EF\u5E76\u884C\u3002", "");
+    lines.push("", "## \u6267\u884C\u6279\u6B21", "", "\u6279\u6B21\u5C55\u793A\u8BA1\u5212\u987A\u5E8F\u3002\u81EA\u52A8\u6267\u884C\u6309\u4F9D\u8D56\u548C\u7A7A\u95F2\u540D\u989D\u6D3E\u53D1\uFF0C\u5F85\u5B9E\u6D4B\u65F6\u53EF\u751F\u6210\u4E0B\u6E38\u8349\u7A3F\u3002", "");
     arrangement.rounds.forEach((ids, index) => lines.push(
       "- \u7B2C " + (index + 1) + " \u6279 \xB7 " + ids.map((id) => id + " " + byTask.get(id).title).join("\u3001")
     ));

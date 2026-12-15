@@ -630,7 +630,7 @@ replay.addEventListener('change', async () => {
   replay.value = '';
   if (!chosen) return;
   try {
-    if (chosen.size > 1024 * 1024) throw new Error('结果文件最多 1 MB。');
+    if (chosen.size > 16 * 1024 * 1024) throw new Error('结果文件最多 16 MB。');
     const {provider, spec: source, plan, model, generatedAt, pipeline: chain, observation, testPlan,
       events: exportedEvents = []} = JSON.parse(await chosen.text());
     if (busy) return;
@@ -1938,7 +1938,7 @@ byId('report').addEventListener('click', () => {
     lines.push('- ' + edge.from + ' → ' + edge.to + ' · ' + edgeReason(edge, byTask.get(edge.to)));
   }
   if (!arrangement.edges.length) lines.push('无前置任务。');
-  lines.push('', '## 执行批次', '', '上一批全部完成后，下一批才开始。同批任务可并行。', '');
+  lines.push('', '## 执行批次', '', '批次展示计划顺序。自动执行按依赖和空闲名额派发，待实测时可生成下游草稿。', '');
   arrangement.rounds.forEach((ids, index) => lines.push(
     '- 第 ' + (index + 1) + ' 批 · ' + ids.map(id => id + ' ' + byTask.get(id).title).join('、')));
   if (result.pipeline) {

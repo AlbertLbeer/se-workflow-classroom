@@ -1,6 +1,6 @@
-import {stateLabels, taskState, transition, rollbackScope, rollbackTask, rollbackTargets, validateDiscussion, validateRuntime} from './interaction.mjs';
+import {invalidateDependents, pendingEvidence, stateLabels, taskState, transition, rollbackScope, rollbackTask, rollbackTargets, validateDiscussion, validateRuntime} from './interaction.mjs';
 import {taskStage, testLevelLabels} from './workflow.mjs';
-import {agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput} from './agents.mjs';
+import {MAX_REPAIRS, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
 import {stanceLabels, discussionParticipants, acknowledgedAll, startConsensusRound,
   registerStance, confirmConsensus, validateConsensus} from './consensus.mjs';
 import {statusBadge, rollbackAffectedIds} from './status.mjs';
@@ -200,6 +200,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
   let prevExecStates = new Map();
   let suppressExecStagger = false;
   const pendingAgents = new Map();
+  let autoRun = null, autoMessage = '';
   const noteDrafts = new Map();
   const activity = document.getElementById('activity');
   const discussionResult = document.getElementById('discussion-result');
@@ -573,58 +574,195 @@ export function createObservability({request, ready, adopt, getResult, getArrang
     return form;
   }
 
-  async function callNodeAgent(task) {
+  const agentErrors = new Map();
+  function resetAffected(update, run) {
+    runtime = update.runtime;
+    for (const id of update.affected) {
+      run?.blocked.delete(id);
+      noteDrafts.delete(id);
+      agentErrors.delete(id);
+    }
+  }
+
+  function returnToDeveloper(task, output, arrangement, run) {
+    const target = task.review.target;
+    const source = runtime[target];
+    const repairs = source.repairs ?? (source.agentOutput?.repaired ? 1 : 0);
+    if (!currentAgentOutput(source) || repairs >= MAX_REPAIRS) return false;
+    const reason = ('评审 ' + task.id + ' 要求修改原代码：' + output.summary.slice(0, 400) + '\n' +
+      output.artifacts.map(file => file.path + '\n' + file.content).join('\n')).slice(0, 2000);
+    const update = rollbackTask(task, target, reason, runtime, arrangement, 'agent');
+    resetAffected(update, run);
+    const retry = transition(target, 'retry', '调用开发 Agent 修订评审指出的问题', runtime, arrangement);
+    runtime[target] = {...retry, repairs:repairs + 1, repairPending:reason};
+    log(target, '评审退回', reason, {affected:update.affected, agent:'代码评审 Agent'});
+    return true;
+  }
+
+  async function callNodeAgent(task, run = null) {
     const result = getResult();
     const arrangement = getArrangement();
-    const state = taskState(task.id, runtime, arrangement);
-    if (isBusy() || pendingAgents.has(task.id) || pendingAgents.size >= arrangement.capacity ||
+    const {id} = task;
+    const state = taskState(id, runtime, arrangement);
+    if (autoRun !== run || isBusy() || pendingAgents.has(id) || pendingAgents.size >= arrangement.capacity ||
         !['ready', 'running', 'failed'].includes(state)) return;
     const token = {};
     const name = agentForTask(task).name;
-    const note = noteDrafts.get(task.id)?.trim() || '';
-    const saved = runtime[task.id];
+    const note = noteDrafts.get(id)?.trim() || '';
+    const saved = runtime[id];
     let started;
     const latestFailure = saved?.notes.findLast(item => ['rollback','fail','invalidated'].includes(item.action))?.note;
     const instruction = [latestFailure ? '上次问题：' + latestFailure : '', note]
       .filter(Boolean).join('\n').slice(0, 2000);
+    const current = () => getResult() === result && runtime[id] === started && pendingAgents.get(id) === token;
+    const update = fields => { runtime[id] = started = {...started, ...fields}; };
     try {
-      const handoffs = approvedHandoffs(arrangement.dependencies[task.id], runtime);
+      const handoffs = approvedHandoffs(arrangement.dependencies[id], runtime);
+      const draft = handoffs.some(item => item.provisional);
       if (state !== 'running') {
-        runtime[task.id] = transition(task.id, state === 'ready' ? 'start' : 'retry',
+        runtime[id] = transition(id, state === 'ready' ? 'start' : 'retry',
           '调用 ' + name, runtime, arrangement);
       }
-      started = runtime[task.id];
-      pendingAgents.set(task.id, token);
-      log(task.id, '调用', '读取 ' + handoffs.length + ' 个前置任务的已确认交付物', {agent:name});
-      refreshExecution();
+      started = runtime[id];
+      pendingAgents.set(id, token);
+      agentErrors.delete(id);
+      if (!run && provisional(started)) {
+        resetAffected(invalidateDependents(id, '前置产物重新检验', runtime, arrangement), run);
+        update({agentOutput:{...started.agentOutput, stage:undefined}});
+      }
+      log(id, '调用', '读取 ' + handoffs.length + ' 个前置任务的产物',
+        {agent:run && currentAgentOutput(started) ? '检验 Agent' : name});
       const design = result.pipeline?.design;
       const designContext = design && {summary:design.summary, components:design.components.filter(part => task.designs?.includes(part.id))};
       const testPlan = result.pipeline?.testPlan ?? result.testPlan;
-      const data = await request('task-agent', {plan:result.plan, taskId:task.id, handoffs, designContext,
-        spec:designContext ? undefined : result.spec, cases:testPlan?.cases.filter(item => item.task === task.id), note:instruction,
-        previous:saved?.agentOutput}, false);
-      if (getResult() !== result || runtime[task.id] !== started) return;
-      const output = validateAgentOutput(data.agentOutput, task);
-      runtime[task.id] = {...started, agentOutput:{...output, model:data.model, attempt:started.attempts}};
-      log(task.id, '待确认交付', output.summary, {agent:name, model:data.model, artifacts:output.artifacts.map(file => file.path)});
-      for (const message of data.validations ?? []) log(task.id, '校验修正', message, {agent:name});
+      const context = {plan:result.plan, taskId:id, handoffs, designContext,
+        spec:designContext ? undefined : result.spec, cases:testPlan?.cases.filter(item => item.task === id), note:instruction};
+      // 格式错误只重试检验，保留当前文件。返修请求中断时保留原文件和意见。
+      let output = run && !started.repairPending && currentAgentOutput(started);
+      for (;;) {
+        if (!output) {
+          const repair = started.repairPending;
+          token.phase = repair ? '按意见修订中' : 'Agent 生成中';
+          refreshExecution();
+          const previous = started.agentOutput;
+          const data = await request('task-agent', {...context, note:repair || instruction, previous}, false);
+          if (!current()) return;
+          output = {...validateAgentOutput(data.agentOutput, task), model:data.model, attempt:started.attempts};
+          if (repair && previous && !previous.artifacts.some(file =>
+            output.artifacts.some(next => next.path === file.path && next.content !== file.content))) {
+            throw new Error('修订未修改原文件，请核对返修意见后重试');
+          }
+          update({agentOutput:output, repairPending:undefined});
+          log(id, run ? '已生成' : '待确认交付', output.summary,
+            {agent:name, model:data.model, artifacts:output.artifacts.map(file => file.path)});
+          for (const message of data.validations ?? []) log(id, '校验修正', message, {agent:name});
+        }
+        if (!run || run.paused) return;
+        token.phase = '检验 Agent 逐文件核对中';
+        refreshExecution();
+        const data = await request('task-check', {...context, candidate:output}, false);
+        if (!current()) return;
+        for (const message of data.validations ?? []) log(id, '校验修正', message, {agent:'检验 Agent'});
+        const inspection = {...validateInspection(data.inspection, output), model:data.model};
+        if (provisional(started) && inspection.verdict !== 'pass') {
+          resetAffected(invalidateDependents(id, inspection.reason, runtime, arrangement), run);
+          output = {...output, stage:undefined};
+        }
+        output = {...output, inspection};
+        update({agentOutput:output});
+        const repairs = started.repairs ?? (output.repaired ? 1 : 0);
+        const action = inspectionAction(task, output, inspection, repairs >= MAX_REPAIRS);
+        log(id, verdictLabels[inspection.verdict], inspection.reason,
+          {agent:'检验 Agent', model:data.model, files:inspection.files, action});
+        if (run.paused) return;
+        if (action === 'repair') {
+          const reason = ('请修正检验指出的问题：' + inspection.reason + '\n' +
+            inspection.files.map(f => f.path + ' ' + f.finding).join('\n') + '\n' + instruction).slice(0, 2000);
+          update({repairs:repairs + 1, repairPending:reason});
+          log(id, '自动返修 ' + (repairs + 1) + '/' + MAX_REPAIRS, reason, {agent:name});
+          output = undefined;
+          continue;
+        }
+        if (action === 'block') {
+          const reason = inspection.verdict !== 'pass' ? inspection.reason : output.summary;
+          runtime[id] = transition(id, 'fail', reason, runtime, arrangement, task);
+          if (task.review && output.verdict === 'changes_requested' && inspection.verdict === 'pass' &&
+              returnToDeveloper(task, output, arrangement, run)) return;
+          noteDrafts.set(id, reason);
+          log(id, '转人工处理', reason, {agent:'检验 Agent'});
+        } else if (draft || action === 'test') {
+          update({agentOutput:{...output, stage:draft ? 'draft' : 'script'}});
+          noteDrafts.delete(id);
+          log(id, draft ? '草稿待复核' : '脚本待实测', draft ? '前置实测未完成，暂不交付。' : '请运行脚本后填写实际结果。');
+        } else {
+          runtime[id] = transition(id, 'complete', '检验 Agent 已核对交付：' + inspection.reason,
+            runtime, arrangement, task);
+          noteDrafts.delete(id);
+          log(id, '自动交付', inspection.reason, {agent:'检验 Agent'});
+        }
+        return;
+      }
     } catch (error) {
-      if (getResult() === result && (!started || runtime[task.id] === started)) {
-        log(task.id, '调用失败', error.message, {agent:name});
-        token.error = error.message;
+      if (getResult() === result && (!started || current())) {
+        log(id, '调用失败', error.message, {agent:token.phase?.startsWith('检验') ? '检验 Agent' : name});
+        agentErrors.set(id, error.message);
+        run?.blocked.add(id);
       }
     } finally {
-      if (pendingAgents.get(task.id) === token) pendingAgents.delete(task.id);
+      if (pendingAgents.get(id) === token) pendingAgents.delete(id);
       if (getResult() === result) {
-        if (token.error) agentErrors.set(task.id, token.error);
-        else agentErrors.delete(task.id);
         suppressExecStagger = true;
         refreshExecution();
       }
     }
   }
 
-  const agentErrors = new Map();
+  function eligible(task, arrangement) {
+    const state = taskState(task.id, runtime, arrangement);
+    if (state === 'ready') return true;
+    if (state !== 'running') return false;
+    const record = runtime[task.id];
+    if (provisional(record)) {
+      return record.agentOutput.stage === 'draft' && !pendingEvidence(task.id,runtime,arrangement).length;
+    }
+    return Boolean(currentAgentOutput(record) || record.repairPending || agentErrors.has(task.id) ||
+      record.notes.at(-1)?.note?.startsWith('调用 '));
+  }
+
+  async function automate(plan) {
+    if (autoRun || pendingAgents.size || isBusy() || !await ready() ||
+        autoRun || pendingAgents.size || getResult()?.plan !== plan) return;
+    const run = autoRun = {paused:false, blocked:new Set()};
+    const active = new Map();
+    const tasks = new Map(plan.tasks.map(t => [t.id, t]));
+    execFilter = 'all';
+    autoMessage = '';
+    try {
+      while (autoRun === run && getResult()?.plan === plan) {
+        if (!run.paused && !isBusy()) {
+          const arrangement = getArrangement();
+          for (const id of arrangement.rounds.flat()) {
+            if (active.size >= arrangement.capacity) break;
+            if (active.has(id) || run.blocked.has(id) || !eligible(tasks.get(id), arrangement)) continue;
+            active.set(id, callNodeAgent(tasks.get(id), run).finally(() => active.delete(id)));
+          }
+        }
+        if (!active.size) break;
+        await Promise.race(active.values());
+      }
+    } finally {
+      if (autoRun === run) {
+        autoRun = null;
+        const remaining = plan.tasks.filter(t => runtime[t.id]?.status !== 'done');
+        autoMessage = run.paused ? '已暂停，已生成的产物已保留。' :
+          run.blocked.size ? '本轮已停。调用失败：' + [...run.blocked].join('、') + '。可继续自动执行以重试。' :
+          remaining.length ? '本轮已停。请处理待实测、失败或待补充任务后继续。' : '全部任务已交付。';
+        log('自动执行', '停止', autoMessage);
+        refreshExecution();
+      }
+    }
+  }
+
   function renderExecution(container) {
     const {plan} = getResult();
     const arrangement = getArrangement();
@@ -640,7 +778,28 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       else if (state === 'failed') filterCounts.failed++;
       else if (state === 'done') filterCounts.done++;
     }
-    container.append(node('p', '节点通过 DeepSeek API 调用对应 Agent。负责人确认后，产物才会传给依赖它的节点。测试脚本由负责人在项目环境运行。', 'hint'));
+    const panel = node('div', '', 'exec-auto');
+    const auto = button(autoRun ? (autoRun.paused ? '正在暂停…' : '暂停自动执行') : '自动执行与检验', () => {
+      if (!autoRun) return automate(plan);
+      autoRun.paused = true;
+      refreshExecution();
+    });
+    auto.id = 'auto-execute';
+    auto.className = 'btn-solid';
+    auto.disabled = autoRun ? autoRun.paused : pendingAgents.size > 0 || !plan.tasks.some(t => eligible(t, arrangement));
+    const description = node('div');
+    const waitingTests = taskEntries.filter(({task,state}) => state === 'running' && task.role === '测试' &&
+      currentAgentOutput(runtime[task.id])?.stage === 'script').map(e => e.task.id);
+    const message = node('strong', autoRun ? (autoRun.paused ? '等待本次请求结束，不再派发。' :
+      '自动执行中 · ' + filterCounts.done + '/' + plan.tasks.length + ' 已交付') :
+      (autoMessage || '有空位就派发已就绪的任务'));
+    message.setAttribute('role', 'status');
+    description.append(message, node('p', '使用 DeepSeek 分别生成和检验，额外消耗 API 额度。每项最多自动返修两轮。脚本获批后可准备下游草稿，实测后继续自动执行以复核。', 'hint'));
+    const drafts = taskEntries.filter(({task}) => currentAgentOutput(runtime[task.id])?.stage === 'draft').map(e => e.task.id);
+    if (drafts.length) description.append(node('p', '草稿待复核：' + drafts.join('、'), 'hint'));
+    if (waitingTests.length) description.append(node('p', '待实测：' + waitingTests.join('、'), 'hint'));
+    panel.append(description, auto);
+    container.append(panel);
     const toolbar = node('div', '', 'exec-toolbar');
     const filters = node('div', '', 'exec-filters');
     filters.setAttribute('aria-label', '按任务状态筛选');
@@ -668,7 +827,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         .map(id => callNodeAgent(tasks.get(id))));
     });
     batch.className = 'btn-ai';
-    batch.disabled = pendingAgents.size >= arrangement.capacity || !filterCounts.ready;
+    batch.disabled = Boolean(autoRun) || pendingAgents.size >= arrangement.capacity || !filterCounts.ready;
     toolbar.append(filters, batch);
     container.append(toolbar);
     const visibleEntries = taskEntries.filter(({state}) => {
@@ -695,12 +854,13 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         card.classList.add('just-updated');
       }
       const agent = agentForTask(task);
-      const output = currentAgentOutput(runtime[task.id]);
+      const output = state === 'pending' || state === 'ready' ? undefined : currentAgentOutput(runtime[task.id]);
+      const pending = pendingEvidence(task.id, runtime, arrangement);
       const inFlight = pendingAgents.has(task.id);
       const head = node('div', '', 'exec-head');
       const stateLine = node('p', '', 'execution-status');
       stateLine.append(statusBadge(state, stateLabels[state], {rollbackAffected: affected.has(task.id)}),
-        node('span', ' · ' + agent.name + ' · ' + taskStage(task) + (inFlight ? ' · Agent 生成中' : '') +
+        node('span', ' · ' + agent.name + ' · ' + taskStage(task) + (inFlight ? ' · ' + (pendingAgents.get(task.id).phase || 'Agent 生成中') : '') +
           ' · 尝试 ' + (runtime[task.id]?.attempts || 0) + ' 次', 'exec-meta-text'));
       head.append(node('h3', task.id + ' · ' + task.title), stateLine);
       card.append(head);
@@ -713,6 +873,18 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         failed: candidates.length ? '下一步：在下方选定缺陷源任务执行「回退并要求重验」，或「人工重试」。' : '下一步：核查失败说明后点击「人工重试」。',
         done: '已确认交付：产物已传递并解锁下游依赖。',
       };
+      if (inFlight) nextTips[state] = pendingAgents.get(task.id).phase || '正在调用 Agent…';
+      else if (output?.stage === 'draft') {
+        nextTips.running = pending.length ? '草稿待复核，等待 ' + pending.join('、') + ' 实测或交付。' : '前置已确认，请继续自动执行以复核草稿。';
+      } else if (output?.stage === 'script') {
+        nextTips.running = '脚本静态检查通过，待实测。请运行脚本后填写实际结果，失败时点「报告失败」。';
+      }
+      if (state === 'failed' && (runtime[task.id]?.repairs === MAX_REPAIRS ||
+          (task.review && runtime[task.review.target]?.repairs === MAX_REPAIRS))) {
+        nextTips.failed = '已达两轮自动返修上限，请人工核对意见并处理。';
+      }
+      if (state === 'ready' && pending.length) nextTips.ready = '可准备草稿，前置实测或复核未完成。';
+      if (task.role === '测试' && state === 'done') nextTips.done = '已记录实测结果：' + runtime[task.id].notes.findLast(n => n.action === 'complete')?.note;
       if (nextTips[state]) {
         const tip = node('p', nextTips[state], 'exec-next-tip');
         tip.dataset.state = state;
@@ -725,6 +897,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         specs.append(row);
       };
       addSpecRow('职责', agent.duty);
+      if (runtime[task.id]?.repairs) addSpecRow('自动返修', runtime[task.id].repairs + ' / ' + MAX_REPAIRS + ' 轮');
       addSpecRow('预期交付物', task.output);
       addSpecRow('前置', arrangement.dependencies[task.id].map(id => id + ' ' + stateLabels[taskState(id, runtime, arrangement)]).join('、') || '无');
       if (task.test) addSpecRow('测试目标', task.test.targets.map(id => id + ' ' + tasks.get(id).title).join('、'));
@@ -736,6 +909,13 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       if (task.test) card.append(...renderCases(task));
       if (output) {
         const outputBox = node('div', '', 'exec-output');
+        if (output.inspection) {
+          const check = output.inspection;
+          const details = node('details', '', 'exec-inspection');
+          details.append(node('summary', '检验 Agent · ' + verdictLabels[check.verdict] + ' · ' + check.reason));
+          for (const f of check.files) details.append(node('p', f.path + ' · ' + f.finding));
+          outputBox.append(details);
+        }
         outputBox.append(node('p', (output.verdict ? verdictLabels[output.verdict] + ' · ' : '') +
           'DeepSeek · ' + output.model + ' · ' + output.summary));
         for (const file of output.artifacts) {
@@ -756,6 +936,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         note.rows = 2;
         note.maxLength = 2000;
         note.value = noteDrafts.get(task.id) ?? '';
+        note.disabled = Boolean(autoRun) || inFlight;
         note.addEventListener('input', () => noteDrafts.set(task.id, note.value));
         label.append(note);
         const actions = node('div', '', 'execution-actions');
@@ -766,7 +947,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
             if (!isBusy() && await ready() && getResult()?.plan === plan) await callNodeAgent(task);
           });
           invoke.className = 'btn-ai';
-          invoke.disabled = inFlight || pendingAgents.size >= arrangement.capacity;
+          invoke.disabled = Boolean(autoRun) || inFlight || pendingAgents.size >= arrangement.capacity;
           actions.append(invoke);
         }
         for (const action of allowed) {
@@ -774,7 +955,12 @@ export function createObservability({request, ready, adopt, getResult, getArrang
           try {
             const evidence = note.value.trim() || (action === 'complete' && output && task.role !== '测试'
               ? '已确认 ' + output.artifacts.map(file => file.path).join('、') : '');
-            runtime[task.id] = transition(task.id, action, evidence, runtime, arrangement);
+            const next = transition(task.id, action, evidence, runtime, arrangement);
+            if (provisional(runtime[task.id]) && action !== 'complete') {
+              resetAffected(invalidateDependents(task.id, evidence, runtime, arrangement));
+            }
+            runtime[task.id] = next;
+            autoMessage = '';
             log(task.id, actionLabels[action], evidence);
             if (action === 'ask' || action === 'answer') recordEvent({event_type: EVENT_TYPES.HUMAN_INTERVENTION,
               entity_ref: task.id, t_id: task.id, batch_id: batchIdFor(task.id, arrangement),
@@ -786,9 +972,13 @@ export function createObservability({request, ready, adopt, getResult, getArrang
             refreshExecution();
           } catch (issue) { error.textContent = issue.message; }
           });
-          if (action === 'complete') control.className = 'btn-solid';
+          if (action === 'complete') {
+            control.className = 'btn-solid';
+            if (task.role === '测试') control.textContent = '记录实测通过';
+          }
           else if (action === 'fail') control.className = 'btn-danger-soft';
-          control.disabled = inFlight || (action === 'complete' && Boolean(output?.verdict && output.verdict !== 'pass'));
+          control.disabled = Boolean(autoRun) || inFlight || (action === 'complete' &&
+            Boolean(pending.length || runtime[task.id]?.repairPending || output?.stage === 'draft' || (output?.verdict && output.verdict !== 'pass') || (output?.inspection && output.inspection.verdict !== 'pass')));
           actions.append(control);
         }
         if (state === 'failed' && candidates.length) {
@@ -805,7 +995,8 @@ export function createObservability({request, ready, adopt, getResult, getArrang
             try {
               const id = targets.value;
               const update = rollbackTask(task, id, note.value, runtime, arrangement);
-              runtime = update.runtime;
+              autoMessage = '';
+              resetAffected(update);
               log(task.id, '回退到 ' + id, note.value.trim() + '。需重新验证：' + update.affected.join('、'),
                 {rollbackTarget: id, affected: update.affected});
               recordEvent({event_type: EVENT_TYPES.HUMAN_INTERVENTION, entity_ref: id, t_id: id,
@@ -820,7 +1011,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
           });
           rollback.className = 'btn-warn-soft';
           const showImpact = () => {
-            rollback.disabled = !targets.value;
+            rollback.disabled = Boolean(autoRun) || !targets.value;
             impact.textContent = targets.value ? '修复 ' + targets.value + ' 后重新验证 ' +
               rollbackScope(targets.value, arrangement).join('、') + '。' : '选定实现任务后可预览影响范围。';
             if (targets.value) recordEvent({event_type: EVENT_TYPES.ROLLBACK_PREVIEW,
@@ -857,7 +1048,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
     const result = getResult();
     if (!result) return;
     const arrangement = getArrangement();
-    const lines = ['# ' + result.plan.project + ' · task.md', '', '任务执行记录由负责人填写。', ''];
+    const lines = ['# ' + result.plan.project + ' · task.md', '', '执行记录包含人工处理与 Agent 检验。静态检验不代表实际测试结果。', ''];
     for (const task of result.plan.tasks) {
       lines.push('## ' + task.id + ' · ' + task.title, '',
         '- 工种：' + task.role, '- 执行 Agent：' + agentForTask(task).name,
@@ -873,6 +1064,9 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       const output = currentAgentOutput(runtime[task.id]);
       if (output) lines.push('- Agent 产物：' + output.artifacts.map(file => file.path).join('、'),
         '- 模型：DeepSeek · ' + output.model);
+      if (output?.stage) lines.push(output.stage === 'script' ? '- 脚本已审批，待实测' : '- 草稿待复核，尚未交付');
+      if (output?.inspection) lines.push('- 检验 Agent：' + verdictLabels[output.inspection.verdict] + ' · ' +
+        output.inspection.reason, ...output.inspection.files.map(file => '  - ' + file.path + ' · ' + file.finding));
       const testPlan = result.pipeline?.testPlan ?? result.testPlan;
       for (const test of testPlan?.cases.filter(test => test.task === task.id) ?? []) {
         lines.push('', '### ' + test.id + ' · ' + test.title, '',
@@ -894,7 +1088,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
     getRuntime() { return runtime; },
     reset() { events = []; this.resetRuntime(); discussion = undefined; discussionResult.replaceChildren();
       renderDistill(); renderActivity(); },
-    resetRuntime() { runtime = {}; execFilter = 'all'; prevExecStates.clear(); suppressExecStagger = false; pendingAgents.clear(); agentErrors.clear(); noteDrafts.clear(); },
+    resetRuntime() { autoRun = null; autoMessage = ''; runtime = {}; execFilter = 'all'; prevExecStates.clear(); suppressExecStagger = false; pendingAgents.clear(); agentErrors.clear(); noteDrafts.clear(); },
     snapshot() { return structuredClone({events, runtime, discussion}); },
     restore(value, plan, arrangement) {
       const restored = value || {events:[], runtime:{}};
