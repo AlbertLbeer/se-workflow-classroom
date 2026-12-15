@@ -1,4 +1,4 @@
-import { currentAgentOutput, validateAgentOutput } from './agents.mjs';
+import { currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction } from './agents.mjs';
 import { recordEvent, EVENT_TYPES, REASON_CODES, batchIdFor, reasonForTask, reasonForCheckpoint,
   taskCasesFor, lastEventRef } from './observability.mjs';
 
@@ -13,7 +13,7 @@ export function taskState(id, runtime, arrangement) {
   return arrangement.dependencies[id].every(parent => runtime[parent]?.status === 'done') ? 'ready' : 'pending';
 }
 
-export function transition(id, action, note, runtime, arrangement) {
+export function transition(id, action, note, runtime, arrangement, verifierTask) {
   if (!Object.hasOwn(arrangement.dependencies, id)) throw new Error('任务不存在');
   const state = taskState(id, runtime, arrangement);
   const allowed = {
@@ -24,28 +24,39 @@ export function transition(id, action, note, runtime, arrangement) {
   if (typeof note !== 'string' || !note.trim() || note.length > 2000) throw new Error('请填写处理说明，完成时填写交付物位置或结果摘要');
   const next = {start: 'running', complete: 'done', ask: 'waiting', fail: 'failed', answer: 'running', retry: 'running'};
   const record = runtime[id] ?? {status: 'pending', attempts: 0, notes: []};
+  if (verifierTask) {
+    const output = currentAgentOutput(record);
+    const decision = output && inspectionAction(verifierTask, output, validateInspection(output.inspection, output), true);
+    if (verifierTask.id !== id || !decision || !((action === 'complete' && decision === 'deliver') ||
+        (action === 'fail' && decision === 'block'))) {
+      throw new Error('当前任务不能由检验 Agent 自动交付');
+    }
+  }
   const verdict = currentAgentOutput(record)?.verdict;
   if (action === 'complete' && verdict && verdict !== 'pass') {
     throw new Error('评审尚未通过，请补充证据或记录返工');
   }
+  const check = currentAgentOutput(record)?.inspection;
+  if (action === 'complete' && check && check.verdict !== 'pass') throw new Error('检验未通过，请先修订产物');
+  const failureReason = verifierTask ? REASON_CODES.VALIDATION_FAIL : reasonForTask(id);
   // 状态变更记录点：校验全部通过后写入，旧值 state → 新值 next[action] 成对记录。
   const attemptNumber = record.attempts + Number(action === 'start' || action === 'retry');
   const noteRef = 'runtime.' + id + '.notes[' + record.notes.length + ']';
   recordEvent({event_type: EVENT_TYPES.TASK_STATUS_CHANGE, entity_ref: id, t_id: id,
     from_status: state, to_status: next[action], batch_id: batchIdFor(id, arrangement),
-    actor: ['start', 'retry'].includes(action) ? 'agent' : 'human',
-    reason_code: action === 'fail' ? reasonForTask(id) : action === 'retry' ? REASON_CODES.HUMAN_REJECTED : null,
+    actor: verifierTask || ['start', 'retry'].includes(action) ? 'agent' : 'human',
+    reason_code: action === 'fail' ? failureReason : action === 'retry' ? REASON_CODES.HUMAN_REJECTED : null,
     evidence_ref: noteRef});
   if (action === 'fail' || action === 'retry') {
     // attempt_number 读取既有计数表达式，不新增计数器。
     recordEvent({event_type: EVENT_TYPES.ATTEMPT, entity_ref: id, t_id: id,
       batch_id: batchIdFor(id, arrangement), attempt_number: attemptNumber,
-      failed_tc_ids: taskCasesFor(id), reason_code: action === 'fail' ? reasonForTask(id) : REASON_CODES.HUMAN_REJECTED,
-      previous_attempt_ref: lastEventRef(EVENT_TYPES.ATTEMPT, id), actor: 'human', evidence_ref: noteRef});
+      failed_tc_ids: verifierTask ? [] : taskCasesFor(id), reason_code: action === 'fail' ? failureReason : REASON_CODES.HUMAN_REJECTED,
+      previous_attempt_ref: lastEventRef(EVENT_TYPES.ATTEMPT, id), actor: verifierTask ? 'agent' : 'human', evidence_ref: noteRef});
   }
   if (action === 'complete') {
     recordEvent({event_type: EVENT_TYPES.DELIVERY_CONFIRMED, entity_ref: id, t_id: id,
-      batch_id: batchIdFor(id, arrangement), to_status: 'done', actor: 'human', evidence_ref: noteRef});
+      batch_id: batchIdFor(id, arrangement), to_status: 'done', actor: verifierTask ? 'agent' : 'human', evidence_ref: noteRef});
   }
   return {...record, status: next[action], attempts: record.attempts + Number(action === 'start' || action === 'retry'),
     notes: [...record.notes, {action, note: note.trim(), time: new Date().toISOString()}]};
@@ -146,6 +157,10 @@ export function validateRuntime(runtime, plan, arrangement) {
         throw new Error('导入的 Agent 产物记录无效');
       }
       validateAgentOutput(output, tasks.get(id));
+      if (output.inspection !== undefined) validateInspection(output.inspection, output);
+      if (record.status === 'done' && output.inspection && output.inspection.verdict !== 'pass') {
+        throw new Error('已交付的产物检验未通过');
+      }
       const verdict = currentAgentOutput(record)?.verdict;
       if (record.status === 'done' && verdict && verdict !== 'pass') throw new Error('已确认的评审必须通过');
     }

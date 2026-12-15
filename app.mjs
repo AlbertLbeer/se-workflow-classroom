@@ -630,7 +630,7 @@ replay.addEventListener('change', async () => {
   replay.value = '';
   if (!chosen) return;
   try {
-    if (chosen.size > 1024 * 1024) throw new Error('结果文件最多 1 MB。');
+    if (chosen.size > 16 * 1024 * 1024) throw new Error('结果文件最多 16 MB。');
     const {provider, spec: source, plan, model, generatedAt, pipeline: chain, observation, testPlan,
       events: exportedEvents = []} = JSON.parse(await chosen.text());
     if (busy) return;

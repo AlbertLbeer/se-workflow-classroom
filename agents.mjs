@@ -48,6 +48,29 @@ export function currentAgentOutput(record) {
   return record?.agentOutput && record.agentOutput.attempt === record.attempts ? record.agentOutput : undefined;
 }
 
+// 检验必须逐文件给出依据。单独的 verdict 或生成者的自评不能放行。
+export function validateInspection(value, output) {
+  const text = (v, max) => typeof v === 'string' && v.trim() && v.length <= max;
+  if (!['pass', 'changes_requested', 'needs_evidence'].includes(value?.verdict) ||
+      !text(value.reason, 800) || !Array.isArray(value.files) ||
+      value.files.length !== output.artifacts.length) {
+    throw new Error('检验结果需包含明确结论、理由和逐文件检查');
+  }
+  const files = output.artifacts.map(({path}) => {
+    const item = value.files.find(entry => entry?.path === path);
+    if (!text(item?.finding, 400)) throw new Error('缺少文件检验依据：' + path);
+    return {path, finding:item.finding.trim()};
+  });
+  return {verdict:value.verdict, reason:value.reason.trim(), files};
+}
+
+export function inspectionAction(task, output, check, repaired = false) {
+  if (task.role === '评审' && output.verdict !== 'pass') return 'block';
+  if (check.verdict === 'changes_requested' && !repaired && task.role !== '评审') return 'repair';
+  if (check.verdict !== 'pass') return 'block';
+  return task.role === '测试' || task.test ? 'test' : 'deliver';
+}
+
 export function approvedHandoffs(ids, runtime) {
   const handoffs = ids.map(id => {
     const record = runtime[id];
