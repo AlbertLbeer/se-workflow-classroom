@@ -1,6 +1,6 @@
 import {invalidateDependents, pendingEvidence, stateLabels, taskState, transition, rollbackScope, rollbackTask, rollbackTargets, validateDiscussion, validateRuntime} from './interaction.mjs';
 import {taskStage, testLevelLabels} from './workflow.mjs';
-import {MAX_REPAIRS, contextIds, testContractIssues, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
+import {MAX_REPAIRS, reviewReportIssue, contextIds, testContractIssues, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
 import {stanceLabels, discussionParticipants, acknowledgedAll, startConsensusRound,
   registerStance, confirmConsensus, validateConsensus} from './consensus.mjs';
 import {statusBadge, rollbackAffectedIds} from './status.mjs';
@@ -638,20 +638,25 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       const context = {plan:result.plan, taskId:id, handoffs, designContext,
         spec:designContext ? undefined : result.spec, cases:testPlan?.cases.filter(item => item.task === id), note:instruction};
       // 格式错误只重试检验，保留当前文件。返修请求中断时保留原文件和意见。
-      let output = run && !started.repairPending && currentAgentOutput(started);
+      let invalidReport = reviewReportIssue(task, started.agentOutput, handoffs);
+      let output = run && !invalidReport && !started.repairPending && currentAgentOutput(started);
       for (;;) {
         if (!output) {
           const repair = started.repairPending;
           token.phase = repair ? '按意见修订中' : 'Agent 生成中';
           refreshExecution();
-          const previous = started.agentOutput;
-          const data = await request('task-agent', {...context, note:repair || instruction, previous}, false);
+          // 旧版可能误交源码。重新生成独立报告，保留原断点和已有返修次数。
+          const previous = invalidReport ? undefined : started.agentOutput;
+          const data = await request('task-agent', {...context, note:invalidReport || repair || instruction, previous}, false);
           if (!current()) return;
           output = {...validateAgentOutput(data.agentOutput, task), model:data.model, attempt:started.attempts};
+          const issue = reviewReportIssue(task, output, handoffs);
+          if (issue) throw new Error(issue);
           if (repair && previous && !previous.artifacts.some(file =>
             output.artifacts.some(next => next.path === file.path && next.content !== file.content))) {
             throw new Error('修订未修改原文件，请核对返修意见后重试');
           }
+          invalidReport = '';
           update({agentOutput:output, repairPending:undefined});
           log(id, run ? '已生成' : '待确认交付', output.summary,
             {agent:name, model:data.model, artifacts:output.artifacts.map(file => file.path)});
@@ -708,6 +713,10 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         log(id, '调用失败', error.message, {agent:token.phase?.startsWith('检验') ? '检验 Agent' : name});
         agentErrors.set(id, error.message);
         run?.blocked.add(id);
+        if (run && error.status === 402) {
+          run.paused = true;
+          run.balanceError = true;
+        }
       }
     } finally {
       if (pendingAgents.get(id) === token) pendingAgents.delete(id);
@@ -755,7 +764,8 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       if (autoRun === run) {
         autoRun = null;
         const remaining = plan.tasks.filter(t => runtime[t.id]?.status !== 'done');
-        autoMessage = run.paused ? '已暂停，已生成的产物已保留。' :
+        autoMessage = run.balanceError ? '本轮已停。DeepSeek API 账户余额不足，已保留进度。补充余额后可继续自动执行。' :
+          run.paused ? '已暂停，已生成的产物已保留。' :
           run.blocked.size ? '本轮已停。调用失败：' + [...run.blocked].join('、') + '。可继续自动执行以重试。' :
           remaining.length ? '本轮已停。请处理待实测、失败或待补充任务后继续。' : '全部任务已交付。';
         log('自动执行', '停止', autoMessage);

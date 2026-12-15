@@ -17,7 +17,7 @@ export function agentForTask(task) {
   return roles[task.kind === 'contract' && ['前端', '后端'].includes(task.role) ? '产品设计' : task.role];
 }
 
-export const FILE_LIMIT = 16000;
+export const FILE_LIMIT = 24000;
 export const TOTAL_LIMIT = 48000;
 export const FINDING_LIMIT = 2000;
 export const REASON_LIMIT = 1600;
@@ -52,6 +52,20 @@ export function validateAgentOutput(value, task) {
   }
   if (task.role === '测试' && value.verdict !== undefined) throw new Error('测试任务只能交付脚本或步骤，不能声明测试结果');
   return output;
+}
+
+// 评审交付的是独立报告。旧断点可以读取，但不能把被审源码并入新报告。
+export function reviewReportIssue(task, output, handoffs) {
+  if (task.role !== '评审' || !output) return '';
+  const sources = handoffs.flatMap(item => item.artifacts);
+  const paths = new Set(sources.map(file => file.path.toLowerCase()));
+  const contents = new Set(sources.map(file => file.content.trim()));
+  for (const {path, content} of output.artifacts) {
+    if (paths.has(path.toLowerCase()) || contents.has(content.trim()) || !/\.(md|txt|json)$/i.test(path)) {
+      return '评审必须单独交付报告，不能复制或覆盖前置文件。请将依据和结论写入 review/' + task.id + '.md，源码路径只在正文引用。';
+    }
+  }
+  return '';
 }
 
 // 修订请求只传回发生变化的完整文件。合并后再次核对文件数和总长度。

@@ -8,17 +8,21 @@ import {join} from 'node:path';
 import {findBrowserExecutable, launchHeadlessBrowser} from '../case/verify/browser.mjs';
 
 function simulatedModel() {
-  let invalidChecks = 0, slowDone = false;
+  let balanceRejected = false, invalidChecks = 0, slowDone = false;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   globalThis.fetch = async (url, options) => {
     if (url !== 'https://api.deepseek.com/chat/completions') throw Error('意外请求');
     const {messages} = JSON.parse(options.body);
     const {task, candidate, previous, predecessors, note, design} = JSON.parse(messages[1].content);
-    const id = task.id, path = id + '.js';
+    const id = task.id, path = task.review ? 'review/' + id + '.md' : id + '.js';
     const mode = design.split('。')[0];
     const source = predecessors.find(p => p.id === 'T12')?.artifacts[0]?.content;
     const fixed = 'export const valid = n => n >= 0;';
     const original = 'export const valid = n => n > 0;';
+    if (mode === '余额不足' && id === 'T12' && candidate && !balanceRejected) {
+      balanceRejected = true;
+      return new Response(null,{status:402});
+    }
     if (mode === '暂停演练') await wait(350);
     if (mode === '分支隔离') {
       if (id === 'T4' && !candidate) { await wait(1500); slowDone = true; }
@@ -56,6 +60,7 @@ function simulatedModel() {
         content = 'draft-only';
       }
       const reject = task.review && (mode === '评审超限' || (mode === '评审退回' && source === original));
+      if (task.review) content = '已核对 T12.js，零值校验符合约定';
       if (reject) content = 'T12.js 零值被误拒，请允许零值';
       output = {summary:'模拟候选文件', artifacts:[{path,content}],
         ...(task.review ? {verdict:reject ? 'changes_requested' : 'pass'} : {})};
@@ -77,7 +82,7 @@ try {
   const url = banner.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
   const {plan:base} = JSON.parse(await readFile('test/fixtures/rollback-case.json','utf8'));
   browser = await launchHeadlessBrowser({executable:findBrowserExecutable().executable,profileDir:join(scratch,'profile')});
-  for (const mode of ['返修成功','缺证据','重复失败','暂停演练','检验重试','评审退回','评审超限','分支隔离','实测失败']) {
+  for (const mode of ['返修成功','缺证据','重复失败','暂停演练','检验重试','评审退回','评审超限','分支隔离','实测失败','余额不足']) {
     const plan = structuredClone(base);
     if (mode === '分支隔离') {
       for (const id of ['T4','T5']) plan.tasks.push({...plan.tasks[0],id,output:id+'.js'});
@@ -123,6 +128,17 @@ try {
         assert.match(await text('T12'),/2 \/ 2 轮/);
         assert.match(await text('T3'),/等待前置/);
       } else {
+        if (mode==='余额不足') {
+          assert.match(await e(message),/余额不足/);
+          assert.equal(count('task-agent'),1);
+          assert.equal(count('task-check'),1);
+          const preserved = await code('T12');
+          assert.ok(preserved);
+          await e(click);
+          await waitFor(stopped);
+          assert.equal(await code('T12'),preserved);
+          assert.equal(count('task-agent'),4,'恢复后直接检验已有产物');
+        }
         if (mode==='检验重试') {
           assert.match(await text('T1'),/reason/);
           assert.equal(await code('T1'),'test-zero');
