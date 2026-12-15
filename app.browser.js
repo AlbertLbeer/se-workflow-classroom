@@ -3085,6 +3085,58 @@
     let suppressExecStagger = false;
     const pendingAgents = /* @__PURE__ */ new Map();
     let autoRun = null, autoMessage = "";
+    const limits = { fen: 100, calls: 12, economy: true, drafts: false };
+    let lastRound = null;
+    function usageLine(u) {
+      const counts = u.calls + " \u6B21\u8BF7\u6C42 \xB7 \u8F93\u5165 " + u.input.toLocaleString("zh-CN") + "\uFF08\u7F13\u5B58\u547D\u4E2D " + u.cached.toLocaleString("zh-CN") + "\uFF09\xB7 \u8F93\u51FA " + u.output.toLocaleString("zh-CN");
+      return counts + " Token \xB7 \u9AD8\u5CF0\u4EF7\u4F30\u7B97 \xA5" + (u.micros / 1e6).toFixed(4) + (u.unknown ? " \xB7 " + u.unknown + " \u6B21\u8D39\u7528\u672A\u77E5" : "");
+    }
+    function totalUsage(roundId) {
+      const total = { calls: 0, input: 0, output: 0, cached: 0, micros: 0, unknown: 0 };
+      for (const { usage, round } of events) {
+        if (!usage || roundId && round !== roundId) continue;
+        for (const key of Object.keys(total)) {
+          if (Number.isSafeInteger(usage[key]) && usage[key] >= 0) total[key] += usage[key];
+        }
+      }
+      return total;
+    }
+    function budgetControls() {
+      const controls = node("div", "", "exec-budget");
+      function numeric(key, labelText, max, scale) {
+        const label = node("label", labelText);
+        const field = node("input");
+        field.id = "budget-" + key;
+        field.type = "number";
+        field.min = field.step = String(1 / scale);
+        field.max = String(max);
+        field.value = String(limits[key] / scale);
+        field.required = true;
+        field.disabled = Boolean(autoRun);
+        field.addEventListener("input", () => {
+          if (field.validity.valid) limits[key] = Math.round(field.valueAsNumber * scale);
+        });
+        label.append(field);
+        controls.append(label);
+      }
+      numeric("fen", "\u672C\u8F6E\u9884\u7B97\uFF08\u5143\uFF09", 1e3, 100);
+      numeric("calls", "\u6700\u591A\u8BF7\u6C42\uFF08\u6B21\uFF09", 500, 1);
+      for (const [key, text2] of [["economy", "\u7701\u94B1\u6A21\u5F0F"], ["drafts", "\u5B9E\u6D4B\u524D\u751F\u6210\u4E0B\u6E38\u8349\u7A3F"]]) {
+        const label = node("label");
+        const field = node("input");
+        field.type = "checkbox";
+        field.id = "budget-" + key;
+        field.checked = limits[key];
+        field.disabled = Boolean(autoRun);
+        field.addEventListener("change", () => {
+          limits[key] = field.checked;
+          refreshExecution();
+        });
+        label.append(field, document.createTextNode(text2));
+        controls.append(label);
+      }
+      return controls;
+    }
     const noteDrafts = /* @__PURE__ */ new Map();
     const activity = document.getElementById("activity");
     const discussionResult = document.getElementById("discussion-result");
@@ -3560,6 +3612,8 @@
           taskId: id,
           handoffs,
           designContext,
+          budget: run2?.budget,
+          economy: limits.economy,
           spec: designContext ? void 0 : result2.spec,
           cases: testPlan?.cases.filter((item) => item.task === id),
           note: instruction
@@ -3648,6 +3702,10 @@
           log(id, "\u8C03\u7528\u5931\u8D25", error.message, { agent: token.phase?.startsWith("\u68C0\u9A8C") ? "\u68C0\u9A8C Agent" : name });
           agentErrors.set(id, error.message);
           run2?.blocked.add(id);
+          if (run2 && error.budgetStop) {
+            run2.paused = true;
+            run2.budgetStop = error.message;
+          }
           if (run2 && error.status === 402) {
             run2.paused = true;
             run2.balanceError = true;
@@ -3662,6 +3720,7 @@
       }
     }
     function eligible(task, arrangement2) {
+      if (!limits.drafts && pendingEvidence(task.id, runtime, arrangement2).length) return false;
       const state = taskState(task.id, runtime, arrangement2);
       if (state === "ready") return true;
       if (state !== "running") return false;
@@ -3673,7 +3732,9 @@
     }
     async function automate(plan) {
       if (autoRun || pendingAgents.size || isBusy() || !await ready() || autoRun || pendingAgents.size || getResult()?.plan !== plan) return;
-      const run2 = autoRun = { paused: false, blocked: /* @__PURE__ */ new Set() };
+      lastRound = crypto.randomUUID();
+      const budget = { id: lastRound, fen: limits.fen, calls: limits.calls };
+      const run2 = autoRun = { paused: false, blocked: /* @__PURE__ */ new Set(), budget };
       const active2 = /* @__PURE__ */ new Map();
       const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
       execFilter = "all";
@@ -3695,7 +3756,7 @@
         if (autoRun === run2) {
           autoRun = null;
           const remaining = plan.tasks.filter((t) => runtime[t.id]?.status !== "done");
-          autoMessage = run2.balanceError ? "\u672C\u8F6E\u5DF2\u505C\u3002DeepSeek API \u8D26\u6237\u4F59\u989D\u4E0D\u8DB3\uFF0C\u5DF2\u4FDD\u7559\u8FDB\u5EA6\u3002\u8865\u5145\u4F59\u989D\u540E\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u3002" : run2.paused ? "\u5DF2\u6682\u505C\uFF0C\u5DF2\u751F\u6210\u7684\u4EA7\u7269\u5DF2\u4FDD\u7559\u3002" : run2.blocked.size ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8C03\u7528\u5931\u8D25\uFF1A" + [...run2.blocked].join("\u3001") + "\u3002\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u91CD\u8BD5\u3002" : remaining.length ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8BF7\u5904\u7406\u5F85\u5B9E\u6D4B\u3001\u5931\u8D25\u6216\u5F85\u8865\u5145\u4EFB\u52A1\u540E\u7EE7\u7EED\u3002" : "\u5168\u90E8\u4EFB\u52A1\u5DF2\u4EA4\u4ED8\u3002";
+          autoMessage = run2.balanceError ? "\u672C\u8F6E\u5DF2\u505C\u3002DeepSeek API \u8D26\u6237\u4F59\u989D\u4E0D\u8DB3\uFF0C\u5DF2\u4FDD\u7559\u8FDB\u5EA6\u3002\u8865\u5145\u4F59\u989D\u540E\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u3002" : run2.budgetStop ? "\u672C\u8F6E\u5DF2\u505C\u3002" + run2.budgetStop + " \u5DF2\u4FDD\u7559\u8FDB\u5EA6\u3002\u518D\u6B21\u542F\u52A8\u5C06\u4F7F\u7528\u65B0\u4E00\u8F6E\u9884\u7B97\u3002" : run2.paused ? "\u5DF2\u6682\u505C\uFF0C\u5DF2\u751F\u6210\u7684\u4EA7\u7269\u5DF2\u4FDD\u7559\u3002" : run2.blocked.size ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8C03\u7528\u5931\u8D25\uFF1A" + [...run2.blocked].join("\u3001") + "\u3002\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u91CD\u8BD5\u3002" : remaining.length ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8BF7\u5904\u7406\u5F85\u5B9E\u6D4B\u3001\u5931\u8D25\u6216\u5F85\u8865\u5145\u4EFB\u52A1\u540E\u7EE7\u7EED\u3002" : "\u5168\u90E8\u4EFB\u52A1\u5DF2\u4EA4\u4ED8\u3002";
           log("\u81EA\u52A8\u6267\u884C", "\u505C\u6B62", autoMessage);
           refreshExecution();
         }
@@ -3718,7 +3779,10 @@
       }
       const panel = node("div", "", "exec-auto");
       const auto = button(autoRun ? autoRun.paused ? "\u6B63\u5728\u6682\u505C\u2026" : "\u6682\u505C\u81EA\u52A8\u6267\u884C" : "\u81EA\u52A8\u6267\u884C\u4E0E\u68C0\u9A8C", () => {
-        if (!autoRun) return automate(plan);
+        if (!autoRun) {
+          for (const field of panel.querySelectorAll("input[type=number]")) if (!field.reportValidity()) return;
+          return automate(plan);
+        }
         autoRun.paused = true;
         refreshExecution();
       });
@@ -3729,7 +3793,13 @@
       const waitingTests = taskEntries.filter(({ task, state }) => state === "running" && task.role === "\u6D4B\u8BD5" && currentAgentOutput(runtime[task.id])?.stage === "script").map((e) => e.task.id);
       const message = node("strong", autoRun ? autoRun.paused ? "\u7B49\u5F85\u672C\u6B21\u8BF7\u6C42\u7ED3\u675F\uFF0C\u4E0D\u518D\u6D3E\u53D1\u3002" : "\u81EA\u52A8\u6267\u884C\u4E2D \xB7 " + filterCounts.done + "/" + plan.tasks.length + " \u5DF2\u4EA4\u4ED8" : autoMessage || "\u6709\u7A7A\u4F4D\u5C31\u6D3E\u53D1\u5DF2\u5C31\u7EEA\u7684\u4EFB\u52A1");
       message.setAttribute("role", "status");
-      description.append(message, node("p", "\u4F7F\u7528 DeepSeek \u5206\u522B\u751F\u6210\u548C\u68C0\u9A8C\uFF0C\u989D\u5916\u6D88\u8017 API \u989D\u5EA6\u3002\u6BCF\u9879\u6700\u591A\u81EA\u52A8\u8FD4\u4FEE\u4E24\u8F6E\u3002\u811A\u672C\u83B7\u6279\u540E\u53EF\u51C6\u5907\u4E0B\u6E38\u8349\u7A3F\uFF0C\u5B9E\u6D4B\u540E\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u590D\u6838\u3002", "hint"));
+      description.append(message, budgetControls());
+      const totals = totalUsage();
+      if (lastRound) description.append(node("p", "\u672C\u8F6E " + usageLine(totalUsage(lastRound)), "exec-spend"));
+      if (totals.calls) description.append(node("p", "\u6709\u8BB0\u5F55\u7684\u7D2F\u8BA1\u7528\u91CF " + usageLine(totals), "hint"));
+      description.append(node("p", "\u6BCF\u6B21\u542F\u52A8\u81EA\u52A8\u6267\u884C\u4F1A\u91CD\u7F6E\u672C\u8F6E\u9884\u7B97\uFF0C\u91CD\u8BD5\u4E5F\u8BA1\u5165\u3002\u624B\u52A8\u8C03\u7528\u548C\u89C4\u5212\u53E6\u8BA1\u3002\u6309\u9AD8\u5CF0\u4EF7\u9884\u7559\uFF0C\u5B9E\u9645\u4EE5\u8D26\u5355\u4E3A\u51C6\u3002", "hint"));
+      if (limits.economy) description.append(node("p", "\u7CBE\u7B80\u524D\u7F6E\u6D4B\u8BD5\uFF0C\u4EC5\u81EA\u52A8\u7EA0\u6B63\u4E00\u6B21\u683C\u5F0F\u3002\u6BCF\u9879\u6700\u591A\u81EA\u52A8\u8FD4\u4FEE\u4E24\u8F6E\u3002", "hint"));
+      if (!limits.drafts && waitingTests.length) description.append(node("p", "\u5DF2\u6682\u505C\u4F9D\u8D56\u8FD9\u4E9B\u811A\u672C\u7684\u4E0B\u6E38\u6D3E\u53D1\uFF0C\u767B\u8BB0\u5B9E\u6D4B\u540E\u53EF\u7EE7\u7EED\u3002", "hint"));
       const drafts = taskEntries.filter(({ task }) => currentAgentOutput(runtime[task.id])?.stage === "draft").map((e) => e.task.id);
       if (drafts.length) description.append(node("p", "\u8349\u7A3F\u5F85\u590D\u6838\uFF1A" + drafts.join("\u3001"), "hint"));
       if (waitingTests.length) description.append(node("p", "\u5F85\u5B9E\u6D4B\uFF1A" + waitingTests.join("\u3001"), "hint"));
@@ -4073,6 +4143,11 @@
     });
     renderDistill();
     return {
+      recordUsage(stage, endpoint, usage, round) {
+        if (!usage?.calls) return;
+        const kind = endpoint === "task-agent" ? "\u751F\u6210" : endpoint === "task-check" ? "\u68C0\u9A8C" : "\u89C4\u5212";
+        log(stage, kind + "\u7528\u91CF", usageLine(usage), { usage, round });
+      },
       log,
       renderExecution,
       getRuntime() {
@@ -4087,6 +4162,7 @@
         renderActivity();
       },
       resetRuntime() {
+        lastRound = null;
         autoRun = null;
         autoMessage = "";
         runtime = {};
@@ -5084,7 +5160,8 @@
       const data = await response.json();
       received = true;
       mergeStructuredEvents(data.observability_events);
-      if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status });
+      monitor.recordUsage(body.taskId || label, endpoint, data.usage, body.budget?.id);
+      if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status, budgetStop: data.budgetStop });
       if (track) {
         monitor.log(
           label,

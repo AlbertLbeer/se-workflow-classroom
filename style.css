@@ -2071,6 +2071,11 @@ summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
 }
 .exec-auto > div { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
 .exec-auto .hint { margin: 4px 0 0; }
+.exec-budget { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin:10px 0 6px; }
+.exec-budget label { display:inline-flex; align-items:center; gap:6px; font-size:13px; }
+.exec-budget input[type=number] { width:78px; padding:5px 7px; border:1px solid var(--line); background:var(--surface); border-radius:6px; }
+.exec-budget input[type=checkbox] { accent-color:var(--accent); margin:0; }
+.exec-spend { margin:8px 0 0; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
 .exec-inspection { overflow-wrap: anywhere; margin-bottom: 8px; }
 .exec-inspection summary { cursor: pointer; font-weight: 650; }
 .exec-toolbar {

@@ -512,7 +512,8 @@ async function requestStage(endpoint, body, track = true) {
     const data = await response.json();
     received = true;
     mergeStructuredEvents(data.observability_events);
-    if (!response.ok) throw Object.assign(new Error(data.error), {status:response.status});
+    monitor.recordUsage(body.taskId || label,endpoint,data.usage,body.budget?.id);
+    if (!response.ok) throw Object.assign(new Error(data.error), {status:response.status,budgetStop:data.budgetStop});
     if (track) {
       monitor.log(label, '完成', '产物通过结构校验，耗时 ' + ((performance.now()-started)/1000).toFixed(1) + ' 秒',
         {agent, model:data.model, validations: data.validations || []});
