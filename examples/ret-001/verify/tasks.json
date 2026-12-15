@@ -1,0 +1,263 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "定义退货领域共享数据契约",
+      "role": "后端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "src/contracts/returnDomainContract.js"
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "实现退货申请与幂等落库",
+      "role": "后端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "src/application/returnApplicationService.js",
+        "src/infrastructure/inMemoryReturnStore.js",
+        "src/api/httpReturnApplicationHandler.js"
+      ]
+    },
+    {
+      "id": "T8",
+      "title": "单元测试 · 实现退货申请与幂等落库",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/unit/returnApplication.TC1.case.js"
+      ]
+    },
+    {
+      "id": "T14",
+      "title": "代码评审 · 实现退货申请与幂等落库",
+      "role": "评审",
+      "status": "done",
+      "inspection": "pass",
+      "verdict": "pass",
+      "files": [
+        "review/T14.md"
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "实现退货资格纯函数",
+      "role": "后端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "src/return_eligibility_evaluator.js"
+      ]
+    },
+    {
+      "id": "T9",
+      "title": "单元测试 · 实现退货资格纯函数",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/return_eligibility_evaluator.case.js"
+      ]
+    },
+    {
+      "id": "T15",
+      "title": "代码评审 · 实现退货资格纯函数",
+      "role": "评审",
+      "status": "done",
+      "inspection": "pass",
+      "verdict": "pass",
+      "files": [
+        "review/T15.md"
+      ]
+    },
+    {
+      "id": "T4",
+      "title": "实现验货处理与客服决策",
+      "role": "后端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "src/application/inspectionDecisionService.js",
+        "src/infrastructure/inMemoryInspectionStore.js",
+        "src/api/httpInspectionDecisionHandler.js",
+        "checks/inspectionDecision.TC3.case.js"
+      ]
+    },
+    {
+      "id": "T10",
+      "title": "单元测试 · 实现验货处理与客服决策",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/inspectionDecision.TC3.edge.case.js"
+      ]
+    },
+    {
+      "id": "T16",
+      "title": "代码评审 · 实现验货处理与客服决策",
+      "role": "评审",
+      "status": "done",
+      "inspection": "pass",
+      "verdict": "pass",
+      "files": [
+        "review/T16.md"
+      ]
+    },
+    {
+      "id": "T5",
+      "title": "实现退款指令与对账恢复",
+      "role": "后端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "src/application/refundOrchestrator.js",
+        "src/infrastructure/simulatedPaymentProvider.js",
+        "src/infrastructure/inMemoryRefundStore.js",
+        "checks/refundOrchestrator.TC4.case.js"
+      ]
+    },
+    {
+      "id": "T11",
+      "title": "单元测试 · 实现退款指令与对账恢复",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/refundOrchestrator.helpers.js",
+        "checks/refundOrchestrator.AC07.case.js",
+        "checks/refundOrchestrator.AC08.case.js"
+      ]
+    },
+    {
+      "id": "T17",
+      "title": "代码评审 · 实现退款指令与对账恢复",
+      "role": "评审",
+      "status": "done",
+      "inspection": "pass",
+      "verdict": "pass",
+      "files": [
+        "review/T17.md"
+      ]
+    },
+    {
+      "id": "T6",
+      "title": "实现买家进度页与客服工作台",
+      "role": "前端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "src/ui/format.js",
+        "src/ui/mockApi.js",
+        "src/ui/BuyerProgressPage.jsx",
+        "src/ui/AgentWorkbench.jsx"
+      ]
+    },
+    {
+      "id": "T12",
+      "title": "单元测试 · 实现买家进度页与客服工作台",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "verify/views.mjs",
+        "verify/page.jsx",
+        "checks/unit/roles.case.js",
+        "verify/TC5.md"
+      ]
+    },
+    {
+      "id": "T18",
+      "title": "代码评审 · 实现买家进度页与客服工作台",
+      "role": "评审",
+      "status": "done",
+      "inspection": "pass",
+      "verdict": "pass",
+      "files": [
+        "review/T18.md"
+      ]
+    },
+    {
+      "id": "T7",
+      "title": "执行端到端验收与发布判定",
+      "role": "后端",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "verify/verify.cjs",
+        "verify/session.cjs",
+        "verify/rollback.cjs",
+        "src/api/returnView.js"
+      ]
+    },
+    {
+      "id": "T13",
+      "title": "单元测试 · 执行端到端验收与发布判定",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/release/gate.case.js"
+      ]
+    },
+    {
+      "id": "T19",
+      "title": "代码评审 · 执行端到端验收与发布判定",
+      "role": "评审",
+      "status": "done",
+      "inspection": "pass",
+      "verdict": "pass",
+      "files": [
+        "review/T19.md"
+      ]
+    },
+    {
+      "id": "T20",
+      "title": "联调测试 · 实现验货处理与客服决策",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/integration/TC7.applicationEligibilityInspectionDecision.case.mjs"
+      ]
+    },
+    {
+      "id": "T21",
+      "title": "联调测试 · 实现退款指令与对账恢复",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/integration/handoff.case.mjs"
+      ]
+    },
+    {
+      "id": "T22",
+      "title": "联调测试 · 执行端到端验收与发布判定",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/release/chain.case.js",
+        "verify/run.cjs",
+        "verify/load.cjs"
+      ]
+    },
+    {
+      "id": "T23",
+      "title": "联调测试 · 定义退货领域共享数据契约",
+      "role": "测试",
+      "status": "done",
+      "inspection": "pass",
+      "files": [
+        "checks/integration/contracts.case.mjs",
+        "src/api/returnView.js",
+        "verify/session.cjs"
+      ]
+    }
+  ]
+}
