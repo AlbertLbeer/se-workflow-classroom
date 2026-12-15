@@ -1,6 +1,6 @@
 import {invalidateDependents, pendingEvidence, stateLabels, taskState, transition, rollbackScope, rollbackTask, rollbackTargets, validateDiscussion, validateRuntime} from './interaction.mjs';
 import {taskStage, testLevelLabels} from './workflow.mjs';
-import {MAX_REPAIRS, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
+import {MAX_REPAIRS, contextIds, testContractIssues, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
 import {stanceLabels, discussionParticipants, acknowledgedAll, startConsensusRound,
   registerStance, confirmConsensus, validateConsensus} from './consensus.mjs';
 import {statusBadge, rollbackAffectedIds} from './status.mjs';
@@ -617,7 +617,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
     const current = () => getResult() === result && runtime[id] === started && pendingAgents.get(id) === token;
     const update = fields => { runtime[id] = started = {...started, ...fields}; };
     try {
-      const handoffs = approvedHandoffs(arrangement.dependencies[id], runtime);
+      const handoffs = approvedHandoffs(contextIds(id,result.plan,arrangement), runtime);
       const draft = handoffs.some(item => item.provisional);
       if (state !== 'running') {
         runtime[id] = transition(id, state === 'ready' ? 'start' : 'retry',
@@ -676,8 +676,9 @@ export function createObservability({request, ready, adopt, getResult, getArrang
           {agent:'检验 Agent', model:data.model, files:inspection.files, action});
         if (run.paused) return;
         if (action === 'repair') {
-          const reason = ('请修正检验指出的问题：' + inspection.reason + '\n' +
-            inspection.files.map(f => f.path + ' ' + f.finding).join('\n') + '\n' + instruction).slice(0, 2000);
+          // 完整逐文件依据另随上一版提交，短说明为每个文件保留空间。
+          const reason = ('请修正检验指出的问题：' + inspection.reason.slice(0,600) + '\n' +
+            inspection.files.map(f => f.path + ' ' + f.finding.slice(0,190)).join('\n') + '\n' + instruction).slice(0, 2000);
           update({repairs:repairs + 1, repairPending:reason});
           log(id, '自动返修 ' + (repairs + 1) + '/' + MAX_REPAIRS, reason, {agent:name});
           output = undefined;
@@ -897,6 +898,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         specs.append(row);
       };
       addSpecRow('职责', agent.duty);
+      if (runtime[task.id]?.repairPending) addSpecRow('待修订',runtime[task.id].repairPending);
       if (runtime[task.id]?.repairs) addSpecRow('自动返修', runtime[task.id].repairs + ' / ' + MAX_REPAIRS + ' 轮');
       addSpecRow('预期交付物', task.output);
       addSpecRow('前置', arrangement.dependencies[task.id].map(id => id + ' ' + stateLabels[taskState(id, runtime, arrangement)]).join('、') || '无');
@@ -1103,6 +1105,24 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       }
       this.resetRuntime();
       events = restored.events; runtime = restored.runtime; discussion = restored.discussion;
+      // 旧版静态通过的测试仍可能误用契约。只重开命中确定问题的未实测脚本，保留原文件。
+      const contracts = new Set(plan.tasks.filter(t => t.kind === 'contract' || t.role === '产品设计').map(t => t.id));
+      for (const task of plan.tasks) {
+        const record = runtime[task.id];
+        if (task.role !== '测试' || !provisional(record)) continue;
+        const files = contextIds(task.id,plan,arrangement).filter(id => contracts.has(id))
+          .flatMap(id => currentAgentOutput(runtime[id])?.artifacts ?? []);
+        const issues = testContractIssues(task,record.agentOutput,files);
+        if (!issues.length) continue;
+        const reason = ('旧脚本复核：' + issues.join(' ')).slice(0,2000);
+        resetAffected(invalidateDependents(task.id, reason, runtime, arrangement));
+        const repairs = record.repairs ?? (record.agentOutput.repaired ? 1 : 0);
+        const candidate = {...record, agentOutput:{...record.agentOutput,inspection:undefined,stage:undefined}};
+        runtime[task.id] = repairs < MAX_REPAIRS ?
+          {...candidate,repairs:repairs+1,repairPending:reason} :
+          {...candidate,status:'failed',notes:[...candidate.notes,{action:'fail',note:reason,time:new Date().toISOString()}]};
+        log(task.id, repairs < MAX_REPAIRS ? '待返修' : '转人工处理',reason);
+      }
       if (discussion) transcript.value = discussion.transcript;
       renderActivity(); renderDiscussion(); renderDistill();
     },

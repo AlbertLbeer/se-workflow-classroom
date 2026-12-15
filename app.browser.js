@@ -1905,20 +1905,28 @@
   function agentForTask(task) {
     return roles[task.kind === "contract" && ["\u524D\u7AEF", "\u540E\u7AEF"].includes(task.role) ? "\u4EA7\u54C1\u8BBE\u8BA1" : task.role];
   }
+  var FILE_LIMIT = 16e3;
+  var TOTAL_LIMIT = 48e3;
+  var FINDING_LIMIT = 2e3;
+  var REASON_LIMIT = 1600;
   function validateAgentOutput(value, task) {
     if (typeof value?.summary !== "string" || !value.summary.trim() || value.summary.length > 1200 || !Array.isArray(value.artifacts) || !value.artifacts.length || value.artifacts.length > 4) {
       throw new Error("Agent \u9700\u8FD4\u56DE\u6458\u8981\u548C 1 \u81F3 4 \u4E2A\u4EA4\u4ED8\u6587\u4EF6");
     }
     const paths = /* @__PURE__ */ new Set();
     const artifacts = value.artifacts.map((file2) => {
-      if (typeof file2?.path !== "string" || file2.path.length > 120 || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$/.test(file2.path) || paths.has(file2.path) || typeof file2.content !== "string" || !file2.content.trim() || file2.content.length > 16e3) {
+      if (typeof file2?.path !== "string" || file2.path.length > 120 || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$/.test(file2.path) || paths.has(file2.path) || typeof file2.content !== "string" || !file2.content.trim()) {
         throw new Error("\u4EA4\u4ED8\u6587\u4EF6\u9700\u8981\u552F\u4E00\u7684\u76F8\u5BF9\u8DEF\u5F84\u548C\u5B8C\u6574\u5185\u5BB9");
+      }
+      if (file2.content.length > FILE_LIMIT) {
+        throw new Error(file2.path + " \u5B9E\u9645 " + file2.content.length + " \u5B57\uFF0C\u4E0A\u9650 " + FILE_LIMIT + "\u3002\u8BF7\u7CBE\u7B80\u91CD\u590D\u8BF4\u660E\uFF0C\u4FDD\u7559\u5B8C\u6574\u5B9E\u73B0");
       }
       paths.add(file2.path);
       return { path: file2.path, content: file2.content };
     });
-    if (artifacts.reduce((sum, file2) => sum + file2.content.length, 0) > 24e3) {
-      throw new Error("\u4EA4\u4ED8\u6587\u4EF6\u603B\u957F\u5EA6\u4E0D\u80FD\u8D85\u8FC7 24000 \u5B57");
+    const total = artifacts.reduce((sum, file2) => sum + file2.content.length, 0);
+    if (total > TOTAL_LIMIT) {
+      throw new Error("\u5408\u8BA1 " + total + " \u5B57\uFF0C\u8D85\u8FC7 " + TOTAL_LIMIT + " \u5B57\u3002\u8BF7\u7CBE\u7B80 " + artifacts.map((f) => f.path + "(" + f.content.length + ")").join("\u3001") + "\uFF0C\u4E0D\u8981\u622A\u65AD\u4EE3\u7801");
     }
     const output = { summary: value.summary.trim(), artifacts };
     if (task.role === "\u8BC4\u5BA1") {
@@ -1928,6 +1936,43 @@
     if (task.role === "\u6D4B\u8BD5" && value.verdict !== void 0) throw new Error("\u6D4B\u8BD5\u4EFB\u52A1\u53EA\u80FD\u4EA4\u4ED8\u811A\u672C\u6216\u6B65\u9AA4\uFF0C\u4E0D\u80FD\u58F0\u660E\u6D4B\u8BD5\u7ED3\u679C");
     return output;
   }
+  function contextIds(id, plan, arrangement2) {
+    const ids = new Set(arrangement2.dependencies[id]);
+    const contracts = new Set(plan.tasks.filter((t) => t.kind === "contract" || t.role === "\u4EA7\u54C1\u8BBE\u8BA1").map((t) => t.id));
+    const seen = new Set(ids);
+    for (const parent of seen) {
+      if (contracts.has(parent)) ids.add(parent);
+      for (const next of arrangement2.dependencies[parent]) seen.add(next);
+    }
+    return [...ids];
+  }
+  function testContractIssues(task, output, contracts) {
+    if (task.role !== "\u6D4B\u8BD5") return [];
+    const roles3 = /* @__PURE__ */ new Set(), reasons = /* @__PURE__ */ new Set();
+    for (const { content } of contracts) {
+      const permissions = content.match(/\bRoleCapabilities\s*=\s*Object\.freeze\(\{([^{}]*)\}\)/)?.[1];
+      for (const [, role] of (permissions ?? "").matchAll(/(?:^|,)\s*([A-Z][A-Z0-9_]*)\s*:/g)) roles3.add(role);
+      const values = content.match(/\bReturnReasonCode\s*=\s*Object\.freeze\(\{([^{}]*)\}\)/)?.[1];
+      for (const [, reason] of (values ?? "").matchAll(/:\s*['"]([A-Z][A-Z0-9_]*)['"]/g)) reasons.add(reason);
+    }
+    const issues = /* @__PURE__ */ new Set();
+    for (const { path, content } of output.artifacts) {
+      let check5 = function(value, choices, field) {
+        if (choices.has(value)) return;
+        const matches = [...choices].filter((v) => normalized(v) === normalized(value) || field === "reasonCode" && v.startsWith(value + "_"));
+        if (matches.length === 1) issues.add(path + "\uFF1A" + field + " \u7684 " + value + " \u4E0E\u5951\u7EA6\u4E0D\u7B26\uFF0C\u5E94\u4F7F\u7528 " + matches[0] + "\u3002");
+      };
+      if (!/\.[cm]?[jt]sx?$/.test(path)) continue;
+      const code = content.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+      if (/\b(?:const|let|var)\s+test\s*=\s*require\(['"]node:test['"]\)|import\s+test\s+from\s+['"]node:test['"]/.test(code) && /\btest\.diagnostic\s*\(/.test(code)) {
+        issues.add(path + "\uFF1Anode:test \u7684 test.diagnostic \u4E0D\u5B58\u5728\uFF0C\u8BF7\u5728\u5BF9\u5E94\u6D4B\u8BD5\u56DE\u8C03\u63A5\u6536 t \u5E76\u4F7F\u7528 t.diagnostic(message)\u3002");
+      }
+      const normalized = (s) => s.replaceAll("_", "").toUpperCase();
+      for (const [, role] of code.matchAll(/\broles\s*:\s*\[\s*['"](\w+)['"]\s*\]/g)) check5(role, roles3, "roles");
+      for (const [, reason] of code.matchAll(/\breasonCode\s*:\s*['"](\w+)['"]/g)) check5(reason, reasons, "reasonCode");
+    }
+    return [...issues];
+  }
   function currentAgentOutput(record) {
     return record?.agentOutput && record.agentOutput.attempt === record.attempts ? record.agentOutput : void 0;
   }
@@ -1936,7 +1981,7 @@
     if (!["pass", "changes_requested", "needs_evidence"].includes(value?.verdict)) {
       throw new Error("\u68C0\u9A8C verdict \u5FC5\u987B\u4E3A pass\u3001changes_requested \u6216 needs_evidence");
     }
-    if (!text2(value.reason, 800)) throw new Error("\u68C0\u9A8C reason \u9700\u63D0\u4F9B 1 \u81F3 800 \u5B57\u7684\u5177\u4F53\u7406\u7531");
+    if (!text2(value.reason, REASON_LIMIT)) throw new Error("\u68C0\u9A8C reason \u9700\u63D0\u4F9B\u5177\u4F53\u7406\u7531\uFF0C\u5B9E\u9645 " + (value.reason?.length ?? 0) + " \u5B57\uFF0C\u4E0A\u9650 " + REASON_LIMIT + "\uFF0C\u8BF7\u7528 150 \u5B57\u4EE5\u5185\u6982\u62EC");
     const expected = output.artifacts.map((file2) => file2.path);
     if (!Array.isArray(value.files) || value.files.length !== expected.length) {
       throw new Error("\u68C0\u9A8C files \u5FC5\u987B\u9010\u4E00\u8986\u76D6 " + expected.join("\u3001") + "\uFF0C\u5171 " + expected.length + " \u9879");
@@ -1944,7 +1989,7 @@
     const files = output.artifacts.map(({ path }) => {
       const item = value.files.find((entry) => entry?.path === path);
       if (!item) throw new Error("\u68C0\u9A8C files \u7F3A\u5C11\u539F\u8DEF\u5F84 " + path + "\uFF0C\u8BF7\u68C0\u67E5\u91CD\u590D\u6216\u9519\u8BEF\u7684 path");
-      if (!text2(item.finding, 400)) throw new Error(path + " \u7684 finding \u9700\u63D0\u4F9B 1 \u81F3 400 \u5B57\u7684\u68C0\u67E5\u4F9D\u636E");
+      if (!text2(item.finding, FINDING_LIMIT)) throw new Error(path + " \u7684 finding \u9700\u63D0\u4F9B\u68C0\u67E5\u4F9D\u636E\uFF0C\u5B9E\u9645 " + (item.finding?.length ?? 0) + " \u5B57\uFF0C\u4E0A\u9650 " + FINDING_LIMIT + "\uFF0C\u8BF7\u4FDD\u7559\u5173\u952E\u8BC1\u636E\u5E76\u538B\u7F29\u81F3 120 \u5B57\u4EE5\u5185");
       return { path, finding: item.finding.trim() };
     });
     return { verdict: value.verdict, reason: value.reason.trim(), files };
@@ -3471,7 +3516,7 @@
         runtime[id] = started = { ...started, ...fields };
       };
       try {
-        const handoffs = approvedHandoffs(arrangement2.dependencies[id], runtime);
+        const handoffs = approvedHandoffs(contextIds(id, result2.plan, arrangement2), runtime);
         const draft2 = handoffs.some((item) => item.provisional);
         if (state !== "running") {
           runtime[id] = transition(
@@ -3552,7 +3597,7 @@
           );
           if (run2.paused) return;
           if (action === "repair") {
-            const reason = ("\u8BF7\u4FEE\u6B63\u68C0\u9A8C\u6307\u51FA\u7684\u95EE\u9898\uFF1A" + inspection.reason + "\n" + inspection.files.map((f) => f.path + " " + f.finding).join("\n") + "\n" + instruction).slice(0, 2e3);
+            const reason = ("\u8BF7\u4FEE\u6B63\u68C0\u9A8C\u6307\u51FA\u7684\u95EE\u9898\uFF1A" + inspection.reason.slice(0, 600) + "\n" + inspection.files.map((f) => f.path + " " + f.finding.slice(0, 190)).join("\n") + "\n" + instruction).slice(0, 2e3);
             update({ repairs: repairs + 1, repairPending: reason });
             log(id, "\u81EA\u52A8\u8FD4\u4FEE " + (repairs + 1) + "/" + MAX_REPAIRS, reason, { agent: name });
             output = void 0;
@@ -3766,6 +3811,7 @@
           specs.append(row);
         };
         addSpecRow("\u804C\u8D23", agent.duty);
+        if (runtime[task.id]?.repairPending) addSpecRow("\u5F85\u4FEE\u8BA2", runtime[task.id].repairPending);
         if (runtime[task.id]?.repairs) addSpecRow("\u81EA\u52A8\u8FD4\u4FEE", runtime[task.id].repairs + " / " + MAX_REPAIRS + " \u8F6E");
         addSpecRow("\u9884\u671F\u4EA4\u4ED8\u7269", task.output);
         addSpecRow("\u524D\u7F6E", arrangement2.dependencies[task.id].map((id) => id + " " + stateLabels[taskState(id, runtime, arrangement2)]).join("\u3001") || "\u65E0");
@@ -4047,6 +4093,20 @@
         events = restored.events;
         runtime = restored.runtime;
         discussion = restored.discussion;
+        const contracts = new Set(plan.tasks.filter((t) => t.kind === "contract" || t.role === "\u4EA7\u54C1\u8BBE\u8BA1").map((t) => t.id));
+        for (const task of plan.tasks) {
+          const record = runtime[task.id];
+          if (task.role !== "\u6D4B\u8BD5" || !provisional(record)) continue;
+          const files = contextIds(task.id, plan, arrangement2).filter((id) => contracts.has(id)).flatMap((id) => currentAgentOutput(runtime[id])?.artifacts ?? []);
+          const issues = testContractIssues(task, record.agentOutput, files);
+          if (!issues.length) continue;
+          const reason = ("\u65E7\u811A\u672C\u590D\u6838\uFF1A" + issues.join(" ")).slice(0, 2e3);
+          resetAffected(invalidateDependents(task.id, reason, runtime, arrangement2));
+          const repairs = record.repairs ?? (record.agentOutput.repaired ? 1 : 0);
+          const candidate = { ...record, agentOutput: { ...record.agentOutput, inspection: void 0, stage: void 0 } };
+          runtime[task.id] = repairs < MAX_REPAIRS ? { ...candidate, repairs: repairs + 1, repairPending: reason } : { ...candidate, status: "failed", notes: [...candidate.notes, { action: "fail", note: reason, time: (/* @__PURE__ */ new Date()).toISOString() }] };
+          log(task.id, repairs < MAX_REPAIRS ? "\u5F85\u8FD4\u4FEE" : "\u8F6C\u4EBA\u5DE5\u5904\u7406", reason);
+        }
         if (discussion) transcript.value = discussion.transcript;
         renderActivity();
         renderDiscussion();
