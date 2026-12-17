@@ -1,0 +1,18 @@
+{
+  "name": "ret-001",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node verify/start.cjs",
+    "verify:full": "node verify/start.cjs --full",
+    "verify:gate": "node verify/verify.cjs RET-001"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
