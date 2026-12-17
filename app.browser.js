@@ -1905,20 +1905,28 @@
   function agentForTask(task) {
     return roles[task.kind === "contract" && ["\u524D\u7AEF", "\u540E\u7AEF"].includes(task.role) ? "\u4EA7\u54C1\u8BBE\u8BA1" : task.role];
   }
+  var FILE_LIMIT = 24e3;
+  var TOTAL_LIMIT = 48e3;
+  var FINDING_LIMIT = 2e3;
+  var REASON_LIMIT = 1600;
   function validateAgentOutput(value, task) {
     if (typeof value?.summary !== "string" || !value.summary.trim() || value.summary.length > 1200 || !Array.isArray(value.artifacts) || !value.artifacts.length || value.artifacts.length > 4) {
       throw new Error("Agent \u9700\u8FD4\u56DE\u6458\u8981\u548C 1 \u81F3 4 \u4E2A\u4EA4\u4ED8\u6587\u4EF6");
     }
     const paths = /* @__PURE__ */ new Set();
     const artifacts = value.artifacts.map((file2) => {
-      if (typeof file2?.path !== "string" || file2.path.length > 120 || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$/.test(file2.path) || paths.has(file2.path) || typeof file2.content !== "string" || !file2.content.trim() || file2.content.length > 16e3) {
+      if (typeof file2?.path !== "string" || file2.path.length > 120 || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$/.test(file2.path) || paths.has(file2.path) || typeof file2.content !== "string" || !file2.content.trim()) {
         throw new Error("\u4EA4\u4ED8\u6587\u4EF6\u9700\u8981\u552F\u4E00\u7684\u76F8\u5BF9\u8DEF\u5F84\u548C\u5B8C\u6574\u5185\u5BB9");
+      }
+      if (file2.content.length > FILE_LIMIT) {
+        throw new Error(file2.path + " \u5B9E\u9645 " + file2.content.length + " \u5B57\uFF0C\u4E0A\u9650 " + FILE_LIMIT + "\u3002\u8BF7\u7CBE\u7B80\u91CD\u590D\u8BF4\u660E\uFF0C\u4FDD\u7559\u5B8C\u6574\u5B9E\u73B0");
       }
       paths.add(file2.path);
       return { path: file2.path, content: file2.content };
     });
-    if (artifacts.reduce((sum, file2) => sum + file2.content.length, 0) > 24e3) {
-      throw new Error("\u4EA4\u4ED8\u6587\u4EF6\u603B\u957F\u5EA6\u4E0D\u80FD\u8D85\u8FC7 24000 \u5B57");
+    const total = artifacts.reduce((sum, file2) => sum + file2.content.length, 0);
+    if (total > TOTAL_LIMIT) {
+      throw new Error("\u5408\u8BA1 " + total + " \u5B57\uFF0C\u8D85\u8FC7 " + TOTAL_LIMIT + " \u5B57\u3002\u8BF7\u7CBE\u7B80 " + artifacts.map((f) => f.path + "(" + f.content.length + ")").join("\u3001") + "\uFF0C\u4E0D\u8981\u622A\u65AD\u4EE3\u7801");
     }
     const output = { summary: value.summary.trim(), artifacts };
     if (task.role === "\u8BC4\u5BA1") {
@@ -1928,6 +1936,55 @@
     if (task.role === "\u6D4B\u8BD5" && value.verdict !== void 0) throw new Error("\u6D4B\u8BD5\u4EFB\u52A1\u53EA\u80FD\u4EA4\u4ED8\u811A\u672C\u6216\u6B65\u9AA4\uFF0C\u4E0D\u80FD\u58F0\u660E\u6D4B\u8BD5\u7ED3\u679C");
     return output;
   }
+  function reviewReportIssue(task, output, handoffs) {
+    if (task.role !== "\u8BC4\u5BA1" || !output) return "";
+    const sources = handoffs.flatMap((item) => item.artifacts);
+    const paths = new Set(sources.map((file2) => file2.path.toLowerCase()));
+    const contents = new Set(sources.map((file2) => file2.content.trim()));
+    for (const { path, content } of output.artifacts) {
+      if (paths.has(path.toLowerCase()) || contents.has(content.trim()) || !/\.(md|txt|json)$/i.test(path)) {
+        return "\u8BC4\u5BA1\u5FC5\u987B\u5355\u72EC\u4EA4\u4ED8\u62A5\u544A\uFF0C\u4E0D\u80FD\u590D\u5236\u6216\u8986\u76D6\u524D\u7F6E\u6587\u4EF6\u3002\u8BF7\u5C06\u4F9D\u636E\u548C\u7ED3\u8BBA\u5199\u5165 review/" + task.id + ".md\uFF0C\u6E90\u7801\u8DEF\u5F84\u53EA\u5728\u6B63\u6587\u5F15\u7528\u3002";
+      }
+    }
+    return "";
+  }
+  function contextIds(id, plan, arrangement2) {
+    const ids = new Set(arrangement2.dependencies[id]);
+    const contracts = new Set(plan.tasks.filter((t) => t.kind === "contract" || t.role === "\u4EA7\u54C1\u8BBE\u8BA1").map((t) => t.id));
+    const seen = new Set(ids);
+    for (const parent of seen) {
+      if (contracts.has(parent)) ids.add(parent);
+      for (const next of arrangement2.dependencies[parent]) seen.add(next);
+    }
+    return [...ids];
+  }
+  function testContractIssues(task, output, contracts) {
+    if (task.role !== "\u6D4B\u8BD5") return [];
+    const roles3 = /* @__PURE__ */ new Set(), reasons = /* @__PURE__ */ new Set();
+    for (const { content } of contracts) {
+      const permissions = content.match(/\bRoleCapabilities\s*=\s*Object\.freeze\(\{([^{}]*)\}\)/)?.[1];
+      for (const [, role] of (permissions ?? "").matchAll(/(?:^|,)\s*([A-Z][A-Z0-9_]*)\s*:/g)) roles3.add(role);
+      const values = content.match(/\bReturnReasonCode\s*=\s*Object\.freeze\(\{([^{}]*)\}\)/)?.[1];
+      for (const [, reason] of (values ?? "").matchAll(/:\s*['"]([A-Z][A-Z0-9_]*)['"]/g)) reasons.add(reason);
+    }
+    const issues = /* @__PURE__ */ new Set();
+    for (const { path, content } of output.artifacts) {
+      let check5 = function(value, choices, field) {
+        if (choices.has(value)) return;
+        const matches = [...choices].filter((v) => normalized(v) === normalized(value) || field === "reasonCode" && v.startsWith(value + "_"));
+        if (matches.length === 1) issues.add(path + "\uFF1A" + field + " \u7684 " + value + " \u4E0E\u5951\u7EA6\u4E0D\u7B26\uFF0C\u5E94\u4F7F\u7528 " + matches[0] + "\u3002");
+      };
+      if (!/\.[cm]?[jt]sx?$/.test(path)) continue;
+      const code = content.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+      if (/\b(?:const|let|var)\s+test\s*=\s*require\(['"]node:test['"]\)|import\s+test\s+from\s+['"]node:test['"]/.test(code) && /\btest\.diagnostic\s*\(/.test(code)) {
+        issues.add(path + "\uFF1Anode:test \u7684 test.diagnostic \u4E0D\u5B58\u5728\uFF0C\u8BF7\u5728\u5BF9\u5E94\u6D4B\u8BD5\u56DE\u8C03\u63A5\u6536 t \u5E76\u4F7F\u7528 t.diagnostic(message)\u3002");
+      }
+      const normalized = (s) => s.replaceAll("_", "").toUpperCase();
+      for (const [, role] of code.matchAll(/\broles\s*:\s*\[\s*['"](\w+)['"]\s*\]/g)) check5(role, roles3, "roles");
+      for (const [, reason] of code.matchAll(/\breasonCode\s*:\s*['"](\w+)['"]/g)) check5(reason, reasons, "reasonCode");
+    }
+    return [...issues];
+  }
   function currentAgentOutput(record) {
     return record?.agentOutput && record.agentOutput.attempt === record.attempts ? record.agentOutput : void 0;
   }
@@ -1936,7 +1993,7 @@
     if (!["pass", "changes_requested", "needs_evidence"].includes(value?.verdict)) {
       throw new Error("\u68C0\u9A8C verdict \u5FC5\u987B\u4E3A pass\u3001changes_requested \u6216 needs_evidence");
     }
-    if (!text2(value.reason, 800)) throw new Error("\u68C0\u9A8C reason \u9700\u63D0\u4F9B 1 \u81F3 800 \u5B57\u7684\u5177\u4F53\u7406\u7531");
+    if (!text2(value.reason, REASON_LIMIT)) throw new Error("\u68C0\u9A8C reason \u9700\u63D0\u4F9B\u5177\u4F53\u7406\u7531\uFF0C\u5B9E\u9645 " + (value.reason?.length ?? 0) + " \u5B57\uFF0C\u4E0A\u9650 " + REASON_LIMIT + "\uFF0C\u8BF7\u7528 150 \u5B57\u4EE5\u5185\u6982\u62EC");
     const expected = output.artifacts.map((file2) => file2.path);
     if (!Array.isArray(value.files) || value.files.length !== expected.length) {
       throw new Error("\u68C0\u9A8C files \u5FC5\u987B\u9010\u4E00\u8986\u76D6 " + expected.join("\u3001") + "\uFF0C\u5171 " + expected.length + " \u9879");
@@ -1944,7 +2001,7 @@
     const files = output.artifacts.map(({ path }) => {
       const item = value.files.find((entry) => entry?.path === path);
       if (!item) throw new Error("\u68C0\u9A8C files \u7F3A\u5C11\u539F\u8DEF\u5F84 " + path + "\uFF0C\u8BF7\u68C0\u67E5\u91CD\u590D\u6216\u9519\u8BEF\u7684 path");
-      if (!text2(item.finding, 400)) throw new Error(path + " \u7684 finding \u9700\u63D0\u4F9B 1 \u81F3 400 \u5B57\u7684\u68C0\u67E5\u4F9D\u636E");
+      if (!text2(item.finding, FINDING_LIMIT)) throw new Error(path + " \u7684 finding \u9700\u63D0\u4F9B\u68C0\u67E5\u4F9D\u636E\uFF0C\u5B9E\u9645 " + (item.finding?.length ?? 0) + " \u5B57\uFF0C\u4E0A\u9650 " + FINDING_LIMIT + "\uFF0C\u8BF7\u4FDD\u7559\u5173\u952E\u8BC1\u636E\u5E76\u538B\u7F29\u81F3 120 \u5B57\u4EE5\u5185");
       return { path, finding: item.finding.trim() };
     });
     return { verdict: value.verdict, reason: value.reason.trim(), files };
@@ -3028,6 +3085,58 @@
     let suppressExecStagger = false;
     const pendingAgents = /* @__PURE__ */ new Map();
     let autoRun = null, autoMessage = "";
+    const limits = { fen: 100, calls: 12, economy: true, drafts: false };
+    let lastRound = null;
+    function usageLine(u) {
+      const counts = u.calls + " \u6B21\u8BF7\u6C42 \xB7 \u8F93\u5165 " + u.input.toLocaleString("zh-CN") + "\uFF08\u7F13\u5B58\u547D\u4E2D " + u.cached.toLocaleString("zh-CN") + "\uFF09\xB7 \u8F93\u51FA " + u.output.toLocaleString("zh-CN");
+      return counts + " Token \xB7 \u9AD8\u5CF0\u4EF7\u4F30\u7B97 \xA5" + (u.micros / 1e6).toFixed(4) + (u.unknown ? " \xB7 " + u.unknown + " \u6B21\u8D39\u7528\u672A\u77E5" : "");
+    }
+    function totalUsage(roundId) {
+      const total = { calls: 0, input: 0, output: 0, cached: 0, micros: 0, unknown: 0 };
+      for (const { usage, round } of events) {
+        if (!usage || roundId && round !== roundId) continue;
+        for (const key of Object.keys(total)) {
+          if (Number.isSafeInteger(usage[key]) && usage[key] >= 0) total[key] += usage[key];
+        }
+      }
+      return total;
+    }
+    function budgetControls() {
+      const controls = node("div", "", "exec-budget");
+      function numeric(key, labelText, max, scale) {
+        const label = node("label", labelText);
+        const field = node("input");
+        field.id = "budget-" + key;
+        field.type = "number";
+        field.min = field.step = String(1 / scale);
+        field.max = String(max);
+        field.value = String(limits[key] / scale);
+        field.required = true;
+        field.disabled = Boolean(autoRun);
+        field.addEventListener("input", () => {
+          if (field.validity.valid) limits[key] = Math.round(field.valueAsNumber * scale);
+        });
+        label.append(field);
+        controls.append(label);
+      }
+      numeric("fen", "\u672C\u8F6E\u9884\u7B97\uFF08\u5143\uFF09", 1e3, 100);
+      numeric("calls", "\u6700\u591A\u8BF7\u6C42\uFF08\u6B21\uFF09", 500, 1);
+      for (const [key, text2] of [["economy", "\u7701\u94B1\u6A21\u5F0F"], ["drafts", "\u5B9E\u6D4B\u524D\u751F\u6210\u4E0B\u6E38\u8349\u7A3F"]]) {
+        const label = node("label");
+        const field = node("input");
+        field.type = "checkbox";
+        field.id = "budget-" + key;
+        field.checked = limits[key];
+        field.disabled = Boolean(autoRun);
+        field.addEventListener("change", () => {
+          limits[key] = field.checked;
+          refreshExecution();
+        });
+        label.append(field, document.createTextNode(text2));
+        controls.append(label);
+      }
+      return controls;
+    }
     const noteDrafts = /* @__PURE__ */ new Map();
     const activity = document.getElementById("activity");
     const discussionResult = document.getElementById("discussion-result");
@@ -3471,7 +3580,7 @@
         runtime[id] = started = { ...started, ...fields };
       };
       try {
-        const handoffs = approvedHandoffs(arrangement2.dependencies[id], runtime);
+        const handoffs = approvedHandoffs(contextIds(id, result2.plan, arrangement2), runtime);
         const draft2 = handoffs.some((item) => item.provisional);
         if (state !== "running") {
           runtime[id] = transition(
@@ -3503,23 +3612,29 @@
           taskId: id,
           handoffs,
           designContext,
+          budget: run2?.budget,
+          economy: limits.economy,
           spec: designContext ? void 0 : result2.spec,
           cases: testPlan?.cases.filter((item) => item.task === id),
           note: instruction
         };
-        let output = run2 && !started.repairPending && currentAgentOutput(started);
+        let invalidReport = reviewReportIssue(task, started.agentOutput, handoffs);
+        let output = run2 && !invalidReport && !started.repairPending && currentAgentOutput(started);
         for (; ; ) {
           if (!output) {
             const repair = started.repairPending;
             token.phase = repair ? "\u6309\u610F\u89C1\u4FEE\u8BA2\u4E2D" : "Agent \u751F\u6210\u4E2D";
             refreshExecution();
-            const previous = started.agentOutput;
-            const data2 = await request("task-agent", { ...context, note: repair || instruction, previous }, false);
+            const previous = invalidReport ? void 0 : started.agentOutput;
+            const data2 = await request("task-agent", { ...context, note: invalidReport || repair || instruction, previous }, false);
             if (!current()) return;
             output = { ...validateAgentOutput(data2.agentOutput, task), model: data2.model, attempt: started.attempts };
+            const issue = reviewReportIssue(task, output, handoffs);
+            if (issue) throw new Error(issue);
             if (repair && previous && !previous.artifacts.some((file2) => output.artifacts.some((next) => next.path === file2.path && next.content !== file2.content))) {
               throw new Error("\u4FEE\u8BA2\u672A\u4FEE\u6539\u539F\u6587\u4EF6\uFF0C\u8BF7\u6838\u5BF9\u8FD4\u4FEE\u610F\u89C1\u540E\u91CD\u8BD5");
             }
+            invalidReport = "";
             update({ agentOutput: output, repairPending: void 0 });
             log(
               id,
@@ -3552,7 +3667,7 @@
           );
           if (run2.paused) return;
           if (action === "repair") {
-            const reason = ("\u8BF7\u4FEE\u6B63\u68C0\u9A8C\u6307\u51FA\u7684\u95EE\u9898\uFF1A" + inspection.reason + "\n" + inspection.files.map((f) => f.path + " " + f.finding).join("\n") + "\n" + instruction).slice(0, 2e3);
+            const reason = ("\u8BF7\u4FEE\u6B63\u68C0\u9A8C\u6307\u51FA\u7684\u95EE\u9898\uFF1A" + inspection.reason.slice(0, 600) + "\n" + inspection.files.map((f) => f.path + " " + f.finding.slice(0, 190)).join("\n") + "\n" + instruction).slice(0, 2e3);
             update({ repairs: repairs + 1, repairPending: reason });
             log(id, "\u81EA\u52A8\u8FD4\u4FEE " + (repairs + 1) + "/" + MAX_REPAIRS, reason, { agent: name });
             output = void 0;
@@ -3587,6 +3702,14 @@
           log(id, "\u8C03\u7528\u5931\u8D25", error.message, { agent: token.phase?.startsWith("\u68C0\u9A8C") ? "\u68C0\u9A8C Agent" : name });
           agentErrors.set(id, error.message);
           run2?.blocked.add(id);
+          if (run2 && error.budgetStop) {
+            run2.paused = true;
+            run2.budgetStop = error.message;
+          }
+          if (run2 && error.status === 402) {
+            run2.paused = true;
+            run2.balanceError = true;
+          }
         }
       } finally {
         if (pendingAgents.get(id) === token) pendingAgents.delete(id);
@@ -3597,6 +3720,7 @@
       }
     }
     function eligible(task, arrangement2) {
+      if (!limits.drafts && pendingEvidence(task.id, runtime, arrangement2).length) return false;
       const state = taskState(task.id, runtime, arrangement2);
       if (state === "ready") return true;
       if (state !== "running") return false;
@@ -3608,7 +3732,9 @@
     }
     async function automate(plan) {
       if (autoRun || pendingAgents.size || isBusy() || !await ready() || autoRun || pendingAgents.size || getResult()?.plan !== plan) return;
-      const run2 = autoRun = { paused: false, blocked: /* @__PURE__ */ new Set() };
+      lastRound = crypto.randomUUID();
+      const budget = { id: lastRound, fen: limits.fen, calls: limits.calls };
+      const run2 = autoRun = { paused: false, blocked: /* @__PURE__ */ new Set(), budget };
       const active2 = /* @__PURE__ */ new Map();
       const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
       execFilter = "all";
@@ -3630,7 +3756,7 @@
         if (autoRun === run2) {
           autoRun = null;
           const remaining = plan.tasks.filter((t) => runtime[t.id]?.status !== "done");
-          autoMessage = run2.paused ? "\u5DF2\u6682\u505C\uFF0C\u5DF2\u751F\u6210\u7684\u4EA7\u7269\u5DF2\u4FDD\u7559\u3002" : run2.blocked.size ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8C03\u7528\u5931\u8D25\uFF1A" + [...run2.blocked].join("\u3001") + "\u3002\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u91CD\u8BD5\u3002" : remaining.length ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8BF7\u5904\u7406\u5F85\u5B9E\u6D4B\u3001\u5931\u8D25\u6216\u5F85\u8865\u5145\u4EFB\u52A1\u540E\u7EE7\u7EED\u3002" : "\u5168\u90E8\u4EFB\u52A1\u5DF2\u4EA4\u4ED8\u3002";
+          autoMessage = run2.balanceError ? "\u672C\u8F6E\u5DF2\u505C\u3002DeepSeek API \u8D26\u6237\u4F59\u989D\u4E0D\u8DB3\uFF0C\u5DF2\u4FDD\u7559\u8FDB\u5EA6\u3002\u8865\u5145\u4F59\u989D\u540E\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u3002" : run2.budgetStop ? "\u672C\u8F6E\u5DF2\u505C\u3002" + run2.budgetStop + " \u5DF2\u4FDD\u7559\u8FDB\u5EA6\u3002\u518D\u6B21\u542F\u52A8\u5C06\u4F7F\u7528\u65B0\u4E00\u8F6E\u9884\u7B97\u3002" : run2.paused ? "\u5DF2\u6682\u505C\uFF0C\u5DF2\u751F\u6210\u7684\u4EA7\u7269\u5DF2\u4FDD\u7559\u3002" : run2.blocked.size ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8C03\u7528\u5931\u8D25\uFF1A" + [...run2.blocked].join("\u3001") + "\u3002\u53EF\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u91CD\u8BD5\u3002" : remaining.length ? "\u672C\u8F6E\u5DF2\u505C\u3002\u8BF7\u5904\u7406\u5F85\u5B9E\u6D4B\u3001\u5931\u8D25\u6216\u5F85\u8865\u5145\u4EFB\u52A1\u540E\u7EE7\u7EED\u3002" : "\u5168\u90E8\u4EFB\u52A1\u5DF2\u4EA4\u4ED8\u3002";
           log("\u81EA\u52A8\u6267\u884C", "\u505C\u6B62", autoMessage);
           refreshExecution();
         }
@@ -3653,7 +3779,10 @@
       }
       const panel = node("div", "", "exec-auto");
       const auto = button(autoRun ? autoRun.paused ? "\u6B63\u5728\u6682\u505C\u2026" : "\u6682\u505C\u81EA\u52A8\u6267\u884C" : "\u81EA\u52A8\u6267\u884C\u4E0E\u68C0\u9A8C", () => {
-        if (!autoRun) return automate(plan);
+        if (!autoRun) {
+          for (const field of panel.querySelectorAll("input[type=number]")) if (!field.reportValidity()) return;
+          return automate(plan);
+        }
         autoRun.paused = true;
         refreshExecution();
       });
@@ -3664,7 +3793,13 @@
       const waitingTests = taskEntries.filter(({ task, state }) => state === "running" && task.role === "\u6D4B\u8BD5" && currentAgentOutput(runtime[task.id])?.stage === "script").map((e) => e.task.id);
       const message = node("strong", autoRun ? autoRun.paused ? "\u7B49\u5F85\u672C\u6B21\u8BF7\u6C42\u7ED3\u675F\uFF0C\u4E0D\u518D\u6D3E\u53D1\u3002" : "\u81EA\u52A8\u6267\u884C\u4E2D \xB7 " + filterCounts.done + "/" + plan.tasks.length + " \u5DF2\u4EA4\u4ED8" : autoMessage || "\u6709\u7A7A\u4F4D\u5C31\u6D3E\u53D1\u5DF2\u5C31\u7EEA\u7684\u4EFB\u52A1");
       message.setAttribute("role", "status");
-      description.append(message, node("p", "\u4F7F\u7528 DeepSeek \u5206\u522B\u751F\u6210\u548C\u68C0\u9A8C\uFF0C\u989D\u5916\u6D88\u8017 API \u989D\u5EA6\u3002\u6BCF\u9879\u6700\u591A\u81EA\u52A8\u8FD4\u4FEE\u4E24\u8F6E\u3002\u811A\u672C\u83B7\u6279\u540E\u53EF\u51C6\u5907\u4E0B\u6E38\u8349\u7A3F\uFF0C\u5B9E\u6D4B\u540E\u7EE7\u7EED\u81EA\u52A8\u6267\u884C\u4EE5\u590D\u6838\u3002", "hint"));
+      description.append(message, budgetControls());
+      const totals = totalUsage();
+      if (lastRound) description.append(node("p", "\u672C\u8F6E " + usageLine(totalUsage(lastRound)), "exec-spend"));
+      if (totals.calls) description.append(node("p", "\u6709\u8BB0\u5F55\u7684\u7D2F\u8BA1\u7528\u91CF " + usageLine(totals), "hint"));
+      description.append(node("p", "\u6BCF\u6B21\u542F\u52A8\u81EA\u52A8\u6267\u884C\u4F1A\u91CD\u7F6E\u672C\u8F6E\u9884\u7B97\uFF0C\u91CD\u8BD5\u4E5F\u8BA1\u5165\u3002\u624B\u52A8\u8C03\u7528\u548C\u89C4\u5212\u53E6\u8BA1\u3002\u6309\u9AD8\u5CF0\u4EF7\u9884\u7559\uFF0C\u5B9E\u9645\u4EE5\u8D26\u5355\u4E3A\u51C6\u3002", "hint"));
+      if (limits.economy) description.append(node("p", "\u7CBE\u7B80\u524D\u7F6E\u6D4B\u8BD5\uFF0C\u4EC5\u81EA\u52A8\u7EA0\u6B63\u4E00\u6B21\u683C\u5F0F\u3002\u6BCF\u9879\u6700\u591A\u81EA\u52A8\u8FD4\u4FEE\u4E24\u8F6E\u3002", "hint"));
+      if (!limits.drafts && waitingTests.length) description.append(node("p", "\u5DF2\u6682\u505C\u4F9D\u8D56\u8FD9\u4E9B\u811A\u672C\u7684\u4E0B\u6E38\u6D3E\u53D1\uFF0C\u767B\u8BB0\u5B9E\u6D4B\u540E\u53EF\u7EE7\u7EED\u3002", "hint"));
       const drafts = taskEntries.filter(({ task }) => currentAgentOutput(runtime[task.id])?.stage === "draft").map((e) => e.task.id);
       if (drafts.length) description.append(node("p", "\u8349\u7A3F\u5F85\u590D\u6838\uFF1A" + drafts.join("\u3001"), "hint"));
       if (waitingTests.length) description.append(node("p", "\u5F85\u5B9E\u6D4B\uFF1A" + waitingTests.join("\u3001"), "hint"));
@@ -3766,6 +3901,7 @@
           specs.append(row);
         };
         addSpecRow("\u804C\u8D23", agent.duty);
+        if (runtime[task.id]?.repairPending) addSpecRow("\u5F85\u4FEE\u8BA2", runtime[task.id].repairPending);
         if (runtime[task.id]?.repairs) addSpecRow("\u81EA\u52A8\u8FD4\u4FEE", runtime[task.id].repairs + " / " + MAX_REPAIRS + " \u8F6E");
         addSpecRow("\u9884\u671F\u4EA4\u4ED8\u7269", task.output);
         addSpecRow("\u524D\u7F6E", arrangement2.dependencies[task.id].map((id) => id + " " + stateLabels[taskState(id, runtime, arrangement2)]).join("\u3001") || "\u65E0");
@@ -4007,6 +4143,11 @@
     });
     renderDistill();
     return {
+      recordUsage(stage, endpoint, usage, round) {
+        if (!usage?.calls) return;
+        const kind = endpoint === "task-agent" ? "\u751F\u6210" : endpoint === "task-check" ? "\u68C0\u9A8C" : "\u89C4\u5212";
+        log(stage, kind + "\u7528\u91CF", usageLine(usage), { usage, round });
+      },
       log,
       renderExecution,
       getRuntime() {
@@ -4021,6 +4162,7 @@
         renderActivity();
       },
       resetRuntime() {
+        lastRound = null;
         autoRun = null;
         autoMessage = "";
         runtime = {};
@@ -4047,6 +4189,20 @@
         events = restored.events;
         runtime = restored.runtime;
         discussion = restored.discussion;
+        const contracts = new Set(plan.tasks.filter((t) => t.kind === "contract" || t.role === "\u4EA7\u54C1\u8BBE\u8BA1").map((t) => t.id));
+        for (const task of plan.tasks) {
+          const record = runtime[task.id];
+          if (task.role !== "\u6D4B\u8BD5" || !provisional(record)) continue;
+          const files = contextIds(task.id, plan, arrangement2).filter((id) => contracts.has(id)).flatMap((id) => currentAgentOutput(runtime[id])?.artifacts ?? []);
+          const issues = testContractIssues(task, record.agentOutput, files);
+          if (!issues.length) continue;
+          const reason = ("\u65E7\u811A\u672C\u590D\u6838\uFF1A" + issues.join(" ")).slice(0, 2e3);
+          resetAffected(invalidateDependents(task.id, reason, runtime, arrangement2));
+          const repairs = record.repairs ?? (record.agentOutput.repaired ? 1 : 0);
+          const candidate = { ...record, agentOutput: { ...record.agentOutput, inspection: void 0, stage: void 0 } };
+          runtime[task.id] = repairs < MAX_REPAIRS ? { ...candidate, repairs: repairs + 1, repairPending: reason } : { ...candidate, status: "failed", notes: [...candidate.notes, { action: "fail", note: reason, time: (/* @__PURE__ */ new Date()).toISOString() }] };
+          log(task.id, repairs < MAX_REPAIRS ? "\u5F85\u8FD4\u4FEE" : "\u8F6C\u4EBA\u5DE5\u5904\u7406", reason);
+        }
         if (discussion) transcript.value = discussion.transcript;
         renderActivity();
         renderDiscussion();
@@ -5004,7 +5160,8 @@
       const data = await response.json();
       received = true;
       mergeStructuredEvents(data.observability_events);
-      if (!response.ok) throw new Error(data.error);
+      monitor.recordUsage(body.taskId || label, endpoint, data.usage, body.budget?.id);
+      if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status, budgetStop: data.budgetStop });
       if (track) {
         monitor.log(
           label,

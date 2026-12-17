@@ -1,6 +1,6 @@
 import {invalidateDependents, pendingEvidence, stateLabels, taskState, transition, rollbackScope, rollbackTask, rollbackTargets, validateDiscussion, validateRuntime} from './interaction.mjs';
 import {taskStage, testLevelLabels} from './workflow.mjs';
-import {MAX_REPAIRS, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
+import {MAX_REPAIRS, reviewReportIssue, contextIds, testContractIssues, provisional, agentForTask, approvedHandoffs, currentAgentOutput, validateAgentOutput, validateInspection, inspectionAction} from './agents.mjs';
 import {stanceLabels, discussionParticipants, acknowledgedAll, startConsensusRound,
   registerStance, confirmConsensus, validateConsensus} from './consensus.mjs';
 import {statusBadge, rollbackAffectedIds} from './status.mjs';
@@ -201,6 +201,62 @@ export function createObservability({request, ready, adopt, getResult, getArrang
   let suppressExecStagger = false;
   const pendingAgents = new Map();
   let autoRun = null, autoMessage = '';
+  // 回放只读历史用量，不从导入文件继承预算、运行 ID 或计费权限。
+  const limits = {fen:100,calls:12,economy:true,drafts:false};
+  let lastRound = null;
+  function usageLine(u) {
+    const counts = u.calls + ' 次请求 · 输入 ' + u.input.toLocaleString('zh-CN') +
+      '（缓存命中 ' + u.cached.toLocaleString('zh-CN') + '）· 输出 ' + u.output.toLocaleString('zh-CN');
+    return counts + ' Token · 高峰价估算 ¥' + (u.micros / 1e6).toFixed(4) +
+      (u.unknown ? ' · ' + u.unknown + ' 次费用未知' : '');
+  }
+  function totalUsage(roundId) {
+    const total = {calls:0,input:0,output:0,cached:0,micros:0,unknown:0};
+    for (const {usage,round} of events) {
+      if (!usage || (roundId && round !== roundId)) continue;
+      for (const key of Object.keys(total)) {
+        if (Number.isSafeInteger(usage[key]) && usage[key] >= 0) total[key] += usage[key];
+      }
+    }
+    return total;
+  }
+  function budgetControls() {
+    const controls = node('div','','exec-budget');
+    function numeric(key,labelText,max,scale) {
+      const label = node('label',labelText);
+      const field = node('input');
+      field.id = 'budget-' + key;
+      field.type = 'number';
+      field.min = field.step = String(1 / scale);
+      field.max = String(max);
+      field.value = String(limits[key]/scale);
+      field.required = true;
+      field.disabled = Boolean(autoRun);
+      field.addEventListener('input',()=>{
+        if (field.validity.valid) limits[key] = Math.round(field.valueAsNumber * scale);
+      });
+      label.append(field);
+      controls.append(label);
+    }
+    numeric('fen','本轮预算（元）',1000,100);
+    numeric('calls','最多请求（次）',500,1);
+    for (const [key,text] of [['economy','省钱模式'],['drafts','实测前生成下游草稿']]) {
+      const label = node('label');
+      const field = node('input');
+      field.type = 'checkbox';
+      field.id = 'budget-' + key;
+      field.checked = limits[key];
+      field.disabled = Boolean(autoRun);
+      field.addEventListener('change',()=>{
+        limits[key] = field.checked;
+        refreshExecution();
+      });
+      label.append(field,document.createTextNode(text));
+      controls.append(label);
+    }
+    return controls;
+  }
+
   const noteDrafts = new Map();
   const activity = document.getElementById('activity');
   const discussionResult = document.getElementById('discussion-result');
@@ -617,7 +673,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
     const current = () => getResult() === result && runtime[id] === started && pendingAgents.get(id) === token;
     const update = fields => { runtime[id] = started = {...started, ...fields}; };
     try {
-      const handoffs = approvedHandoffs(arrangement.dependencies[id], runtime);
+      const handoffs = approvedHandoffs(contextIds(id,result.plan,arrangement), runtime);
       const draft = handoffs.some(item => item.provisional);
       if (state !== 'running') {
         runtime[id] = transition(id, state === 'ready' ? 'start' : 'retry',
@@ -636,22 +692,28 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       const designContext = design && {summary:design.summary, components:design.components.filter(part => task.designs?.includes(part.id))};
       const testPlan = result.pipeline?.testPlan ?? result.testPlan;
       const context = {plan:result.plan, taskId:id, handoffs, designContext,
+        budget:run?.budget, economy:limits.economy,
         spec:designContext ? undefined : result.spec, cases:testPlan?.cases.filter(item => item.task === id), note:instruction};
       // 格式错误只重试检验，保留当前文件。返修请求中断时保留原文件和意见。
-      let output = run && !started.repairPending && currentAgentOutput(started);
+      let invalidReport = reviewReportIssue(task, started.agentOutput, handoffs);
+      let output = run && !invalidReport && !started.repairPending && currentAgentOutput(started);
       for (;;) {
         if (!output) {
           const repair = started.repairPending;
           token.phase = repair ? '按意见修订中' : 'Agent 生成中';
           refreshExecution();
-          const previous = started.agentOutput;
-          const data = await request('task-agent', {...context, note:repair || instruction, previous}, false);
+          // 旧版可能误交源码。重新生成独立报告，保留原断点和已有返修次数。
+          const previous = invalidReport ? undefined : started.agentOutput;
+          const data = await request('task-agent', {...context, note:invalidReport || repair || instruction, previous}, false);
           if (!current()) return;
           output = {...validateAgentOutput(data.agentOutput, task), model:data.model, attempt:started.attempts};
+          const issue = reviewReportIssue(task, output, handoffs);
+          if (issue) throw new Error(issue);
           if (repair && previous && !previous.artifacts.some(file =>
             output.artifacts.some(next => next.path === file.path && next.content !== file.content))) {
             throw new Error('修订未修改原文件，请核对返修意见后重试');
           }
+          invalidReport = '';
           update({agentOutput:output, repairPending:undefined});
           log(id, run ? '已生成' : '待确认交付', output.summary,
             {agent:name, model:data.model, artifacts:output.artifacts.map(file => file.path)});
@@ -676,8 +738,9 @@ export function createObservability({request, ready, adopt, getResult, getArrang
           {agent:'检验 Agent', model:data.model, files:inspection.files, action});
         if (run.paused) return;
         if (action === 'repair') {
-          const reason = ('请修正检验指出的问题：' + inspection.reason + '\n' +
-            inspection.files.map(f => f.path + ' ' + f.finding).join('\n') + '\n' + instruction).slice(0, 2000);
+          // 完整逐文件依据另随上一版提交，短说明为每个文件保留空间。
+          const reason = ('请修正检验指出的问题：' + inspection.reason.slice(0,600) + '\n' +
+            inspection.files.map(f => f.path + ' ' + f.finding.slice(0,190)).join('\n') + '\n' + instruction).slice(0, 2000);
           update({repairs:repairs + 1, repairPending:reason});
           log(id, '自动返修 ' + (repairs + 1) + '/' + MAX_REPAIRS, reason, {agent:name});
           output = undefined;
@@ -707,6 +770,14 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         log(id, '调用失败', error.message, {agent:token.phase?.startsWith('检验') ? '检验 Agent' : name});
         agentErrors.set(id, error.message);
         run?.blocked.add(id);
+        if (run && error.budgetStop) {
+          run.paused = true;
+          run.budgetStop = error.message;
+        }
+        if (run && error.status === 402) {
+          run.paused = true;
+          run.balanceError = true;
+        }
       }
     } finally {
       if (pendingAgents.get(id) === token) pendingAgents.delete(id);
@@ -718,6 +789,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
   }
 
   function eligible(task, arrangement) {
+    if (!limits.drafts && pendingEvidence(task.id,runtime,arrangement).length) return false;
     const state = taskState(task.id, runtime, arrangement);
     if (state === 'ready') return true;
     if (state !== 'running') return false;
@@ -732,7 +804,9 @@ export function createObservability({request, ready, adopt, getResult, getArrang
   async function automate(plan) {
     if (autoRun || pendingAgents.size || isBusy() || !await ready() ||
         autoRun || pendingAgents.size || getResult()?.plan !== plan) return;
-    const run = autoRun = {paused:false, blocked:new Set()};
+    lastRound = crypto.randomUUID();
+    const budget = {id:lastRound,fen:limits.fen,calls:limits.calls};
+    const run = autoRun = {paused:false, blocked:new Set(),budget};
     const active = new Map();
     const tasks = new Map(plan.tasks.map(t => [t.id, t]));
     execFilter = 'all';
@@ -754,7 +828,9 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       if (autoRun === run) {
         autoRun = null;
         const remaining = plan.tasks.filter(t => runtime[t.id]?.status !== 'done');
-        autoMessage = run.paused ? '已暂停，已生成的产物已保留。' :
+        autoMessage = run.balanceError ? '本轮已停。DeepSeek API 账户余额不足，已保留进度。补充余额后可继续自动执行。' :
+          run.budgetStop ? '本轮已停。' + run.budgetStop + ' 已保留进度。再次启动将使用新一轮预算。' :
+          run.paused ? '已暂停，已生成的产物已保留。' :
           run.blocked.size ? '本轮已停。调用失败：' + [...run.blocked].join('、') + '。可继续自动执行以重试。' :
           remaining.length ? '本轮已停。请处理待实测、失败或待补充任务后继续。' : '全部任务已交付。';
         log('自动执行', '停止', autoMessage);
@@ -780,7 +856,10 @@ export function createObservability({request, ready, adopt, getResult, getArrang
     }
     const panel = node('div', '', 'exec-auto');
     const auto = button(autoRun ? (autoRun.paused ? '正在暂停…' : '暂停自动执行') : '自动执行与检验', () => {
-      if (!autoRun) return automate(plan);
+      if (!autoRun) {
+        for (const field of panel.querySelectorAll('input[type=number]')) if (!field.reportValidity()) return;
+        return automate(plan);
+      }
       autoRun.paused = true;
       refreshExecution();
     });
@@ -794,7 +873,13 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       '自动执行中 · ' + filterCounts.done + '/' + plan.tasks.length + ' 已交付') :
       (autoMessage || '有空位就派发已就绪的任务'));
     message.setAttribute('role', 'status');
-    description.append(message, node('p', '使用 DeepSeek 分别生成和检验，额外消耗 API 额度。每项最多自动返修两轮。脚本获批后可准备下游草稿，实测后继续自动执行以复核。', 'hint'));
+    description.append(message, budgetControls());
+    const totals = totalUsage();
+    if (lastRound) description.append(node('p','本轮 ' + usageLine(totalUsage(lastRound)), 'exec-spend'));
+    if (totals.calls) description.append(node('p','有记录的累计用量 ' + usageLine(totals), 'hint'));
+    description.append(node('p','每次启动自动执行会重置本轮预算，重试也计入。手动调用和规划另计。按高峰价预留，实际以账单为准。', 'hint'));
+    if (limits.economy) description.append(node('p','精简前置测试，仅自动纠正一次格式。每项最多自动返修两轮。', 'hint'));
+    if (!limits.drafts && waitingTests.length) description.append(node('p','已暂停依赖这些脚本的下游派发，登记实测后可继续。','hint'));
     const drafts = taskEntries.filter(({task}) => currentAgentOutput(runtime[task.id])?.stage === 'draft').map(e => e.task.id);
     if (drafts.length) description.append(node('p', '草稿待复核：' + drafts.join('、'), 'hint'));
     if (waitingTests.length) description.append(node('p', '待实测：' + waitingTests.join('、'), 'hint'));
@@ -897,6 +982,7 @@ export function createObservability({request, ready, adopt, getResult, getArrang
         specs.append(row);
       };
       addSpecRow('职责', agent.duty);
+      if (runtime[task.id]?.repairPending) addSpecRow('待修订',runtime[task.id].repairPending);
       if (runtime[task.id]?.repairs) addSpecRow('自动返修', runtime[task.id].repairs + ' / ' + MAX_REPAIRS + ' 轮');
       addSpecRow('预期交付物', task.output);
       addSpecRow('前置', arrangement.dependencies[task.id].map(id => id + ' ' + stateLabels[taskState(id, runtime, arrangement)]).join('、') || '无');
@@ -1084,11 +1170,16 @@ export function createObservability({request, ready, adopt, getResult, getArrang
   });
   renderDistill();
   return {
+    recordUsage(stage,endpoint,usage,round) {
+      if (!usage?.calls) return;
+      const kind = endpoint === 'task-agent' ? '生成' : endpoint === 'task-check' ? '检验' : '规划';
+      log(stage, kind + '用量', usageLine(usage), {usage,round});
+    },
     log, renderExecution,
     getRuntime() { return runtime; },
     reset() { events = []; this.resetRuntime(); discussion = undefined; discussionResult.replaceChildren();
       renderDistill(); renderActivity(); },
-    resetRuntime() { autoRun = null; autoMessage = ''; runtime = {}; execFilter = 'all'; prevExecStates.clear(); suppressExecStagger = false; pendingAgents.clear(); agentErrors.clear(); noteDrafts.clear(); },
+    resetRuntime() { lastRound = null; autoRun = null; autoMessage = ''; runtime = {}; execFilter = 'all'; prevExecStates.clear(); suppressExecStagger = false; pendingAgents.clear(); agentErrors.clear(); noteDrafts.clear(); },
     snapshot() { return structuredClone({events, runtime, discussion}); },
     restore(value, plan, arrangement) {
       const restored = value || {events:[], runtime:{}};
@@ -1103,6 +1194,24 @@ export function createObservability({request, ready, adopt, getResult, getArrang
       }
       this.resetRuntime();
       events = restored.events; runtime = restored.runtime; discussion = restored.discussion;
+      // 旧版静态通过的测试仍可能误用契约。只重开命中确定问题的未实测脚本，保留原文件。
+      const contracts = new Set(plan.tasks.filter(t => t.kind === 'contract' || t.role === '产品设计').map(t => t.id));
+      for (const task of plan.tasks) {
+        const record = runtime[task.id];
+        if (task.role !== '测试' || !provisional(record)) continue;
+        const files = contextIds(task.id,plan,arrangement).filter(id => contracts.has(id))
+          .flatMap(id => currentAgentOutput(runtime[id])?.artifacts ?? []);
+        const issues = testContractIssues(task,record.agentOutput,files);
+        if (!issues.length) continue;
+        const reason = ('旧脚本复核：' + issues.join(' ')).slice(0,2000);
+        resetAffected(invalidateDependents(task.id, reason, runtime, arrangement));
+        const repairs = record.repairs ?? (record.agentOutput.repaired ? 1 : 0);
+        const candidate = {...record, agentOutput:{...record.agentOutput,inspection:undefined,stage:undefined}};
+        runtime[task.id] = repairs < MAX_REPAIRS ?
+          {...candidate,repairs:repairs+1,repairPending:reason} :
+          {...candidate,status:'failed',notes:[...candidate.notes,{action:'fail',note:reason,time:new Date().toISOString()}]};
+        log(task.id, repairs < MAX_REPAIRS ? '待返修' : '转人工处理',reason);
+      }
       if (discussion) transcript.value = discussion.transcript;
       renderActivity(); renderDiscussion(); renderDistill();
     },
