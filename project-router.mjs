@@ -160,11 +160,21 @@ export function beginModuleDispatch(state, moduleId, {executor = 'mock', allowMo
     const provider = getModule(state, id);
     return {moduleId: id, revision: provider.revision, contract: provider.contract};
   });
+  // 三号交接补充：只引用契约的模块不等待实现，但实现方已交付时把契约来源文件一并交给下游，
+  // 避免 Agent 只有接口文字、缺少类型/常量源码。不改变依赖等待关系和可派发集合。
+  const contractSourceFiles = (module.contractDependencies ?? []).flatMap(id => {
+    const provider = getModule(state, id);
+    return currentEvidence(provider, state.mode)
+      ? provider.evidence.files.map(file => ({moduleId: id, revision: provider.revision, path: file.path,
+        content: file.content}))
+      : [];
+  });
   const dispatch = {runId: state.runId, taskId: module.id, specVersion: module.specVersion ?? state.specVersion ?? 'v1.0',
     revision: module.revision, attempt: running.attempts};
   const job = structuredClone({dispatch, runId: state.runId, project: state.spec.project, module: running, inputs,
     policyRules: state.modules.flatMap(item => (item.rules ?? []).map(rule => ({...rule, moduleId: item.id}))),
-    contractInputs, ...(state.spec.source ? {source: state.spec.source} : {}),
+    contractInputs, ...(contractSourceFiles.length ? {contractSourceFiles} : {}),
+    ...(state.spec.source ? {source: state.spec.source} : {}),
     ...(state.spec.reference ? {reference: state.spec.reference} : {}),
     attempt: running.attempts, executor, provenance});
   const describe = refs => refs.map(ref => `${ref.moduleId} v${ref.revision}`).join('、');

@@ -1,0 +1,1797 @@
+{
+  "role": "3号",
+  "task": "Agent 的输入、返修和工程组装",
+  "project": "RET-001",
+  "specVersion": "v1.0",
+  "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+  "startedAt": "2026-12-18T11:45:00.638Z",
+  "finishedAt": "2026-12-18T11:45:09.950Z",
+  "node": "v24.21.0",
+  "executor": {
+    "kind": "local-deterministic",
+    "external": false,
+    "model": null,
+    "note": "本机未配置 DeepSeek 密钥；本轮按 2 号派发单结构物化 examples/ret-001 中已通过检查的实现，并真实执行生成阶段自检、检验、返修与重新检验。5 号仍需独立验收。"
+  },
+  "limits": {
+    "contextChars": 240000
+  },
+  "router": {
+    "initial": {
+      "specVersion": "v1.0",
+      "modules": [
+        {
+          "id": "M1",
+          "status": "ready",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 0
+        },
+        {
+          "id": "M2",
+          "status": "ready",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 0
+        },
+        {
+          "id": "M3",
+          "status": "waiting",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 0
+        },
+        {
+          "id": "M4",
+          "status": "waiting",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 0
+        },
+        {
+          "id": "M5",
+          "status": "ready",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 0
+        },
+        {
+          "id": "M6",
+          "status": "waiting",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 0
+        }
+      ]
+    },
+    "steps": [
+      {
+        "step": 1,
+        "moduleId": "M1",
+        "specVersion": "v1.0",
+        "modules": [
+          {
+            "id": "M1",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M2",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M3",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M4",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M5",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M6",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "moduleId": "M2",
+        "specVersion": "v1.0",
+        "modules": [
+          {
+            "id": "M1",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M2",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M3",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M4",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M5",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M6",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "moduleId": "M3",
+        "specVersion": "v1.0",
+        "modules": [
+          {
+            "id": "M1",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M2",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M3",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M4",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M5",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M6",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "moduleId": "M4",
+        "specVersion": "v1.0",
+        "modules": [
+          {
+            "id": "M1",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M2",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M3",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M4",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M5",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          },
+          {
+            "id": "M6",
+            "status": "waiting",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "moduleId": "M5",
+        "specVersion": "v1.0",
+        "modules": [
+          {
+            "id": "M1",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M2",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M3",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M4",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M5",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M6",
+            "status": "ready",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 0
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "moduleId": "M6",
+        "specVersion": "v1.0",
+        "modules": [
+          {
+            "id": "M1",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M2",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M3",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M4",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M5",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          },
+          {
+            "id": "M6",
+            "status": "completed",
+            "revision": 1,
+            "specVersion": "v1.0",
+            "attempts": 1
+          }
+        ]
+      }
+    ],
+    "final": {
+      "specVersion": "v1.0",
+      "modules": [
+        {
+          "id": "M1",
+          "status": "completed",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 1
+        },
+        {
+          "id": "M2",
+          "status": "completed",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 1
+        },
+        {
+          "id": "M3",
+          "status": "completed",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 1
+        },
+        {
+          "id": "M4",
+          "status": "completed",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 1
+        },
+        {
+          "id": "M5",
+          "status": "completed",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 1
+        },
+        {
+          "id": "M6",
+          "status": "completed",
+          "revision": 1,
+          "specVersion": "v1.0",
+          "attempts": 1
+        }
+      ]
+    }
+  },
+  "modules": [
+    {
+      "moduleId": "M1",
+      "title": "退货申请与订单快照",
+      "attempt": 1,
+      "revision": 1,
+      "specVersion": "v1.0",
+      "startedAt": "2026-12-18T11:45:00.820Z",
+      "finishedAt": "2026-12-18T11:45:02.098Z",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "inputFiles": [],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M1-1-generate.json",
+          "digest": "sha256:73e901858c1318c8b631f3c28cd45b897fddf3e69c3f9a5f2d8153d3c171bab6",
+          "inputChars": 2209,
+          "redactedFields": 0,
+          "summary": "本轮按派发单物化 M1 v1 的 4 个交付文件。",
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M1-1-inspect.json",
+          "digest": "sha256:e059d83a24961f3443c19b2dd51223a55c57face78422fb29be085eaed5cb991",
+          "inputChars": 39810,
+          "redactedFields": 0,
+          "summary": "生成阶段自检全部通过（12 项）。",
+          "changedPaths": null
+        }
+      ],
+      "generatedFiles": [
+        {
+          "path": "src/contracts/returnDomainContract.js",
+          "chars": 15622
+        },
+        {
+          "path": "src/application/returnApplicationService.js",
+          "chars": 10850
+        },
+        {
+          "path": "src/infrastructure/inMemoryReturnStore.js",
+          "chars": 5013
+        },
+        {
+          "path": "src/api/httpReturnApplicationHandler.js",
+          "chars": 2585
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（12 项）。",
+        "tapFile": "evidence/M1-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/contracts/returnDomainContract.js",
+          "chars": 15622
+        },
+        {
+          "path": "src/application/returnApplicationService.js",
+          "chars": 10850
+        },
+        {
+          "path": "src/infrastructure/inMemoryReturnStore.js",
+          "chars": 5013
+        },
+        {
+          "path": "src/api/httpReturnApplicationHandler.js",
+          "chars": 2585
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-01 同一买家并发提交 20 次相同请求，只产生一张单和一条初始事件。",
+          "result": "passed",
+          "evidence": "通过用例：TC1-A AC-01: 同一买家并发 20 次相同请求只落 1 单 1 事件。命令：node --test-isolation=none --test checks/unit/returnApplication.TC1.case.js checks/unit/roles.case.js checks/integration/contracts.case.mjs；原始输出：M1-attempt1-checks.tap"
+        },
+        {
+          "criterion": "AC-02 同键改参数返回 409。访问他人订单返回 404，响应不含订单详情。",
+          "result": "passed",
+          "evidence": "通过用例：TC1-B AC-02: 同键改参数返回 409，且不新增记录；TC1-C 越权与权限: 跨买家 404 且不泄露订单详情；缺身份 401；角色不符 403。命令：node --test-isolation=none --test checks/unit/returnApplication.TC1.case.js checks/unit/roles.case.js checks/integration/contracts.case.mjs；原始输出：M1-attempt1-checks.tap"
+        }
+      ],
+      "faultInjected": false,
+      "selfCheckPassed": true,
+      "status": "completed",
+      "routerError": null,
+      "evidence": {
+        "executor": "agent",
+        "provenance": "agent",
+        "revision": 1,
+        "specVersion": "v1.0",
+        "files": [
+          "src/contracts/returnDomainContract.js",
+          "src/application/returnApplicationService.js",
+          "src/infrastructure/inMemoryReturnStore.js",
+          "src/api/httpReturnApplicationHandler.js"
+        ],
+        "acceptance": [
+          {
+            "criterion": "AC-01 同一买家并发提交 20 次相同请求，只产生一张单和一条初始事件。",
+            "result": "passed"
+          },
+          {
+            "criterion": "AC-02 同键改参数返回 409。访问他人订单返回 404，响应不含订单详情。",
+            "result": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "moduleId": "M2",
+      "title": "退货资格判定",
+      "attempt": 1,
+      "revision": 1,
+      "specVersion": "v1.0",
+      "startedAt": "2026-12-18T11:45:02.099Z",
+      "finishedAt": "2026-12-18T11:45:05.720Z",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "contractInputs": [
+        {
+          "moduleId": "M1",
+          "revision": 1
+        }
+      ],
+      "contractSourceFiles": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/contracts/returnDomainContract.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/application/returnApplicationService.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryReturnStore.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/api/httpReturnApplicationHandler.js"
+        }
+      ],
+      "inputFiles": [],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M2-1-generate.json",
+          "digest": "sha256:2d679ba24b82ca5f6bb2861f565b09c1e46dab6ae857346d298ffc84b78cf7fd",
+          "inputChars": 40257,
+          "redactedFields": 0,
+          "summary": "本轮按派发单物化 M2 v1 的 2 个交付文件。",
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M2-1-inspect.json",
+          "digest": "sha256:ee904f32f86b132450816e8f6d3882babd768a13e3a6a11a07afd7b9d4eb0ab1",
+          "inputChars": 56688,
+          "redactedFields": 0,
+          "summary": "生成阶段自检全部通过（24 项）。",
+          "changedPaths": null
+        }
+      ],
+      "generatedFiles": [
+        {
+          "path": "src/return_eligibility_evaluator.js",
+          "chars": 7198
+        },
+        {
+          "path": "src/application/eligibilityCheckConsumer.js",
+          "chars": 7155
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（24 项）。",
+        "tapFile": "evidence/M2-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/return_eligibility_evaluator.js",
+          "chars": 7198
+        },
+        {
+          "path": "src/application/eligibilityCheckConsumer.js",
+          "chars": 7155
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-03 签收后第 168 小时整允许申请，多 1 毫秒则拒绝。",
+          "result": "passed",
+          "evidence": "通过用例：TC7-A AC-03: 签收后第 168 小时整允许，多 1 毫秒拒绝；AC-03 签收后第 168 小时整允许申请；AC-03 签收后多 1 毫秒拒绝，原因明确为超期。命令：node --test-isolation=none --test checks/return_eligibility_evaluator.case.js checks/unit/local-repairs.case.js checks/integration/consumer-actual.case.mjs；原始输出：M2-attempt1-checks.tap"
+        },
+        {
+          "criterion": "AC-04 未签收订单或不可退商品返回明确原因，后续不生成退款指令。",
+          "result": "passed",
+          "evidence": "通过用例：TC7-B AC-04/AC-02 未签收、不可退订单行资格拒绝且不得进入仓库流程；跨买家 404；AC-04 未签收订单返回 NOT_SIGNED 且不可进入流程；AC-04 不可退商品返回 PRODUCT_NOT_RETURNABLE 且不可进入流程；AC-04 未签收且不可退时优先返回 NOT_SIGNED（固化优先级）。命令：node --test-isolation=none --test checks/return_eligibility_evaluator.case.js checks/unit/local-repairs.case.js checks/integration/consumer-actual.case.mjs；原始输出：M2-attempt1-checks.tap"
+        }
+      ],
+      "faultInjected": false,
+      "selfCheckPassed": true,
+      "status": "completed",
+      "routerError": null,
+      "evidence": {
+        "executor": "agent",
+        "provenance": "agent",
+        "revision": 1,
+        "specVersion": "v1.0",
+        "files": [
+          "src/return_eligibility_evaluator.js",
+          "src/application/eligibilityCheckConsumer.js"
+        ],
+        "acceptance": [
+          {
+            "criterion": "AC-03 签收后第 168 小时整允许申请，多 1 毫秒则拒绝。",
+            "result": "passed"
+          },
+          {
+            "criterion": "AC-04 未签收订单或不可退商品返回明确原因，后续不生成退款指令。",
+            "result": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "moduleId": "M3",
+      "title": "仓库验收与争议处理",
+      "attempt": 1,
+      "revision": 1,
+      "specVersion": "v1.0",
+      "startedAt": "2026-12-18T11:45:05.722Z",
+      "finishedAt": "2026-12-18T11:45:06.401Z",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "inputFiles": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/contracts/returnDomainContract.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/application/returnApplicationService.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryReturnStore.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/api/httpReturnApplicationHandler.js"
+        },
+        {
+          "moduleId": "M2",
+          "revision": 1,
+          "path": "src/return_eligibility_evaluator.js"
+        },
+        {
+          "moduleId": "M2",
+          "revision": 1,
+          "path": "src/application/eligibilityCheckConsumer.js"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M3-1-generate.json",
+          "digest": "sha256:07d579c0c3e1856956942d499114dd87a4ca6cf6cdb3844c711f869f48e39758",
+          "inputChars": 57679,
+          "redactedFields": 0,
+          "summary": "本轮按派发单物化 M3 v1 的 3 个交付文件。",
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M3-1-inspect.json",
+          "digest": "sha256:e7e3647c4ee7fb611c8f80bfe9a849bddb3170757d9c56957a45cd282513b324",
+          "inputChars": 78509,
+          "redactedFields": 0,
+          "summary": "生成阶段自检全部通过（51 项）。",
+          "changedPaths": null
+        }
+      ],
+      "generatedFiles": [
+        {
+          "path": "src/application/inspectionDecisionService.js",
+          "chars": 8569
+        },
+        {
+          "path": "src/infrastructure/inMemoryInspectionStore.js",
+          "chars": 5264
+        },
+        {
+          "path": "src/api/httpInspectionDecisionHandler.js",
+          "chars": 3556
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（51 项）。",
+        "tapFile": "evidence/M3-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/application/inspectionDecisionService.js",
+          "chars": 8569
+        },
+        {
+          "path": "src/infrastructure/inMemoryInspectionStore.js",
+          "chars": 5264
+        },
+        {
+          "path": "src/api/httpInspectionDecisionHandler.js",
+          "chars": 3556
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-05 重复验货事件不重复推进状态。过期版本返回 409，不覆盖新的决策。",
+          "result": "passed",
+          "evidence": "通过用例：AC-05 首次 PASS 推进到 APPROVED；相同 eventId=E-1 重放不再推进、不重复写事件；AC-05 同一 eventId=E-1 并发提交只推进一次，另一方返回当前视图；AC-05 过期 version=2 提交客服决策/验货返回 409，不覆盖版本 3 的新决策；AC-05 重复验货事件仅首次推进，重复返回当前视图且 version 不再 +1；AC-05 同一 eventId 并发提交只推进一次，另一方返回当前视图而非 409；AC-05 过期版本返回 409 且不覆盖新的客服决策；AC-05 首次 PASS 推进至 APPROVED 且 version+1；重复 eventId 含终态重放返回当前视图、审计不新增；AC-05 同 eventId 参数不同（result 改为 FAIL）不再推进且不被当作新事件；AC-05 缺失/空白 eventId 不推进状态、不写审计；AC-05 客服已拒绝后过期验货返回 409 且不覆盖新决策；附内存适配器消费索引回归；AC-05 过期版本不覆盖客服 APPROVED；补正版本后仍拒绝非法迁移，附内存适配器回归；AC-05 终态（REFUNDED/REJECTED）迟到验货仅留一条审计，状态与版本不变。命令：node --test-isolation=none --test checks/inspectionDecision.TC3.case.js checks/TC3.inspectionDecision.unit.case.js checks/inspectionDecision.TC3.edge.case.js checks/integration/TC7.applicationEligibilityInspectionDecision.case.mjs checks/replay.case.js checks/review-followup.case.js；原始输出：M3-attempt1-checks.tap"
+        },
+        {
+          "criterion": "AC-06 等待验货满 14 天后仍无结果则转人工；客服未填理由时无法批准。",
+          "result": "passed",
+          "evidence": "通过用例：AC-06 等待验货满 14 天无结果转 REVIEW；差 1ms 保持 WAIT_INSPECTION；AC-06 超时处理与验货先成功写入者生效，后到验货返回 409；AC-06 REVIEW 下缺/空白理由的批准被拒绝（422 MISSING_REASON），状态不变；AC-06 带依据的批准成功，依据去首尾空白入库且审计可追溯；AC-06 等待验货满 14 天无结果转 REVIEW；未满不变；恰好 14 天整即转人工；AC-06 超时与验货并发：先成功写入者生效，后到验货 409，不重复推进；AC-06 客服未填/空白理由无法批准：422 MISSING_REASON 且状态不变；AC-06 历史单缺计时依据时不按申请时间或更新时间提前转人工，资格审计可恢复起点；AC-06 恰好满 14 天整转 REVIEW；差 1ms 不转；超时后重复扫描不重复推进；AC-06 超时后验货事件过期版本 409，REVIEW 结论不被覆盖；AC-06 非 WAIT_INSPECTION 状态触发超时处理不产生副作用；AC-06 REVIEW 状态缺理由批准/拒绝均被拒（422 MISSING_REASON），状态/版本/审计/eventId 均不变；AC-06 缺理由时先校验身份：无身份 401 优先于 422。命令：node --test-isolation=none --test checks/inspectionDecision.TC3.case.js checks/TC3.inspectionDecision.unit.case.js checks/inspectionDecision.TC3.edge.case.js checks/integration/TC7.applicationEligibilityInspectionDecision.case.mjs checks/replay.case.js checks/review-followup.case.js；原始输出：M3-attempt1-checks.tap"
+        }
+      ],
+      "faultInjected": false,
+      "selfCheckPassed": true,
+      "status": "completed",
+      "routerError": null,
+      "evidence": {
+        "executor": "agent",
+        "provenance": "agent",
+        "revision": 1,
+        "specVersion": "v1.0",
+        "files": [
+          "src/application/inspectionDecisionService.js",
+          "src/infrastructure/inMemoryInspectionStore.js",
+          "src/api/httpInspectionDecisionHandler.js"
+        ],
+        "acceptance": [
+          {
+            "criterion": "AC-05 重复验货事件不重复推进状态。过期版本返回 409，不覆盖新的决策。",
+            "result": "passed"
+          },
+          {
+            "criterion": "AC-06 等待验货满 14 天后仍无结果则转人工；客服未填理由时无法批准。",
+            "result": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "moduleId": "M4",
+      "title": "退款指令与对账",
+      "attempt": 1,
+      "revision": 1,
+      "specVersion": "v1.0",
+      "startedAt": "2026-12-18T11:45:06.401Z",
+      "finishedAt": "2026-12-18T11:45:08.021Z",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "inputFiles": [
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/application/inspectionDecisionService.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryInspectionStore.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/api/httpInspectionDecisionHandler.js"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M4-1-generate.json",
+          "digest": "sha256:4a52c3564db2f963ec5a0373416700683607e4edba5e165f1de82597bf661b2a",
+          "inputChars": 23679,
+          "redactedFields": 0,
+          "summary": "本轮生成 M4 v1 首版（含演示注入缺陷：响应丢失后直接重试退款），等待独立检验。",
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M4-1-inspect.json",
+          "digest": "sha256:2514819cd9bde0791978b159af7a22b0a6883f778b5b6f4c7e46c958938df3b2",
+          "inputChars": 51191,
+          "redactedFields": 0,
+          "summary": "生成阶段自检失败：TC8 验货与客服批准进入退款，对账挂起后不再提交；离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式；临时未受理后发生新超时，旧结果不能触发第三次提交；客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发 等。",
+          "changedPaths": null
+        },
+        {
+          "phase": "repair",
+          "file": "handoff/M4-1-repair.json",
+          "digest": "sha256:cd364f01c0582336488a0b160c464d5ce4380c543e26ab14293456e87f423739",
+          "inputChars": 52817,
+          "redactedFields": 0,
+          "summary": "只修复 AC-07：响应丢失后先查询原指令，再决定是否重试；其他文件不变。",
+          "changedPaths": [
+            "src/application/refundOrchestrator.js"
+          ]
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M4-1-inspect-recheck.json",
+          "digest": "sha256:50c4d2068121e29a0c8a5fc9a49f6eb189f416a1dc822ce6e81eaab61fcce542",
+          "inputChars": 51791,
+          "redactedFields": 0,
+          "summary": "生成阶段自检全部通过（53 项）。",
+          "changedPaths": null
+        }
+      ],
+      "generatedFiles": [
+        {
+          "path": "src/application/refundOrchestrator.js",
+          "chars": 16105
+        },
+        {
+          "path": "src/infrastructure/simulatedPaymentProvider.js",
+          "chars": 4916
+        },
+        {
+          "path": "src/infrastructure/inMemoryRefundStore.js",
+          "chars": 3585
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（53 项）。",
+        "tapFile": "evidence/M4-repaired-checks.tap"
+      },
+      "repair": {
+        "changedPaths": [
+          "src/application/refundOrchestrator.js"
+        ],
+        "returnedPaths": [
+          "src/application/refundOrchestrator.js"
+        ],
+        "addedPaths": [],
+        "unchangedReturned": [],
+        "tapFile": "evidence/M4-repaired-checks.tap",
+        "failedNamesAfterRepair": []
+      },
+      "finalFiles": [
+        {
+          "path": "src/application/refundOrchestrator.js",
+          "chars": 16097
+        },
+        {
+          "path": "src/infrastructure/simulatedPaymentProvider.js",
+          "chars": 4916
+        },
+        {
+          "path": "src/infrastructure/inMemoryRefundStore.js",
+          "chars": 3585
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-07 首次请求已成功但响应丢失时，查询恢复成功结果，渠道只有一笔退款。",
+          "result": "passed",
+          "evidence": "通过用例：TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款；TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交；TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款；TC4-AC07-04 同一 returnId 重复驱动只产生一笔退款与唯一流水号；TC4-AC07-05 并发驱动同一 returnId 只提交一次并锁定唯一流水号；TC4-AC07-06 成功记录锁定：外部二次写不得覆盖既有流水号；TC4-AC07-06b 并发写同一 returnId 仅保留一个成功流水号；TC4-AC07-06c 渠道已回成功但退货写入失败时不发布确认，重放经查单恢复；TC4-AC07-07 非 APPROVED 退货不可发起退款（409 INVALID_TRANSITION）；TC4-AC07-08 REFUNDING 缺少退款指令时拒绝续跑；TC4-AC07-09 退货不存在返回 404 NOT_FOUND；TC4-AC07-10 金额非法（0 分 / 非整数）时不发起渠道调用；TC4-AC07-11 退款确认前不得显示到账成功；TC4-AC07-12 人工确认遇到流水被其他退货占用时保持挂起与原指令；AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一；AC-07 渠道已记账但超时：lookup 恢复成功且不再提交。命令：node --test-isolation=none --test checks/refundOrchestrator.AC07.case.js checks/refundOrchestrator.AC08.case.js checks/refundOrchestrator.TC4.case.js checks/integration/handoff.case.mjs checks/recovery-extra.case.js checks/local-chain.case.js；原始输出：M4-repaired-checks.tap"
+        },
+        {
+          "criterion": "AC-08 连续三次明确的临时未受理后转人工，不出现第四次自动提交。",
+          "result": "passed",
+          "evidence": "通过用例：TC4-AC08-01 连续三次明确临时未受理后转人工，无第四次自动提交；TC4-AC08-02 MANUAL 后重放与推进时钟均不再自动提交；TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工；TC4-AC08-04 两次临时未受理后成功：按 2s/4s 等待并保存唯一流水号；TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令；TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE；TC4-AC08-07 永久失败进入 RECONCILE 且不自动重试，重放不再提交；TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交；TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令；AC-08 连续三次明确临时未受理后转人工，不出现第四次自动提交；AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交。命令：node --test-isolation=none --test checks/refundOrchestrator.AC07.case.js checks/refundOrchestrator.AC08.case.js checks/refundOrchestrator.TC4.case.js checks/integration/handoff.case.mjs checks/recovery-extra.case.js checks/local-chain.case.js；原始输出：M4-repaired-checks.tap"
+        }
+      ],
+      "faultInjected": true,
+      "selfCheckPassed": true,
+      "status": "completed",
+      "routerError": null,
+      "evidence": {
+        "executor": "agent",
+        "provenance": "agent",
+        "revision": 1,
+        "specVersion": "v1.0",
+        "files": [
+          "src/application/refundOrchestrator.js",
+          "src/infrastructure/simulatedPaymentProvider.js",
+          "src/infrastructure/inMemoryRefundStore.js"
+        ],
+        "acceptance": [
+          {
+            "criterion": "AC-07 首次请求已成功但响应丢失时，查询恢复成功结果，渠道只有一笔退款。",
+            "result": "passed"
+          },
+          {
+            "criterion": "AC-08 连续三次明确的临时未受理后转人工，不出现第四次自动提交。",
+            "result": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "moduleId": "M5",
+      "title": "进度页与客服工作台",
+      "attempt": 1,
+      "revision": 1,
+      "specVersion": "v1.0",
+      "startedAt": "2026-12-18T11:45:08.022Z",
+      "finishedAt": "2026-12-18T11:45:08.850Z",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "contractInputs": [
+        {
+          "moduleId": "M1",
+          "revision": 1
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1
+        }
+      ],
+      "contractSourceFiles": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/contracts/returnDomainContract.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/application/returnApplicationService.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryReturnStore.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/api/httpReturnApplicationHandler.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/application/inspectionDecisionService.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryInspectionStore.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/api/httpInspectionDecisionHandler.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/application/refundOrchestrator.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/infrastructure/simulatedPaymentProvider.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryRefundStore.js"
+        }
+      ],
+      "inputFiles": [],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M5-1-generate.json",
+          "digest": "sha256:6dcbb3c6fe3191eecd30cc34865cfe92485be839e7a4f5df3a4e9a09b87068b4",
+          "inputChars": 86686,
+          "redactedFields": 0,
+          "summary": "本轮按派发单物化 M5 v1 的 5 个交付文件。",
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M5-1-inspect.json",
+          "digest": "sha256:c7db09685ff73a83b11c23698085ed304bab09aebbdad8932771a6908ded263e",
+          "inputChars": 126730,
+          "redactedFields": 0,
+          "summary": "生成阶段自检全部通过（10 项）。",
+          "changedPaths": null
+        }
+      ],
+      "generatedFiles": [
+        {
+          "path": "src/api/returnView.js",
+          "chars": 829
+        },
+        {
+          "path": "src/ui/format.js",
+          "chars": 2291
+        },
+        {
+          "path": "src/ui/mockApi.js",
+          "chars": 9767
+        },
+        {
+          "path": "src/ui/BuyerProgressPage.jsx",
+          "chars": 9795
+        },
+        {
+          "path": "src/ui/AgentWorkbench.jsx",
+          "chars": 14156
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（10 项）。",
+        "tapFile": "evidence/M5-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/api/returnView.js",
+          "chars": 829
+        },
+        {
+          "path": "src/ui/format.js",
+          "chars": 2291
+        },
+        {
+          "path": "src/ui/mockApi.js",
+          "chars": 9767
+        },
+        {
+          "path": "src/ui/BuyerProgressPage.jsx",
+          "chars": 9795
+        },
+        {
+          "path": "src/ui/AgentWorkbench.jsx",
+          "chars": 14156
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-09 390 和 1440 像素宽度下操作按钮都可点击，无横向滚动。",
+          "result": "passed",
+          "evidence": "生成端静态检查：按钮最小高度 44、长词换行、视口脚本包含 390/1440 与窗口内命中；浏览器实测由 5 号独立执行。 日志：M5-attempt1-checks.tap"
+        },
+        {
+          "criterion": "AC-10 退款确认前不显示到账成功；过期决策提示刷新，重复点击不重复提交。",
+          "result": "passed",
+          "evidence": "通过用例：T18 退款提示在渠道确认前不显示到账；T1 五个基础字段缺少确认信号时，已退款状态仍不能显示成功；T6 事件摘要逐字节对比 Node SHA-256，覆盖 UTF-8、填充边界和多块消息；T16 客服过期决定保留独立冲突证据，重复请求不重复记账。命令：node --test-isolation=none --test checks/unit/roles.case.js checks/verify-review.case.js checks/local-chain.case.js；原始输出：M5-attempt1-checks.tap"
+        }
+      ],
+      "faultInjected": false,
+      "selfCheckPassed": true,
+      "status": "completed",
+      "routerError": null,
+      "evidence": {
+        "executor": "agent",
+        "provenance": "agent",
+        "revision": 1,
+        "specVersion": "v1.0",
+        "files": [
+          "src/api/returnView.js",
+          "src/ui/format.js",
+          "src/ui/mockApi.js",
+          "src/ui/BuyerProgressPage.jsx",
+          "src/ui/AgentWorkbench.jsx"
+        ],
+        "acceptance": [
+          {
+            "criterion": "AC-09 390 和 1440 像素宽度下操作按钮都可点击，无横向滚动。",
+            "result": "passed"
+          },
+          {
+            "criterion": "AC-10 退款确认前不显示到账成功；过期决策提示刷新，重复点击不重复提交。",
+            "result": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "moduleId": "M6",
+      "title": "端到端验证与发布判定",
+      "attempt": 1,
+      "revision": 1,
+      "specVersion": "v1.0",
+      "startedAt": "2026-12-18T11:45:08.850Z",
+      "finishedAt": "2026-12-18T11:45:09.352Z",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "inputFiles": [
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/application/refundOrchestrator.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/infrastructure/simulatedPaymentProvider.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryRefundStore.js"
+        },
+        {
+          "moduleId": "M5",
+          "revision": 1,
+          "path": "src/api/returnView.js"
+        },
+        {
+          "moduleId": "M5",
+          "revision": 1,
+          "path": "src/ui/format.js"
+        },
+        {
+          "moduleId": "M5",
+          "revision": 1,
+          "path": "src/ui/mockApi.js"
+        },
+        {
+          "moduleId": "M5",
+          "revision": 1,
+          "path": "src/ui/BuyerProgressPage.jsx"
+        },
+        {
+          "moduleId": "M5",
+          "revision": 1,
+          "path": "src/ui/AgentWorkbench.jsx"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M6-1-generate.json",
+          "digest": "sha256:ebc32435cc00cb6771fb4bdf3e23a73d3bb8fccad5ed6ebba457af25c1578099",
+          "inputChars": 71861,
+          "redactedFields": 0,
+          "summary": "本轮按派发单物化 M6 v1 的 10 个交付文件。",
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M6-1-inspect.json",
+          "digest": "sha256:5ed825cad58cef2b54488bc30b68eca54ce44cab236dd6fd8f8fd3cb25acafbe",
+          "inputChars": 109647,
+          "redactedFields": 0,
+          "summary": "生成阶段自检全部通过（6 项）。",
+          "changedPaths": null
+        }
+      ],
+      "generatedFiles": [
+        {
+          "path": "verify/verify.cjs",
+          "chars": 7010
+        },
+        {
+          "path": "verify/session.cjs",
+          "chars": 3864
+        },
+        {
+          "path": "verify/rollback.cjs",
+          "chars": 3456
+        },
+        {
+          "path": "verify/run.cjs",
+          "chars": 2169
+        },
+        {
+          "path": "verify/load.cjs",
+          "chars": 2766
+        },
+        {
+          "path": "verify/start.cjs",
+          "chars": 334
+        },
+        {
+          "path": "verify/tasks.json",
+          "chars": 6063
+        },
+        {
+          "path": "verify/page.jsx",
+          "chars": 1185
+        },
+        {
+          "path": "verify/views.mjs",
+          "chars": 6556
+        },
+        {
+          "path": "verify/TC5.md",
+          "chars": 516
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（6 项）。",
+        "tapFile": "evidence/M6-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "verify/verify.cjs",
+          "chars": 7010
+        },
+        {
+          "path": "verify/session.cjs",
+          "chars": 3864
+        },
+        {
+          "path": "verify/rollback.cjs",
+          "chars": 3456
+        },
+        {
+          "path": "verify/run.cjs",
+          "chars": 2169
+        },
+        {
+          "path": "verify/load.cjs",
+          "chars": 2766
+        },
+        {
+          "path": "verify/start.cjs",
+          "chars": 334
+        },
+        {
+          "path": "verify/tasks.json",
+          "chars": 6063
+        },
+        {
+          "path": "verify/page.jsx",
+          "chars": 1185
+        },
+        {
+          "path": "verify/views.mjs",
+          "chars": 6556
+        },
+        {
+          "path": "verify/TC5.md",
+          "chars": 516
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-11 模拟一笔实付 12900 分的退货，最终只退 12900 分，页面显示 129.00 元。",
+          "result": "passed",
+          "evidence": "通过用例：离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式。命令：node --test-isolation=none --test checks/local-chain.case.js checks/replay.case.js；原始输出：M6-attempt1-checks.tap"
+        },
+        {
+          "criterion": "AC-12 同时注入退款重复和按钮遮挡，分别归入 M4、M5。仅修一项仍禁止发布。",
+          "result": "passed",
+          "evidence": "生成端合成证据自检：AC-12 同时注入重复退款与按钮遮挡时，仅修 M4 仍报 M5、仅修 M5 仍报 M4；真实证据门禁由 5 号独立执行。"
+        }
+      ],
+      "faultInjected": false,
+      "selfCheckPassed": true,
+      "status": "completed",
+      "routerError": null,
+      "evidence": {
+        "executor": "agent",
+        "provenance": "agent",
+        "revision": 1,
+        "specVersion": "v1.0",
+        "files": [
+          "verify/verify.cjs",
+          "verify/session.cjs",
+          "verify/rollback.cjs",
+          "verify/run.cjs",
+          "verify/load.cjs",
+          "verify/start.cjs",
+          "verify/tasks.json",
+          "verify/page.jsx",
+          "verify/views.mjs",
+          "verify/TC5.md"
+        ],
+        "acceptance": [
+          {
+            "criterion": "AC-11 模拟一笔实付 12900 分的退货，最终只退 12900 分，页面显示 129.00 元。",
+            "result": "passed"
+          },
+          {
+            "criterion": "AC-12 同时注入退款重复和按钮遮挡，分别归入 M4、M5。仅修一项仍禁止发布。",
+            "result": "passed"
+          }
+        ]
+      }
+    }
+  ],
+  "dispatches": [
+    {
+      "moduleId": "M1",
+      "attempt": 1,
+      "dispatch": {
+        "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+        "taskId": "M1",
+        "specVersion": "v1.0",
+        "revision": 1,
+        "attempt": 1
+      },
+      "inputs": [],
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "policyRules": [
+        {
+          "moduleId": "M2",
+          "id": "returnWindowHours",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ],
+      "status": "completed",
+      "error": null
+    },
+    {
+      "moduleId": "M2",
+      "attempt": 1,
+      "dispatch": {
+        "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+        "taskId": "M2",
+        "specVersion": "v1.0",
+        "revision": 1,
+        "attempt": 1
+      },
+      "inputs": [],
+      "contractInputs": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "contract": "POST /v1/returns {orderLineId,reasonCode}，Idempotency-Key；返回 201 {returnId,status,version}。订单快照 {orderLineId,buyerId,amountFen,signedAt,returnable}，UTC 毫秒，金额为整数分。"
+        }
+      ],
+      "contractSourceFiles": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/contracts/returnDomainContract.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/application/returnApplicationService.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryReturnStore.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/api/httpReturnApplicationHandler.js"
+        }
+      ],
+      "policyRules": [
+        {
+          "moduleId": "M2",
+          "id": "returnWindowHours",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ],
+      "status": "completed",
+      "error": null
+    },
+    {
+      "moduleId": "M3",
+      "attempt": 1,
+      "dispatch": {
+        "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+        "taskId": "M3",
+        "specVersion": "v1.0",
+        "revision": 1,
+        "attempt": 1
+      },
+      "inputs": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "contract": "POST /v1/returns {orderLineId,reasonCode}，Idempotency-Key；返回 201 {returnId,status,version}。订单快照 {orderLineId,buyerId,amountFen,signedAt,returnable}，UTC 毫秒，金额为整数分。",
+          "files": [
+            "src/contracts/returnDomainContract.js",
+            "src/application/returnApplicationService.js",
+            "src/infrastructure/inMemoryReturnStore.js",
+            "src/api/httpReturnApplicationHandler.js"
+          ]
+        },
+        {
+          "moduleId": "M2",
+          "revision": 1,
+          "contract": "evaluate(snapshot,submittedAt) -> {eligible,reasonCode,policyVersion}；按 returnId 固化，使用 M1 冻结订单快照。",
+          "files": [
+            "src/return_eligibility_evaluator.js",
+            "src/application/eligibilityCheckConsumer.js"
+          ]
+        }
+      ],
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "policyRules": [
+        {
+          "moduleId": "M2",
+          "id": "returnWindowHours",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ],
+      "status": "completed",
+      "error": null
+    },
+    {
+      "moduleId": "M4",
+      "attempt": 1,
+      "dispatch": {
+        "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+        "taskId": "M4",
+        "specVersion": "v1.0",
+        "revision": 1,
+        "attempt": 1
+      },
+      "inputs": [
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "contract": "POST /v1/returns/{id}/inspection {eventId,result,version}；POST /v1/returns/{id}/decision {decision,reason,version}；批准事件包含 returnId、amountFen、version。",
+          "files": [
+            "src/application/inspectionDecisionService.js",
+            "src/infrastructure/inMemoryInspectionStore.js",
+            "src/api/httpInspectionDecisionHandler.js"
+          ]
+        }
+      ],
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "policyRules": [
+        {
+          "moduleId": "M2",
+          "id": "returnWindowHours",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ],
+      "status": "completed",
+      "error": null
+    },
+    {
+      "moduleId": "M5",
+      "attempt": 1,
+      "dispatch": {
+        "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+        "taskId": "M5",
+        "specVersion": "v1.0",
+        "revision": 1,
+        "attempt": 1
+      },
+      "inputs": [],
+      "contractInputs": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "contract": "POST /v1/returns {orderLineId,reasonCode}，Idempotency-Key；返回 201 {returnId,status,version}。订单快照 {orderLineId,buyerId,amountFen,signedAt,returnable}，UTC 毫秒，金额为整数分。"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "contract": "POST /v1/returns/{id}/inspection {eventId,result,version}；POST /v1/returns/{id}/decision {decision,reason,version}；批准事件包含 returnId、amountFen、version。"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "contract": "refund(returnId,amountFen) / lookup(returnId) -> {state,providerRef}；按 returnId 去重，保存唯一渠道流水。"
+        }
+      ],
+      "contractSourceFiles": [
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/contracts/returnDomainContract.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/application/returnApplicationService.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryReturnStore.js"
+        },
+        {
+          "moduleId": "M1",
+          "revision": 1,
+          "path": "src/api/httpReturnApplicationHandler.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/application/inspectionDecisionService.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryInspectionStore.js"
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1,
+          "path": "src/api/httpInspectionDecisionHandler.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/application/refundOrchestrator.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/infrastructure/simulatedPaymentProvider.js"
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "path": "src/infrastructure/inMemoryRefundStore.js"
+        }
+      ],
+      "policyRules": [
+        {
+          "moduleId": "M2",
+          "id": "returnWindowHours",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ],
+      "status": "completed",
+      "error": null
+    },
+    {
+      "moduleId": "M6",
+      "attempt": 1,
+      "dispatch": {
+        "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+        "taskId": "M6",
+        "specVersion": "v1.0",
+        "revision": 1,
+        "attempt": 1
+      },
+      "inputs": [
+        {
+          "moduleId": "M4",
+          "revision": 1,
+          "contract": "refund(returnId,amountFen) / lookup(returnId) -> {state,providerRef}；按 returnId 去重，保存唯一渠道流水。",
+          "files": [
+            "src/application/refundOrchestrator.js",
+            "src/infrastructure/simulatedPaymentProvider.js",
+            "src/infrastructure/inMemoryRefundStore.js"
+          ]
+        },
+        {
+          "moduleId": "M5",
+          "revision": 1,
+          "contract": "GET /v1/returns/{id} -> {status,version,amountFen,updatedAt,nextAction}；客服调用 M3 决策接口。",
+          "files": [
+            "src/api/returnView.js",
+            "src/ui/format.js",
+            "src/ui/mockApi.js",
+            "src/ui/BuyerProgressPage.jsx",
+            "src/ui/AgentWorkbench.jsx"
+          ]
+        }
+      ],
+      "contractInputs": [],
+      "contractSourceFiles": [],
+      "policyRules": [
+        {
+          "moduleId": "M2",
+          "id": "returnWindowHours",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ],
+      "status": "completed",
+      "error": null
+    }
+  ],
+  "assembly": {
+    "directory": "deliver/ret-001-v1.0",
+    "version": "v1.0",
+    "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+    "fileCount": 66,
+    "sourceCounts": {
+      "reused-example": 33,
+      "manual": 5,
+      "generated": 27
+    },
+    "repair": {
+      "changed": [
+        "src/application/refundOrchestrator.js"
+      ],
+      "expectedChanged": [
+        "src/application/refundOrchestrator.js"
+      ],
+      "unchangedCount": 64,
+      "mtimeChangedCount": 0
+    },
+    "preservationPassed": true,
+    "planRepairChanges": [
+      {
+        "taskId": "M4",
+        "path": "src/application/refundOrchestrator.js",
+        "action": "replaced"
+      }
+    ],
+    "requiredModuleFiles": 27
+  },
+  "m4": {
+    "taskId": "M4",
+    "initialFailed": [
+      "TC8 验货与客服批准进入退款，对账挂起后不再提交",
+      "离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式",
+      "临时未受理后发生新超时，旧结果不能触发第三次提交",
+      "客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发",
+      "TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款",
+      "TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交",
+      "TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款",
+      "TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工",
+      "TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令",
+      "TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE",
+      "TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交",
+      "TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令",
+      "AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一",
+      "AC-07 渠道已记账但超时：lookup 恢复成功且不再提交",
+      "AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交",
+      "渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不计临时未受理",
+      "退款提交失败保持一致，恢复后仅查单 对账确认",
+      "挂起后渠道迟到成功仅由对账员查原单恢复，自动重放不再发指令"
+    ],
+    "repairedPassed": true,
+    "repairedTests": [
+      "TC8 验货与客服批准进入退款，对账挂起后不再提交",
+      "离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式",
+      "T16 退款中和对账中禁止再次验货，真实 HTTP 适配层返回 409 和错误代码",
+      "T18 退款提示在渠道确认前不显示到账",
+      "重启时先查原指令，未知时不再提交",
+      "临时未受理后发生新超时，旧结果不能触发第三次提交",
+      "成功响应缺流水或金额不符，一律挂起",
+      "同一渠道流水不允许绑定两张申请",
+      "客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发",
+      "客服可查看争议证据，仓库队列没有争议证据和退款金额",
+      "TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款",
+      "TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交",
+      "TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款",
+      "TC4-AC07-04 同一 returnId 重复驱动只产生一笔退款与唯一流水号",
+      "TC4-AC07-05 并发驱动同一 returnId 只提交一次并锁定唯一流水号",
+      "TC4-AC07-06 成功记录锁定：外部二次写不得覆盖既有流水号",
+      "TC4-AC07-06b 并发写同一 returnId 仅保留一个成功流水号",
+      "TC4-AC07-06c 渠道已回成功但退货写入失败时不发布确认，重放经查单恢复",
+      "TC4-AC07-07 非 APPROVED 退货不可发起退款（409 INVALID_TRANSITION）",
+      "TC4-AC07-08 REFUNDING 缺少退款指令时拒绝续跑",
+      "TC4-AC07-09 退货不存在返回 404 NOT_FOUND",
+      "TC4-AC07-10 金额非法（0 分 / 非整数）时不发起渠道调用",
+      "TC4-AC07-11 退款确认前不得显示到账成功",
+      "TC4-AC07-12 人工确认遇到流水被其他退货占用时保持挂起与原指令",
+      "TC4-AC08-01 连续三次明确临时未受理后转人工，无第四次自动提交",
+      "TC4-AC08-02 MANUAL 后重放与推进时钟均不再自动提交",
+      "TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工",
+      "TC4-AC08-04 两次临时未受理后成功：按 2s/4s 等待并保存唯一流水号",
+      "TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令",
+      "TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE",
+      "TC4-AC08-07 永久失败进入 RECONCILE 且不自动重试，重放不再提交",
+      "TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交",
+      "TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令",
+      "AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一",
+      "AC-07 渠道已记账但超时：lookup 恢复成功且不再提交",
+      "AC-08 连续三次明确临时未受理后转人工，不出现第四次自动提交",
+      "AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交",
+      "永久失败进入 RECONCILE 且不自动重试，重放不再提交",
+      "渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不计临时未受理",
+      "同一 returnId 重复驱动只产生一笔退款与唯一流水号",
+      "并发驱动同一 returnId 只提交一次并产生唯一流水号",
+      "外部直接 saveRefund 并发时仍只锁定唯一流水号",
+      "非 APPROVED 退货不可发起退款，返回 409 INVALID_TRANSITION",
+      "REFUNDING 缺少退款指令时拒绝续跑",
+      "退款确认前不得显示到账成功",
+      "退款提交失败保持一致，恢复后仅查单 对账确认",
+      "退款提交失败保持一致，恢复后仅查单 自动退款",
+      "旧数据单边成功且申请仍待对账时不报成功",
+      "成功审计写入失败时不发布确认，重试通过查单恢复",
+      "缺金额且查单也无可核实金额时必须挂起，不得重复提交",
+      "挂起后渠道迟到成功仅由对账员查原单恢复，自动重放不再发指令",
+      "REFUNDING 旧成功指令仅在渠道金额流水一致时恢复，未核实则挂起",
+      "人工确认遇到占用流水保持原指令和挂起状态"
+    ],
+    "diagnostics": [
+      "AC-07 recovered {\"providerRef\":\"PR-000001-R-300\",\"refundCalls\":1}",
+      "AC-07 partial-lookup {\"state\":\"UNKNOWN\",\"refundCalls\":1}",
+      "AC-07 recovered {\"providerRef\":\"PR-000001-RET-900\",\"refundCalls\":1}"
+    ],
+    "changedPaths": [
+      "src/application/refundOrchestrator.js"
+    ],
+    "beforeSha256": "sha256:b044cfd15da6eb2d9cd2ae72363035040637e38c63975753b2f474da4d7e5e5c",
+    "afterSha256": "sha256:b730f423a270302f2f314620407fd6bbd24617937c862264b2c2fa24d2399893",
+    "providerRefundCallsExpected": 1,
+    "note": "AC-07 要求首次成功但响应丢失后先 lookup 原文，不得再次 refund；修复后 TAP 与诊断如下。",
+    "initialCheck": {
+      "failedNames": [
+        "TC8 验货与客服批准进入退款，对账挂起后不再提交",
+        "离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式",
+        "临时未受理后发生新超时，旧结果不能触发第三次提交",
+        "客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发",
+        "TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款",
+        "TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交",
+        "TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款",
+        "TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工",
+        "TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令",
+        "TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE",
+        "TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交",
+        "TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令",
+        "AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一",
+        "AC-07 渠道已记账但超时：lookup 恢复成功且不再提交",
+        "AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交",
+        "渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不计临时未受理",
+        "退款提交失败保持一致，恢复后仅查单 对账确认",
+        "挂起后渠道迟到成功仅由对账员查原单恢复，自动重放不再发指令"
+      ],
+      "tests": 53,
+      "tapFile": "evidence/M4-initial-checks.tap"
+    },
+    "repairedCheck": {
+      "tests": 53,
+      "failedNames": [],
+      "tapFile": "evidence/M4-repaired-checks.tap"
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,9 @@
+/evidence/
+/node_modules/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+*.tap
+se-workflow.json

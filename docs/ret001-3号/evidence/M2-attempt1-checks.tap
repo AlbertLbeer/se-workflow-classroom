@@ -1,0 +1,158 @@
+TAP version 13
+# Subtest: TC7-A AC-03: 签收后第 168 小时整允许，多 1 毫秒拒绝
+ok 1 - TC7-A AC-03: 签收后第 168 小时整允许，多 1 毫秒拒绝
+  ---
+  duration_ms: 3.941
+  type: 'test'
+  ...
+# TC7-A boundary168h {"atBoundary":{"eligible":true,"reasonCode":"ELIGIBLE","policyVersion":"RET-ELIG-1.0.0"},"overBy1Ms":{"eligible":false,"reasonCode":"OUT_OF_WINDOW","policyVersion":"RET-ELIG-1.0.0"}}
+# Subtest: TC7-B AC-04/AC-02 未签收、不可退订单行资格拒绝且不得进入仓库流程；跨买家 404
+ok 2 - TC7-B AC-04/AC-02 未签收、不可退订单行资格拒绝且不得进入仓库流程；跨买家 404
+  ---
+  duration_ms: 4.956
+  type: 'test'
+  ...
+# TC7-B rejected {"notSigned":{"status":"REJECTED","reason":"NOT_SIGNED"},"notReturnable":{"status":"REJECTED","reason":"PRODUCT_NOT_RETURNABLE"},"lateInspection":200,"crossBuyer":404}
+# Subtest: TC7 主链路：申请→outbox资格事件→T3消费进 WAIT_INSPECTION→验货(含重放)→过期/正确版本决策→金额与版本一致
+ok 3 - TC7 主链路：申请→outbox资格事件→T3消费进 WAIT_INSPECTION→验货(含重放)→过期/正确版本决策→金额与版本一致
+  ---
+  duration_ms: 6.7446
+  type: 'test'
+  ...
+# TC7 evidence {"returnId":"RET-000001","amountFen":12900,"finalStatus":"APPROVED","finalVersion":3,"returnId2":"RET-000001","finalStatus2":"APPROVED","finalVersion2":4,"log":[{"step":"create","status":201,"body":{"returnId":"RET-000001","status":"CHECKING","version":1}},{"step":"eligibility@submittedAt","result":{"eligible":true,"reasonCode":"ELIGIBLE","policyVersion":"RET-ELIG-1.0.0"},"solidified":{"returnId":"RET-000001","eligible":true,"reasonCode":"ELIGIBLE","policyVersion":"RET-ELIG-1.0.0","evaluatedAt":"2025-01-07T23:00:00.000Z"},"status":"WAIT_INSPECTION","version":2},{"step":"inspection","status":200,"body":{"returnId":"RET-000001","status":"APPROVED","version":3,"inspectionResult":"PASS"}},{"step":"inspection-replay","status":200,"body":{"returnId":"RET-000001","status":"APPROVED","version":3,"duplicate":true}},{"step":"decision-stale","status":409,"body":{"error":{"code":"VERSION_CONFLICT","message":"VERSION_CONFLICT"}}},{"step":"decision","status":200,"body":{"returnId":"RET-000001","status":"APPROVED","version":4,"decision":"APPROVE"}}]}
+# Subtest: TC7-C R7/R1 异常处理：缺身份 401、角色不符 403、同键同参重放不重复建单
+ok 4 - TC7-C R7/R1 异常处理：缺身份 401、角色不符 403、同键同参重放不重复建单
+  ---
+  duration_ms: 1.6509
+  type: 'test'
+  ...
+# TC7-C errors {"noIdentity":401,"wrongRole":403,"replaySameId":true,"conflict":409,"csDecisionOnChecking":409}
+# Subtest: AC-03 签收后第 168 小时整允许申请
+ok 5 - AC-03 签收后第 168 小时整允许申请
+  ---
+  duration_ms: 0.3891
+  type: 'test'
+  ...
+# Subtest: AC-03 签收后多 1 毫秒拒绝，原因明确为超期
+ok 6 - AC-03 签收后多 1 毫秒拒绝，原因明确为超期
+  ---
+  duration_ms: 0.3694
+  type: 'test'
+  ...
+# Subtest: AC-04 未签收订单返回 NOT_SIGNED 且不可进入流程
+ok 7 - AC-04 未签收订单返回 NOT_SIGNED 且不可进入流程
+  ---
+  duration_ms: 0.276
+  type: 'test'
+  ...
+# Subtest: AC-04 不可退商品返回 PRODUCT_NOT_RETURNABLE 且不可进入流程
+ok 8 - AC-04 不可退商品返回 PRODUCT_NOT_RETURNABLE 且不可进入流程
+  ---
+  duration_ms: 0.2988
+  type: 'test'
+  ...
+# Subtest: AC-04 未签收且不可退时优先返回 NOT_SIGNED（固化优先级）
+ok 9 - AC-04 未签收且不可退时优先返回 NOT_SIGNED（固化优先级）
+  ---
+  duration_ms: 0.4022
+  type: 'test'
+  ...
+# Subtest: 缺 orderLineId 返回 ORDER_LINE_NOT_FOUND，不混同为不可退
+ok 10 - 缺 orderLineId 返回 ORDER_LINE_NOT_FOUND，不混同为不可退
+  ---
+  duration_ms: 0.4218
+  type: 'test'
+  ...
+# Subtest: 签收瞬间（0ms）允许申请
+ok 11 - 签收瞬间（0ms）允许申请
+  ---
+  duration_ms: 0.2677
+  type: 'test'
+  ...
+# Subtest: 申请早于签收（负差值）拒绝为 OUT_OF_WINDOW
+ok 12 - 申请早于签收（负差值）拒绝为 OUT_OF_WINDOW
+  ---
+  duration_ms: 0.2099
+  type: 'test'
+  ...
+# Subtest: 第 168 小时前后各 1ms 成对边界：-1ms 允许，+1ms 拒绝
+ok 13 - 第 168 小时前后各 1ms 成对边界：-1ms 允许，+1ms 拒绝
+  ---
+  duration_ms: 0.232
+  type: 'test'
+  ...
+# Subtest: 非法时间戳抛 INVALID_ARGUMENT，不以业务原因掩盖调用方错误
+ok 14 - 非法时间戳抛 INVALID_ARGUMENT，不以业务原因掩盖调用方错误
+  ---
+  duration_ms: 0.9223
+  type: 'test'
+  ...
+# Subtest: 快照结构错误（缺少 buyerId / returnable 非布尔）抛 INVALID_ARGUMENT
+ok 15 - 快照结构错误（缺少 buyerId / returnable 非布尔）抛 INVALID_ARGUMENT
+  ---
+  duration_ms: 0.3252
+  type: 'test'
+  ...
+# Subtest: evaluate 不修改入参且重复调用结果一致（纯函数、无副作用）
+ok 16 - evaluate 不修改入参且重复调用结果一致（纯函数、无副作用）
+  ---
+  duration_ms: 0.3033
+  type: 'test'
+  ...
+# Subtest: 所有拒绝场景 mayCreateRefundInstruction 恒为 false
+ok 17 - 所有拒绝场景 mayCreateRefundInstruction 恒为 false
+  ---
+  duration_ms: 0.2357
+  type: 'test'
+  ...
+# Subtest: 仅在 eligible=true 时允许进入仓库流程并提示 WAIT_INSPECTION
+ok 18 - 仅在 eligible=true 时允许进入仓库流程并提示 WAIT_INSPECTION
+  ---
+  duration_ms: 0.2197
+  type: 'test'
+  ...
+# Subtest: solidifyEligibilityResult 按 returnId 固化并保留 policyVersion
+ok 19 - solidifyEligibilityResult 按 returnId 固化并保留 policyVersion
+  ---
+  duration_ms: 1.4804
+  type: 'test'
+  ...
+# Subtest: solidifyEligibilityResult 缺少 evaluatedAt 或 returnId 时抛 INVALID_ARGUMENT
+ok 20 - solidifyEligibilityResult 缺少 evaluatedAt 或 returnId 时抛 INVALID_ARGUMENT
+  ---
+  duration_ms: 0.4215
+  type: 'test'
+  ...
+# Subtest: T3 零时、168 小时、前后偏移 1 毫秒
+ok 21 - T3 零时、168 小时、前后偏移 1 毫秒
+  ---
+  duration_ms: 0.3443
+  type: 'test'
+  ...
+# Subtest: T3 时间戳必须为有效 UTC 毫秒，未签收或不可退有明确原因
+ok 22 - T3 时间戳必须为有效 UTC 毫秒，未签收或不可退有明确原因
+  ---
+  duration_ms: 0.4151
+  type: 'test'
+  ...
+# Subtest: T6 模拟申请接口按买家和请求键重放，订单行独立去重
+ok 23 - T6 模拟申请接口按买家和请求键重放，订单行独立去重
+  ---
+  duration_ms: 1239.9745
+  type: 'test'
+  ...
+# Subtest: T6 待验货队列、事件去重、客服交接与过期处理
+ok 24 - T6 待验货队列、事件去重、客服交接与过期处理
+  ---
+  duration_ms: 1830.057
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3275.0534
