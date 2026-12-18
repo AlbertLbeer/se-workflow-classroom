@@ -1,0 +1,335 @@
+TAP version 13
+# Subtest: TC8 验货与客服批准进入退款，对账挂起后不再提交
+ok 1 - TC8 验货与客服批准进入退款，对账挂起后不再提交
+  ---
+  duration_ms: 50.9633
+  type: 'test'
+  ...
+# {"waits":[2000,4000],"calls":{"refund":6,"lookup":2},"ids":[["R-400","SUCCESS",1],["R-401","SUCCESS",1],["R-402","MANUAL",3],["R-403","UNKNOWN",1]]}
+# Subtest: 离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式
+ok 2 - 离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式
+  ---
+  duration_ms: 14.9637
+  type: 'test'
+  ...
+# {"applications":20,"initialEvents":1,"states":["WAIT_INSPECTION","APPROVED","REFUNDING","REFUNDED"],"refundDrives":20,"channel":{"refund":1,"lookup":1},"ledger":[{"seq":1,"state":"SUCCESS","providerRef":"PR-000001-RET-000001","amountFen":12900,"at":"2026-01-02T00:00:00.000Z"}],"display":"¥129.00"}
+# Subtest: T16 退款中和对账中禁止再次验货，真实 HTTP 适配层返回 409 和错误代码
+ok 3 - T16 退款中和对账中禁止再次验货，真实 HTTP 适配层返回 409 和错误代码
+  ---
+  duration_ms: 2.0366
+  type: 'test'
+  ...
+# Subtest: T18 退款提示在渠道确认前不显示到账
+ok 4 - T18 退款提示在渠道确认前不显示到账
+  ---
+  duration_ms: 1.8862
+  type: 'test'
+  ...
+# Subtest: 重启时先查原指令，未知时不再提交
+ok 5 - 重启时先查原指令，未知时不再提交
+  ---
+  duration_ms: 2.3473
+  type: 'test'
+  ...
+# Subtest: 临时未受理后发生新超时，旧结果不能触发第三次提交
+ok 6 - 临时未受理后发生新超时，旧结果不能触发第三次提交
+  ---
+  duration_ms: 2.5838
+  type: 'test'
+  ...
+# Subtest: 成功响应缺流水或金额不符，一律挂起
+ok 7 - 成功响应缺流水或金额不符，一律挂起
+  ---
+  duration_ms: 1.3498
+  type: 'test'
+  ...
+# Subtest: 同一渠道流水不允许绑定两张申请
+ok 8 - 同一渠道流水不允许绑定两张申请
+  ---
+  duration_ms: 6.3795
+  type: 'test'
+  ...
+# Subtest: 客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发
+ok 9 - 客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发
+  ---
+  duration_ms: 3.9565
+  type: 'test'
+  ...
+# Subtest: 客服可查看争议证据，仓库队列没有争议证据和退款金额
+ok 10 - 客服可查看争议证据，仓库队列没有争议证据和退款金额
+  ---
+  duration_ms: 253.8986
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款
+ok 11 - TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款
+  ---
+  duration_ms: 1.9038
+  type: 'test'
+  ...
+# AC-07 recovered {"providerRef":"PR-000001-R-300","refundCalls":1}
+# Subtest: TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交
+ok 12 - TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交
+  ---
+  duration_ms: 0.6299
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款
+ok 13 - TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款
+  ---
+  duration_ms: 0.7496
+  type: 'test'
+  ...
+# AC-07 partial-lookup {"state":"UNKNOWN","refundCalls":1}
+# Subtest: TC4-AC07-04 同一 returnId 重复驱动只产生一笔退款与唯一流水号
+ok 14 - TC4-AC07-04 同一 returnId 重复驱动只产生一笔退款与唯一流水号
+  ---
+  duration_ms: 0.4255
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-05 并发驱动同一 returnId 只提交一次并锁定唯一流水号
+ok 15 - TC4-AC07-05 并发驱动同一 returnId 只提交一次并锁定唯一流水号
+  ---
+  duration_ms: 0.4579
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-06 成功记录锁定：外部二次写不得覆盖既有流水号
+ok 16 - TC4-AC07-06 成功记录锁定：外部二次写不得覆盖既有流水号
+  ---
+  duration_ms: 0.2898
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-06b 并发写同一 returnId 仅保留一个成功流水号
+ok 17 - TC4-AC07-06b 并发写同一 returnId 仅保留一个成功流水号
+  ---
+  duration_ms: 0.1904
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-06c 渠道已回成功但退货写入失败时不发布确认，重放经查单恢复
+ok 18 - TC4-AC07-06c 渠道已回成功但退货写入失败时不发布确认，重放经查单恢复
+  ---
+  duration_ms: 0.9841
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-07 非 APPROVED 退货不可发起退款（409 INVALID_TRANSITION）
+ok 19 - TC4-AC07-07 非 APPROVED 退货不可发起退款（409 INVALID_TRANSITION）
+  ---
+  duration_ms: 1.0649
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-08 REFUNDING 缺少退款指令时拒绝续跑
+ok 20 - TC4-AC07-08 REFUNDING 缺少退款指令时拒绝续跑
+  ---
+  duration_ms: 0.5135
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-09 退货不存在返回 404 NOT_FOUND
+ok 21 - TC4-AC07-09 退货不存在返回 404 NOT_FOUND
+  ---
+  duration_ms: 0.4849
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-10 金额非法（0 分 / 非整数）时不发起渠道调用
+ok 22 - TC4-AC07-10 金额非法（0 分 / 非整数）时不发起渠道调用
+  ---
+  duration_ms: 0.4339
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-11 退款确认前不得显示到账成功
+ok 23 - TC4-AC07-11 退款确认前不得显示到账成功
+  ---
+  duration_ms: 0.1478
+  type: 'test'
+  ...
+# Subtest: TC4-AC07-12 人工确认遇到流水被其他退货占用时保持挂起与原指令
+ok 24 - TC4-AC07-12 人工确认遇到流水被其他退货占用时保持挂起与原指令
+  ---
+  duration_ms: 0.5513
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-01 连续三次明确临时未受理后转人工，无第四次自动提交
+ok 25 - TC4-AC08-01 连续三次明确临时未受理后转人工，无第四次自动提交
+  ---
+  duration_ms: 0.8376
+  type: 'test'
+  ...
+# AC-08 manual {"refundCalls":3,"waits":[2000,4000]}
+# Subtest: TC4-AC08-02 MANUAL 后重放与推进时钟均不再自动提交
+ok 26 - TC4-AC08-02 MANUAL 后重放与推进时钟均不再自动提交
+  ---
+  duration_ms: 0.5541
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工
+ok 27 - TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工
+  ---
+  duration_ms: 0.3787
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-04 两次临时未受理后成功：按 2s/4s 等待并保存唯一流水号
+ok 28 - TC4-AC08-04 两次临时未受理后成功：按 2s/4s 等待并保存唯一流水号
+  ---
+  duration_ms: 0.3996
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令
+ok 29 - TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令
+  ---
+  duration_ms: 0.4558
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE
+ok 30 - TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE
+  ---
+  duration_ms: 0.679
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-07 永久失败进入 RECONCILE 且不自动重试，重放不再提交
+ok 31 - TC4-AC08-07 永久失败进入 RECONCILE 且不自动重试，重放不再提交
+  ---
+  duration_ms: 0.3311
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交
+ok 32 - TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交
+  ---
+  duration_ms: 2.9201
+  type: 'test'
+  ...
+# Subtest: TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令
+ok 33 - TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令
+  ---
+  duration_ms: 0.7247
+  type: 'test'
+  ...
+# Subtest: AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一
+ok 34 - AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一
+  ---
+  duration_ms: 0.5621
+  type: 'test'
+  ...
+# AC-07 recovered {"providerRef":"PR-000001-RET-900","refundCalls":1}
+# Subtest: AC-07 渠道已记账但超时：lookup 恢复成功且不再提交
+ok 35 - AC-07 渠道已记账但超时：lookup 恢复成功且不再提交
+  ---
+  duration_ms: 0.2928
+  type: 'test'
+  ...
+# Subtest: AC-08 连续三次明确临时未受理后转人工，不出现第四次自动提交
+ok 36 - AC-08 连续三次明确临时未受理后转人工，不出现第四次自动提交
+  ---
+  duration_ms: 0.4849
+  type: 'test'
+  ...
+# AC-08 manual {"refundCalls":3,"waits":[2000,4000]}
+# Subtest: AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交
+ok 37 - AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交
+  ---
+  duration_ms: 0.3683
+  type: 'test'
+  ...
+# Subtest: 永久失败进入 RECONCILE 且不自动重试，重放不再提交
+ok 38 - 永久失败进入 RECONCILE 且不自动重试，重放不再提交
+  ---
+  duration_ms: 0.3192
+  type: 'test'
+  ...
+# Subtest: 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不计临时未受理
+ok 39 - 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不计临时未受理
+  ---
+  duration_ms: 0.3232
+  type: 'test'
+  ...
+# Subtest: 同一 returnId 重复驱动只产生一笔退款与唯一流水号
+ok 40 - 同一 returnId 重复驱动只产生一笔退款与唯一流水号
+  ---
+  duration_ms: 0.3326
+  type: 'test'
+  ...
+# Subtest: 并发驱动同一 returnId 只提交一次并产生唯一流水号
+ok 41 - 并发驱动同一 returnId 只提交一次并产生唯一流水号
+  ---
+  duration_ms: 0.5767
+  type: 'test'
+  ...
+# Subtest: 外部直接 saveRefund 并发时仍只锁定唯一流水号
+ok 42 - 外部直接 saveRefund 并发时仍只锁定唯一流水号
+  ---
+  duration_ms: 0.3064
+  type: 'test'
+  ...
+# Subtest: 非 APPROVED 退货不可发起退款，返回 409 INVALID_TRANSITION
+ok 43 - 非 APPROVED 退货不可发起退款，返回 409 INVALID_TRANSITION
+  ---
+  duration_ms: 0.3779
+  type: 'test'
+  ...
+# Subtest: REFUNDING 缺少退款指令时拒绝续跑
+ok 44 - REFUNDING 缺少退款指令时拒绝续跑
+  ---
+  duration_ms: 0.5725
+  type: 'test'
+  ...
+# Subtest: 退款确认前不得显示到账成功
+ok 45 - 退款确认前不得显示到账成功
+  ---
+  duration_ms: 0.1534
+  type: 'test'
+  ...
+# Subtest: 退款提交失败保持一致，恢复后仅查单 对账确认
+ok 46 - 退款提交失败保持一致，恢复后仅查单 对账确认
+  ---
+  duration_ms: 1.1035
+  type: 'test'
+  ...
+# Subtest: 退款提交失败保持一致，恢复后仅查单 自动退款
+ok 47 - 退款提交失败保持一致，恢复后仅查单 自动退款
+  ---
+  duration_ms: 0.5546
+  type: 'test'
+  ...
+# Subtest: 旧数据单边成功且申请仍待对账时不报成功
+ok 48 - 旧数据单边成功且申请仍待对账时不报成功
+  ---
+  duration_ms: 0.5148
+  type: 'test'
+  ...
+# Subtest: 成功审计写入失败时不发布确认，重试通过查单恢复
+ok 49 - 成功审计写入失败时不发布确认，重试通过查单恢复
+  ---
+  duration_ms: 0.9343
+  type: 'test'
+  ...
+# Subtest: 缺金额且查单也无可核实金额时必须挂起，不得重复提交
+ok 50 - 缺金额且查单也无可核实金额时必须挂起，不得重复提交
+  ---
+  duration_ms: 0.6171
+  type: 'test'
+  ...
+# Subtest: 挂起后渠道迟到成功仅由对账员查原单恢复，自动重放不再发指令
+ok 51 - 挂起后渠道迟到成功仅由对账员查原单恢复，自动重放不再发指令
+  ---
+  duration_ms: 0.9382
+  type: 'test'
+  ...
+# Subtest: REFUNDING 旧成功指令仅在渠道金额流水一致时恢复，未核实则挂起
+ok 52 - REFUNDING 旧成功指令仅在渠道金额流水一致时恢复，未核实则挂起
+  ---
+  duration_ms: 0.7685
+  type: 'test'
+  ...
+# Subtest: 人工确认遇到占用流水保持原指令和挂起状态
+ok 53 - 人工确认遇到占用流水保持原指令和挂起状态
+  ---
+  duration_ms: 0.5713
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 606.7028

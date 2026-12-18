@@ -1,0 +1,86 @@
+TAP version 13
+# Subtest: T23 契约交接，校验金额、顺序、视图、角色、异常入参和未声明字段
+ok 1 - T23 契约交接，校验金额、顺序、视图、角色、异常入参和未声明字段
+  ---
+  duration_ms: 530.163
+  type: 'test'
+  ...
+# {"count":7,"errors":[{"location":"M1/missing","status":400,"code":"INVALID_INPUT"},{"location":"M1/type","status":400,"code":"INVALID_INPUT"},{"location":"M1/undeclared","status":400,"code":"AMOUNT_NOT_ALLOWED"},{"location":"M3/missing","status":400,"code":"INVALID_INPUT"},{"location":"M3/type","status":400,"code":"INVALID_INPUT"},{"location":"M3/version","status":409,"code":"VERSION_CONFLICT"},{"location":"M3/state","status":409,"code":"INVALID_TRANSITION"}]}
+# Subtest: T23 资格快照与退款请求、回执和读取视图的异常边界
+ok 2 - T23 资格快照与退款请求、回执和读取视图的异常边界
+  ---
+  duration_ms: 4.4114
+  type: 'test'
+  ...
+# ["M2/missing","M2/type","M2/extra cannot override","M4/X/INVALID_AMOUNT","M4/Y/INVALID_AMOUNT","M4/Z/INVALID_TRANSITION","M4/absent/NOT_FOUND","M4/receipt/7","M4/receipt/8","M4/receipt/9"]
+# Subtest: TC1-A AC-01: 同一买家并发 20 次相同请求只落 1 单 1 事件
+ok 3 - TC1-A AC-01: 同一买家并发 20 次相同请求只落 1 单 1 事件
+  ---
+  duration_ms: 3.4625
+  type: 'test'
+  ...
+# TC1-A evidence {"concurrentCount":20,"uniqueReturnIds":1,"status201":20,"replayed":19,"events":1,"sample":[{"label":"concurrent\#1","status":201,"returnId":"RET-000001","bodyStatus":"CHECKING","version":1,"replayed":false,"ms":1.234},{"label":"concurrent\#2","status":201,"returnId":"RET-000001","bodyStatus":"CHECKING","version":1,"replayed":true,"ms":1.332},{"label":"concurrent\#3","status":201,"returnId":"RET-000001","bodyStatus":"CHECKING","version":1,"replayed":true,"ms":1.358}]}
+# Subtest: TC1-B AC-02: 同键改参数返回 409，且不新增记录
+ok 4 - TC1-B AC-02: 同键改参数返回 409，且不新增记录
+  ---
+  duration_ms: 0.6053
+  type: 'test'
+  ...
+# Subtest: TC1-C 越权与权限: 跨买家 404 且不泄露订单详情；缺身份 401；角色不符 403
+ok 5 - TC1-C 越权与权限: 跨买家 404 且不泄露订单详情；缺身份 401；角色不符 403
+  ---
+  duration_ms: 0.7859
+  type: 'test'
+  ...
+# Subtest: TC1-D 同订单行换幂等键重复申请返回 409 DUPLICATE_APPLICATION
+ok 6 - TC1-D 同订单行换幂等键重复申请返回 409 DUPLICATE_APPLICATION
+  ---
+  duration_ms: 2.2376
+  type: 'test'
+  ...
+# Subtest: TC1-E 超时后用原幂等键重试/查询复用原单，不重复提交
+ok 7 - TC1-E 超时后用原幂等键重试/查询复用原单，不重复提交
+  ---
+  duration_ms: 0.9355
+  type: 'test'
+  ...
+# Subtest: TC1-F T14 修订回归: 幂等重放/查询返回主记录当前 status/version 而非固化快照
+ok 8 - TC1-F T14 修订回归: 幂等重放/查询返回主记录当前 status/version 而非固化快照
+  ---
+  duration_ms: 3.042
+  type: 'test'
+  ...
+# Subtest: TC1-G T14 修订回归: 同一幂等键跨不同订单行并发被正确串行（同参/异参均不误判）
+ok 9 - TC1-G T14 修订回归: 同一幂等键跨不同订单行并发被正确串行（同参/异参均不误判）
+  ---
+  duration_ms: 0.7888
+  type: 'test'
+  ...
+# Subtest: TC1-H R8 单测记录: 申请接口本用例耗时与 P95 基线（非 10 分钟压测）
+ok 10 - TC1-H R8 单测记录: 申请接口本用例耗时与 P95 基线（非 10 分钟压测）
+  ---
+  duration_ms: 1.1645
+  type: 'test'
+  ...
+# TC1-H p95-baseline {"samples":20,"p95Ms":0.045,"note":"unit-level baseline only; formal AC/R8 P95<=500ms requires M6 load test"}
+# Subtest: T18 对账员按单可查待对账金额，不能查其他单、列表或提交决定
+ok 11 - T18 对账员按单可查待对账金额，不能查其他单、列表或提交决定
+  ---
+  duration_ms: 258.3669
+  type: 'test'
+  ...
+# Subtest: T1 五个基础字段缺少确认信号时，已退款状态仍不能显示成功
+ok 12 - T1 五个基础字段缺少确认信号时，已退款状态仍不能显示成功
+  ---
+  duration_ms: 5.3884
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 997.0935

@@ -19,6 +19,8 @@ coverage/
 tmp/
 .playwright-mcp/
 case/.work/
+.npm-cache/
+docs/ret001-3号/work/
 
 # Keep one reproducible verification bundle in the handoff.
 case/records/verification/*

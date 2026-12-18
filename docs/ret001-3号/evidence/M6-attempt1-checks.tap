@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: 离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式
+ok 1 - 离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式
+  ---
+  duration_ms: 16.3363
+  type: 'test'
+  ...
+# {"applications":20,"initialEvents":1,"states":["WAIT_INSPECTION","APPROVED","REFUNDING","REFUNDED"],"refundDrives":20,"channel":{"refund":1,"lookup":1},"ledger":[{"seq":1,"state":"SUCCESS","providerRef":"PR-000001-RET-000001","amountFen":12900,"at":"2026-01-02T00:00:00.000Z"}],"display":"¥129.00"}
+# Subtest: T16 退款中和对账中禁止再次验货，真实 HTTP 适配层返回 409 和错误代码
+ok 2 - T16 退款中和对账中禁止再次验货，真实 HTTP 适配层返回 409 和错误代码
+  ---
+  duration_ms: 0.9511
+  type: 'test'
+  ...
+# Subtest: T18 退款提示在渠道确认前不显示到账
+ok 3 - T18 退款提示在渠道确认前不显示到账
+  ---
+  duration_ms: 0.4305
+  type: 'test'
+  ...
+# Subtest: 冲突审计不占用合法验货事件号
+ok 4 - 冲突审计不占用合法验货事件号
+  ---
+  duration_ms: 1.3977
+  type: 'test'
+  ...
+# Subtest: 终态决定并发重放只写一次，旧版本一律冲突
+ok 5 - 终态决定并发重放只写一次，旧版本一律冲突
+  ---
+  duration_ms: 3.4551
+  type: 'test'
+  ...
+# Subtest: 超时调度事件与外部同名事件相互隔离
+ok 6 - 超时调度事件与外部同名事件相互隔离
+  ---
+  duration_ms: 1.0599
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 213.1338

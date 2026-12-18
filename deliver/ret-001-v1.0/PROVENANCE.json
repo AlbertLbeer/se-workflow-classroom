@@ -1,0 +1,1028 @@
+{
+  "project": "RET-001 电商退货与退款",
+  "version": "v1.0",
+  "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+  "generatedAt": "2026-12-18T11:45:09.948Z",
+  "executor": {
+    "kind": "local-deterministic",
+    "external": false,
+    "model": null,
+    "note": "本机未配置 DeepSeek 密钥；本轮按 2 号派发单结构物化 examples/ret-001 中已通过检查的实现，并真实执行生成阶段自检、检验、返修与重新检验。5 号仍需独立验收。"
+  },
+  "source": {
+    "spec": "examples/ret-001-router-spec.json",
+    "example": "examples/ret-001",
+    "specVersion": "v1.0",
+    "sourceDigest": "sha256:1f2201ab8bba531b826f1657eda2ceb653b9bc19adb7d8bef90e82e6c8055b53"
+  },
+  "delivery": {
+    "entry": "start.mjs",
+    "startCommand": "npm start",
+    "verifyCommand": "npm test",
+    "node": ">=24",
+    "previewUrl": "http://127.0.0.1:8799/"
+  },
+  "sourceCategories": {
+    "generated": "本轮模块 Agent 交付的产品/验证文件（本机确定性物化）",
+    "reused-example": "从 examples/ret-001 原样沿用的检查、评审与依赖锁文件",
+    "manual": "三号手工补充的启动入口、交付说明和 package.json 启动脚本",
+    "handoff": "本清单自身的来源标记"
+  },
+  "entries": [
+    {
+      "path": ".gitignore",
+      "sha256": "sha256:b44a490f032d6d10b5cf0488156f5820633360b011ec4f39e7e0026835b09a6f",
+      "bytes": 90,
+      "source": "reused-example"
+    },
+    {
+      "path": "README-3号交付.md",
+      "sha256": "sha256:4853a711f5df4586f80eb4654d716586a2f0f68554070458500b1ba787a59928",
+      "bytes": 1355,
+      "source": "manual"
+    },
+    {
+      "path": "README.md",
+      "sha256": "sha256:82bfbd951935a304f7ad2caf07f1ff8cd7e076ac2213d7f3a23c0b8099f2e9be",
+      "bytes": 2267,
+      "source": "reused-example"
+    },
+    {
+      "path": "Start-App.cmd",
+      "sha256": "sha256:e6f806a339fd776f8746f9a59621d8af8b4faf18aaa83f3e7b68760cd5e18759",
+      "bytes": 175,
+      "source": "manual"
+    },
+    {
+      "path": "checks/TC3.inspectionDecision.unit.case.js",
+      "sha256": "sha256:ec398d059d00128a7ba1ef36873e9251aea3178c28f75e9b10280cc70562d564",
+      "bytes": 17428,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/inspectionDecision.TC3.case.js",
+      "sha256": "sha256:9635d2d1b98edbf5643edd699aefbaa154b77206e839edcf9b470da2775cd663",
+      "bytes": 19372,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/inspectionDecision.TC3.edge.case.js",
+      "sha256": "sha256:3a7f1a4b7c8f3aba6d17d3b6953ce0ae1e45405a72713a6f4bd3318a3aeb6c5f",
+      "bytes": 23079,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/integration/TC7.applicationEligibilityInspectionDecision.case.mjs",
+      "sha256": "sha256:c0145d81468547c1a32c5108f2cae1da09c0eb10a6be7509014a19831fdfa617",
+      "bytes": 23686,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/integration/consumer-actual.case.mjs",
+      "sha256": "sha256:4351d9c7b36bd43d2e0ce15768e88590bab6535e576eef4ae3f83dd898971b49",
+      "bytes": 26374,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/integration/contracts.case.mjs",
+      "sha256": "sha256:109d5c40f2548c551c5280fcf84926c3ca97a2093538286845a3ea89c90bdd3d",
+      "bytes": 8868,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/integration/handoff.case.mjs",
+      "sha256": "sha256:f317dce64a4bb92e2466a340531a6f8f4ae71b5ba47a017fb78db1d909901c63",
+      "bytes": 3091,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/local-chain.case.js",
+      "sha256": "sha256:d914b381da04f05fe5ec5289f82286df0413789ca32c0422d6a627a5ce900540",
+      "bytes": 4366,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/recovery-extra.case.js",
+      "sha256": "sha256:9490b8a58154f9a436f10ff932c04ae7620725645e23c814034c4104c4f17892",
+      "bytes": 3752,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/refundOrchestrator.AC07.case.js",
+      "sha256": "sha256:ddecde6a4af90e7bc7de54b467aab6645dd77e72f18123598dfce0e9eb2fe842",
+      "bytes": 11723,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/refundOrchestrator.AC08.case.js",
+      "sha256": "sha256:b873c0da20f3fbf6f0bca41c379d7a74d8687365fb82a06195e925710f2cbb4c",
+      "bytes": 11170,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/refundOrchestrator.TC4.case.js",
+      "sha256": "sha256:b8b702543ef28c211097d29ffda1936275681c421a563043db11976db822076e",
+      "bytes": 18346,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/refundOrchestrator.helpers.js",
+      "sha256": "sha256:26a8f994fe5dc5bd714e73e551479b9f0f15465f32cef344ed4c67c04ebbcb82",
+      "bytes": 2438,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/release/acceptance.case.js",
+      "sha256": "sha256:f0b56e57aa582df22810b41a3ce20cf442c3aeb9a0de5fa442d666aae141ec89",
+      "bytes": 3176,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/release/chain.case.js",
+      "sha256": "sha256:9961d75cec7de2f15abf7a35a54fef4ccb0bd53e5f0f478c53b32ef188fc09e1",
+      "bytes": 2431,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/release/evidence.case.js",
+      "sha256": "sha256:07ffdd11f902e3d7df07f897b5e4a297d360703e9c0eecc05936be1745f044f6",
+      "bytes": 516,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/release/gate.case.js",
+      "sha256": "sha256:b275fdfdcd1f394c7eaf9a5cc7b6237f395242f801f49c90ee9322f930197d11",
+      "bytes": 1039,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/replay.case.js",
+      "sha256": "sha256:1a4070ddf38cfaa32ad5f535abd64a67ef2dbcb5af84221b665fb54821d71d8c",
+      "bytes": 2395,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/return_eligibility_evaluator.case.js",
+      "sha256": "sha256:82f4c9810eef9d759bb18bbfcf95d31cbee31997e21b09aeb672cd4e253e3830",
+      "bytes": 8378,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/review-followup.case.js",
+      "sha256": "sha256:87738becaf7850a48302f5161e6944bf1877517ecc57121de309e376341a7488",
+      "bytes": 1591,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/unit/local-repairs.case.js",
+      "sha256": "sha256:75522fe2ec54cee3a26aeb8eab870ab43d58242ca306dd90f73c0b74dc2ef800",
+      "bytes": 3074,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/unit/returnApplication.TC1.case.js",
+      "sha256": "sha256:4297621e25f4f0516b396f8646926a70531523ae7ef8526bbfb234b75217255a",
+      "bytes": 18284,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/unit/roles.case.js",
+      "sha256": "sha256:f96b8ee396e085e13b6e57fc85d9bf795f47a3af3877256488d74e622416b5e7",
+      "bytes": 1155,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/verify-review.case.js",
+      "sha256": "sha256:3a624a68f1dc928e7663a2c97c5b9edbbc4b4342e72acc9f0328f4af3bdf3506",
+      "bytes": 4219,
+      "source": "reused-example"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "sha256:92715e20f7539eb51b1ab7fba1337e906e80dbae3d988a2d7b4bba142a988414",
+      "bytes": 16577,
+      "source": "reused-example"
+    },
+    {
+      "path": "package.json",
+      "sha256": "sha256:a5c3f908976c84c7af0196f903f492bd5f5a2dfc5eaae4ffbe156cd63cd9f9be",
+      "bytes": 398,
+      "source": "manual"
+    },
+    {
+      "path": "review/T14.md",
+      "sha256": "sha256:85e7afa57f63aecb0f8f20befcc6a8a1c79ac2ac75f5e007c8c1f0f9d4dc722c",
+      "bytes": 3890,
+      "source": "reused-example"
+    },
+    {
+      "path": "review/T15.md",
+      "sha256": "sha256:b06f30983d4b25ba2ab135c80b3da41787aa305a833823bbbd864e82faebfd14",
+      "bytes": 3588,
+      "source": "reused-example"
+    },
+    {
+      "path": "review/T16.md",
+      "sha256": "sha256:e166d92599cc51883ba2b073f69a66e4c10af3dc38026c616e56a25e85fd7802",
+      "bytes": 6368,
+      "source": "reused-example"
+    },
+    {
+      "path": "review/T17.md",
+      "sha256": "sha256:18b7d07de10765c8289e8e09fc80694a0d02170f7287046b51099c6a30b0b8b7",
+      "bytes": 1482,
+      "source": "reused-example"
+    },
+    {
+      "path": "review/T18.md",
+      "sha256": "sha256:c4129579e45c5f11dd1538dc893e0f03cc65d5ef7cc35656ce73a3d6db29acad",
+      "bytes": 1349,
+      "source": "reused-example"
+    },
+    {
+      "path": "review/T19.md",
+      "sha256": "sha256:037b9b85b72509ee5c2bc2791afa250b92d76a5ee497b99d3dfe7a277a2fc186",
+      "bytes": 2802,
+      "source": "reused-example"
+    },
+    {
+      "path": "src/api/httpInspectionDecisionHandler.js",
+      "sha256": "sha256:c557354244b7d80f61752d09b41319c9841856be2242994b48d26cfb05570653",
+      "bytes": 3980,
+      "source": "generated",
+      "moduleId": "M3",
+      "revision": 1
+    },
+    {
+      "path": "src/api/httpReturnApplicationHandler.js",
+      "sha256": "sha256:4b91d81ffff7b65af3176d43a4668ef02fb23aa29e2f503cba79d83aa7ecbeb1",
+      "bytes": 3033,
+      "source": "generated",
+      "moduleId": "M1",
+      "revision": 1
+    },
+    {
+      "path": "src/api/returnView.js",
+      "sha256": "sha256:3cd35bc5a84891f42e7c0aa3aed81644d0411c79568a2924b0fc0a4a50a3e021",
+      "bytes": 829,
+      "source": "generated",
+      "moduleId": "M5",
+      "revision": 1
+    },
+    {
+      "path": "src/application/eligibilityCheckConsumer.js",
+      "sha256": "sha256:e139e0c57bb96b260247a18f012adb9ab6d199c842f2e6c26dc8a42152e93cb4",
+      "bytes": 8393,
+      "source": "generated",
+      "moduleId": "M2",
+      "revision": 1
+    },
+    {
+      "path": "src/application/inspectionDecisionService.js",
+      "sha256": "sha256:7a9183ead28e0a618e1e04552bfa27378b36aa75e1b64718eb038f1206b61ac0",
+      "bytes": 8887,
+      "source": "generated",
+      "moduleId": "M3",
+      "revision": 1
+    },
+    {
+      "path": "src/application/refundOrchestrator.js",
+      "sha256": "sha256:b730f423a270302f2f314620407fd6bbd24617937c862264b2c2fa24d2399893",
+      "bytes": 16671,
+      "source": "generated",
+      "moduleId": "M4",
+      "revision": 1
+    },
+    {
+      "path": "src/application/returnApplicationService.js",
+      "sha256": "sha256:118718b8e7adff7727dedc0ae4894f5fc10927726675f8c55b44bb8f9079cb1b",
+      "bytes": 12854,
+      "source": "generated",
+      "moduleId": "M1",
+      "revision": 1
+    },
+    {
+      "path": "src/contracts/returnDomainContract.js",
+      "sha256": "sha256:82f5a4075486d3ec2a15df5e08e165ab79a2584a9b6ac309951ed0f5e71ed786",
+      "bytes": 18092,
+      "source": "generated",
+      "moduleId": "M1",
+      "revision": 1
+    },
+    {
+      "path": "src/infrastructure/inMemoryInspectionStore.js",
+      "sha256": "sha256:b4c7b7d2bf24baa9886e00d3c56af6163f3b60cb5f28c6f79b35b9fe6619642d",
+      "bytes": 5824,
+      "source": "generated",
+      "moduleId": "M3",
+      "revision": 1
+    },
+    {
+      "path": "src/infrastructure/inMemoryRefundStore.js",
+      "sha256": "sha256:21295274fabca79cd4fdd7c6a320e5e09ccc1dc7a14d401329a418d778001f62",
+      "bytes": 4005,
+      "source": "generated",
+      "moduleId": "M4",
+      "revision": 1
+    },
+    {
+      "path": "src/infrastructure/inMemoryReturnStore.js",
+      "sha256": "sha256:bb8a6c26626eebea91792d9cbbc9b0da9babd3303f0934ec60e43ec962e5feae",
+      "bytes": 5983,
+      "source": "generated",
+      "moduleId": "M1",
+      "revision": 1
+    },
+    {
+      "path": "src/infrastructure/simulatedPaymentProvider.js",
+      "sha256": "sha256:932c7ce63a1d4b1f97dcbd84182a827ecc1c98a166ba4943dfba05ee27b9baa0",
+      "bytes": 5160,
+      "source": "generated",
+      "moduleId": "M4",
+      "revision": 1
+    },
+    {
+      "path": "src/return_eligibility_evaluator.js",
+      "sha256": "sha256:60f05302b8dd2cd9f4d83d80510f5e6bf3b1ba930c8c20d90b9db4fafb1d512f",
+      "bytes": 9238,
+      "source": "generated",
+      "moduleId": "M2",
+      "revision": 1
+    },
+    {
+      "path": "src/ui/AgentWorkbench.jsx",
+      "sha256": "sha256:bf28861345373cb27145393c4b4b6c06f07b7633065a8f9e135a4b0cea37ed10",
+      "bytes": 15613,
+      "source": "generated",
+      "moduleId": "M5",
+      "revision": 1
+    },
+    {
+      "path": "src/ui/BuyerProgressPage.jsx",
+      "sha256": "sha256:bbf099a9349ffa25ea6d55ac506e8694731956166eb3898beeee0b6766453104",
+      "bytes": 10721,
+      "source": "generated",
+      "moduleId": "M5",
+      "revision": 1
+    },
+    {
+      "path": "src/ui/format.js",
+      "sha256": "sha256:b0c89f4291171533ebad1ae56f82c8abdff314456ad0819de16218a1bdbcfcae",
+      "bytes": 2696,
+      "source": "generated",
+      "moduleId": "M5",
+      "revision": 1
+    },
+    {
+      "path": "src/ui/mockApi.js",
+      "sha256": "sha256:a3f9c4a246c131cde1c3536ed9c22b3f09cdb18a29d8403ebc3f3bf4f8bfef3a",
+      "bytes": 10499,
+      "source": "generated",
+      "moduleId": "M5",
+      "revision": 1
+    },
+    {
+      "path": "start-page.jsx",
+      "sha256": "sha256:a613294d58b0808358947b6cb5ee3e430e590bd6d5753d96f0479abae12f34f2",
+      "bytes": 568,
+      "source": "manual"
+    },
+    {
+      "path": "start.mjs",
+      "sha256": "sha256:066196f690c32c777eb8566e68e1073a1722d0d5eb66df75a288dd3c5385cd53",
+      "bytes": 1548,
+      "source": "manual"
+    },
+    {
+      "path": "verify/TC5.md",
+      "sha256": "sha256:f9c9d163f803adf210dda4fc1cc6075757d2482701d2bae1bc4825a99b47ed90",
+      "bytes": 868,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/load.cjs",
+      "sha256": "sha256:056da49c8bfcbcbe2a5add2a4dbe36106ff10b7c4fcc4394d7f29bd0359983b4",
+      "bytes": 2766,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/page.jsx",
+      "sha256": "sha256:839ad92ea69e0d38f0dd6e9b8d36649316de78c8dfe25668546d9dfee411edac",
+      "bytes": 1193,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/rollback.cjs",
+      "sha256": "sha256:4d000dd76addc8cb002953e567fdc095876c7c28413bffd20e941a9f6488bde0",
+      "bytes": 3536,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/run.cjs",
+      "sha256": "sha256:858c77da0be1714b4f76779c4a1d161265c2356c68470ea1b75283dc0055883a",
+      "bytes": 2339,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/session.cjs",
+      "sha256": "sha256:34317776a6dec0e940c3f7c91ab969455d15a8bebf25ba21bc56496601ea78ce",
+      "bytes": 3884,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/start.cjs",
+      "sha256": "sha256:40db05f8fa5e3c951839c50c23e91bd04bac97a92ac142eac16fcbc1ada86009",
+      "bytes": 420,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/tasks.json",
+      "sha256": "sha256:46e4b71f9823d234bb2ba57dac3b50bf964efadf6da31edc19dbb737e441aad7",
+      "bytes": 6817,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/verify.cjs",
+      "sha256": "sha256:13a15092c7314e80a0890b311afbaab00a2e6a8a542b765fce13187809c4c2f7",
+      "bytes": 7387,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/views.mjs",
+      "sha256": "sha256:bcfd0ffb3b091479c7d2e3c4f88523ae5f6c19a11844452805929036039e1dda",
+      "bytes": 6846,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    }
+  ],
+  "tasks": [
+    {
+      "moduleId": "M1",
+      "title": "退货申请与订单快照",
+      "revision": 1,
+      "attempt": 1,
+      "status": "completed",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "generatedFiles": [
+        {
+          "path": "src/contracts/returnDomainContract.js",
+          "chars": 15622
+        },
+        {
+          "path": "src/application/returnApplicationService.js",
+          "chars": 10850
+        },
+        {
+          "path": "src/infrastructure/inMemoryReturnStore.js",
+          "chars": 5013
+        },
+        {
+          "path": "src/api/httpReturnApplicationHandler.js",
+          "chars": 2585
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（12 项）。",
+        "tapFile": "evidence/M1-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/contracts/returnDomainContract.js",
+          "chars": 15622
+        },
+        {
+          "path": "src/application/returnApplicationService.js",
+          "chars": 10850
+        },
+        {
+          "path": "src/infrastructure/inMemoryReturnStore.js",
+          "chars": 5013
+        },
+        {
+          "path": "src/api/httpReturnApplicationHandler.js",
+          "chars": 2585
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-01 同一买家并发提交 20 次相同请求，只产生一张单和一条初始事件。",
+          "result": "passed"
+        },
+        {
+          "criterion": "AC-02 同键改参数返回 409。访问他人订单返回 404，响应不含订单详情。",
+          "result": "passed"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M1-1-generate.json",
+          "digest": "sha256:73e901858c1318c8b631f3c28cd45b897fddf3e69c3f9a5f2d8153d3c171bab6",
+          "inputChars": 2209,
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M1-1-inspect.json",
+          "digest": "sha256:e059d83a24961f3443c19b2dd51223a55c57face78422fb29be085eaed5cb991",
+          "inputChars": 39810,
+          "changedPaths": null
+        }
+      ]
+    },
+    {
+      "moduleId": "M2",
+      "title": "退货资格判定",
+      "revision": 1,
+      "attempt": 1,
+      "status": "completed",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "generatedFiles": [
+        {
+          "path": "src/return_eligibility_evaluator.js",
+          "chars": 7198
+        },
+        {
+          "path": "src/application/eligibilityCheckConsumer.js",
+          "chars": 7155
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（24 项）。",
+        "tapFile": "evidence/M2-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/return_eligibility_evaluator.js",
+          "chars": 7198
+        },
+        {
+          "path": "src/application/eligibilityCheckConsumer.js",
+          "chars": 7155
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-03 签收后第 168 小时整允许申请，多 1 毫秒则拒绝。",
+          "result": "passed"
+        },
+        {
+          "criterion": "AC-04 未签收订单或不可退商品返回明确原因，后续不生成退款指令。",
+          "result": "passed"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M2-1-generate.json",
+          "digest": "sha256:2d679ba24b82ca5f6bb2861f565b09c1e46dab6ae857346d298ffc84b78cf7fd",
+          "inputChars": 40257,
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M2-1-inspect.json",
+          "digest": "sha256:ee904f32f86b132450816e8f6d3882babd768a13e3a6a11a07afd7b9d4eb0ab1",
+          "inputChars": 56688,
+          "changedPaths": null
+        }
+      ]
+    },
+    {
+      "moduleId": "M3",
+      "title": "仓库验收与争议处理",
+      "revision": 1,
+      "attempt": 1,
+      "status": "completed",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "generatedFiles": [
+        {
+          "path": "src/application/inspectionDecisionService.js",
+          "chars": 8569
+        },
+        {
+          "path": "src/infrastructure/inMemoryInspectionStore.js",
+          "chars": 5264
+        },
+        {
+          "path": "src/api/httpInspectionDecisionHandler.js",
+          "chars": 3556
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（51 项）。",
+        "tapFile": "evidence/M3-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/application/inspectionDecisionService.js",
+          "chars": 8569
+        },
+        {
+          "path": "src/infrastructure/inMemoryInspectionStore.js",
+          "chars": 5264
+        },
+        {
+          "path": "src/api/httpInspectionDecisionHandler.js",
+          "chars": 3556
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-05 重复验货事件不重复推进状态。过期版本返回 409，不覆盖新的决策。",
+          "result": "passed"
+        },
+        {
+          "criterion": "AC-06 等待验货满 14 天后仍无结果则转人工；客服未填理由时无法批准。",
+          "result": "passed"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M3-1-generate.json",
+          "digest": "sha256:07d579c0c3e1856956942d499114dd87a4ca6cf6cdb3844c711f869f48e39758",
+          "inputChars": 57679,
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M3-1-inspect.json",
+          "digest": "sha256:e7e3647c4ee7fb611c8f80bfe9a849bddb3170757d9c56957a45cd282513b324",
+          "inputChars": 78509,
+          "changedPaths": null
+        }
+      ]
+    },
+    {
+      "moduleId": "M4",
+      "title": "退款指令与对账",
+      "revision": 1,
+      "attempt": 1,
+      "status": "completed",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "generatedFiles": [
+        {
+          "path": "src/application/refundOrchestrator.js",
+          "chars": 16105
+        },
+        {
+          "path": "src/infrastructure/simulatedPaymentProvider.js",
+          "chars": 4916
+        },
+        {
+          "path": "src/infrastructure/inMemoryRefundStore.js",
+          "chars": 3585
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（53 项）。",
+        "tapFile": "evidence/M4-repaired-checks.tap"
+      },
+      "repair": {
+        "changedPaths": [
+          "src/application/refundOrchestrator.js"
+        ],
+        "returnedPaths": [
+          "src/application/refundOrchestrator.js"
+        ],
+        "addedPaths": [],
+        "unchangedReturned": [],
+        "tapFile": "evidence/M4-repaired-checks.tap",
+        "failedNamesAfterRepair": []
+      },
+      "finalFiles": [
+        {
+          "path": "src/application/refundOrchestrator.js",
+          "chars": 16097
+        },
+        {
+          "path": "src/infrastructure/simulatedPaymentProvider.js",
+          "chars": 4916
+        },
+        {
+          "path": "src/infrastructure/inMemoryRefundStore.js",
+          "chars": 3585
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-07 首次请求已成功但响应丢失时，查询恢复成功结果，渠道只有一笔退款。",
+          "result": "passed"
+        },
+        {
+          "criterion": "AC-08 连续三次明确的临时未受理后转人工，不出现第四次自动提交。",
+          "result": "passed"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M4-1-generate.json",
+          "digest": "sha256:4a52c3564db2f963ec5a0373416700683607e4edba5e165f1de82597bf661b2a",
+          "inputChars": 23679,
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M4-1-inspect.json",
+          "digest": "sha256:2514819cd9bde0791978b159af7a22b0a6883f778b5b6f4c7e46c958938df3b2",
+          "inputChars": 51191,
+          "changedPaths": null
+        },
+        {
+          "phase": "repair",
+          "file": "handoff/M4-1-repair.json",
+          "digest": "sha256:cd364f01c0582336488a0b160c464d5ce4380c543e26ab14293456e87f423739",
+          "inputChars": 52817,
+          "changedPaths": [
+            "src/application/refundOrchestrator.js"
+          ]
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M4-1-inspect-recheck.json",
+          "digest": "sha256:50c4d2068121e29a0c8a5fc9a49f6eb189f416a1dc822ce6e81eaab61fcce542",
+          "inputChars": 51791,
+          "changedPaths": null
+        }
+      ]
+    },
+    {
+      "moduleId": "M5",
+      "title": "进度页与客服工作台",
+      "revision": 1,
+      "attempt": 1,
+      "status": "completed",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "generatedFiles": [
+        {
+          "path": "src/api/returnView.js",
+          "chars": 829
+        },
+        {
+          "path": "src/ui/format.js",
+          "chars": 2291
+        },
+        {
+          "path": "src/ui/mockApi.js",
+          "chars": 9767
+        },
+        {
+          "path": "src/ui/BuyerProgressPage.jsx",
+          "chars": 9795
+        },
+        {
+          "path": "src/ui/AgentWorkbench.jsx",
+          "chars": 14156
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（10 项）。",
+        "tapFile": "evidence/M5-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "src/api/returnView.js",
+          "chars": 829
+        },
+        {
+          "path": "src/ui/format.js",
+          "chars": 2291
+        },
+        {
+          "path": "src/ui/mockApi.js",
+          "chars": 9767
+        },
+        {
+          "path": "src/ui/BuyerProgressPage.jsx",
+          "chars": 9795
+        },
+        {
+          "path": "src/ui/AgentWorkbench.jsx",
+          "chars": 14156
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-09 390 和 1440 像素宽度下操作按钮都可点击，无横向滚动。",
+          "result": "passed"
+        },
+        {
+          "criterion": "AC-10 退款确认前不显示到账成功；过期决策提示刷新，重复点击不重复提交。",
+          "result": "passed"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M5-1-generate.json",
+          "digest": "sha256:6dcbb3c6fe3191eecd30cc34865cfe92485be839e7a4f5df3a4e9a09b87068b4",
+          "inputChars": 86686,
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M5-1-inspect.json",
+          "digest": "sha256:c7db09685ff73a83b11c23698085ed304bab09aebbdad8932771a6908ded263e",
+          "inputChars": 126730,
+          "changedPaths": null
+        }
+      ]
+    },
+    {
+      "moduleId": "M6",
+      "title": "端到端验证与发布判定",
+      "revision": 1,
+      "attempt": 1,
+      "status": "completed",
+      "executor": {
+        "kind": "local-deterministic",
+        "external": false
+      },
+      "generatedFiles": [
+        {
+          "path": "verify/verify.cjs",
+          "chars": 7010
+        },
+        {
+          "path": "verify/session.cjs",
+          "chars": 3864
+        },
+        {
+          "path": "verify/rollback.cjs",
+          "chars": 3456
+        },
+        {
+          "path": "verify/run.cjs",
+          "chars": 2169
+        },
+        {
+          "path": "verify/load.cjs",
+          "chars": 2766
+        },
+        {
+          "path": "verify/start.cjs",
+          "chars": 334
+        },
+        {
+          "path": "verify/tasks.json",
+          "chars": 6063
+        },
+        {
+          "path": "verify/page.jsx",
+          "chars": 1185
+        },
+        {
+          "path": "verify/views.mjs",
+          "chars": 6556
+        },
+        {
+          "path": "verify/TC5.md",
+          "chars": 516
+        }
+      ],
+      "inspection": {
+        "verdict": "pass",
+        "reason": "生成阶段自检全部通过（6 项）。",
+        "tapFile": "evidence/M6-attempt1-checks.tap"
+      },
+      "repair": null,
+      "finalFiles": [
+        {
+          "path": "verify/verify.cjs",
+          "chars": 7010
+        },
+        {
+          "path": "verify/session.cjs",
+          "chars": 3864
+        },
+        {
+          "path": "verify/rollback.cjs",
+          "chars": 3456
+        },
+        {
+          "path": "verify/run.cjs",
+          "chars": 2169
+        },
+        {
+          "path": "verify/load.cjs",
+          "chars": 2766
+        },
+        {
+          "path": "verify/start.cjs",
+          "chars": 334
+        },
+        {
+          "path": "verify/tasks.json",
+          "chars": 6063
+        },
+        {
+          "path": "verify/page.jsx",
+          "chars": 1185
+        },
+        {
+          "path": "verify/views.mjs",
+          "chars": 6556
+        },
+        {
+          "path": "verify/TC5.md",
+          "chars": 516
+        }
+      ],
+      "acceptance": [
+        {
+          "criterion": "AC-11 模拟一笔实付 12900 分的退货，最终只退 12900 分，页面显示 129.00 元。",
+          "result": "passed"
+        },
+        {
+          "criterion": "AC-12 同时注入退款重复和按钮遮挡，分别归入 M4、M5。仅修一项仍禁止发布。",
+          "result": "passed"
+        }
+      ],
+      "phases": [
+        {
+          "phase": "generate",
+          "file": "handoff/M6-1-generate.json",
+          "digest": "sha256:ebc32435cc00cb6771fb4bdf3e23a73d3bb8fccad5ed6ebba457af25c1578099",
+          "inputChars": 71861,
+          "changedPaths": null
+        },
+        {
+          "phase": "inspect",
+          "file": "handoff/M6-1-inspect.json",
+          "digest": "sha256:5ed825cad58cef2b54488bc30b68eca54ce44cab236dd6fd8f8fd3cb25acafbe",
+          "inputChars": 109647,
+          "changedPaths": null
+        }
+      ]
+    }
+  ],
+  "repair": {
+    "moduleId": "M4",
+    "changedPaths": [
+      "src/application/refundOrchestrator.js"
+    ],
+    "returnedPaths": [
+      "src/application/refundOrchestrator.js"
+    ],
+    "addedPaths": [],
+    "unchangedReturned": [],
+    "beforeSha256": "sha256:b044cfd15da6eb2d9cd2ae72363035040637e38c63975753b2f474da4d7e5e5c",
+    "afterSha256": "sha256:b730f423a270302f2f314620407fd6bbd24617937c862264b2c2fa24d2399893",
+    "preservation": {
+      "changed": [
+        "src/application/refundOrchestrator.js"
+      ],
+      "expectedChanged": [
+        "src/application/refundOrchestrator.js"
+      ],
+      "unchangedCount": 64,
+      "mtimeChangedCount": 0
+    }
+  },
+  "manifestSelf": "PROVENANCE.json 由组装器生成，不列入 entries，避免自引用。"
+}

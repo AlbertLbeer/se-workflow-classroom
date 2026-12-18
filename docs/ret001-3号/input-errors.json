@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-12-18T11:45:10.161Z",
+  "chosenTask": "M4",
+  "why": "M4 同时依赖批准退货、实付金额、渠道 refund/lookup 接口和 AC-07/08，且需要处理“首次成功但响应丢失”，是生成端最容易失败的任务。",
+  "actualReceived": {
+    "dispatch": {
+      "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+      "taskId": "M4",
+      "specVersion": "v1.0",
+      "revision": 1,
+      "attempt": 1
+    },
+    "project": "RET-001 电商退货与退款",
+    "acceptance": [
+      "AC-07 首次请求已成功但响应丢失时，查询恢复成功结果，渠道只有一笔退款。",
+      "AC-08 连续三次明确的临时未受理后转人工，不出现第四次自动提交。"
+    ],
+    "design": "只消费已批准的退货，按实付金额创建唯一退款指令。支付渠道使用模拟器。结果不明先查询，再决定是否重试。\nrefund(returnId,amountFen) 和 lookup(returnId) 返回 {state,providerRef}。按 returnId 去重，成功时保存唯一渠道流水号。",
+    "contract": "refund(returnId,amountFen) / lookup(returnId) -> {state,providerRef}；按 returnId 去重，保存唯一渠道流水。",
+    "policyRules": [
+      {
+        "id": "returnWindowHours",
+        "label": "新申请退货期限",
+        "value": 168,
+        "unit": "小时",
+        "acceptanceId": "AC-03",
+        "moduleId": "M2"
+      }
+    ],
+    "prerequisiteModules": [
+      {
+        "moduleId": "M3",
+        "revision": 1,
+        "files": [
+          {
+            "path": "src/application/inspectionDecisionService.js",
+            "chars": 8569
+          },
+          {
+            "path": "src/infrastructure/inMemoryInspectionStore.js",
+            "chars": 5264
+          },
+          {
+            "path": "src/api/httpInspectionDecisionHandler.js",
+            "chars": 3556
+          }
+        ]
+      }
+    ],
+    "contractInputs": [],
+    "requiredFiles": [
+      {
+        "path": "src/application/inspectionDecisionService.js",
+        "from": "M3 v1",
+        "source": "inputs",
+        "sha256": "sha256:7a9183ead28e0a618e1e04552bfa27378b36aa75e1b64718eb038f1206b61ac0"
+      },
+      {
+        "path": "src/infrastructure/inMemoryInspectionStore.js",
+        "from": "M3 v1",
+        "source": "inputs",
+        "sha256": "sha256:b4c7b7d2bf24baa9886e00d3c56af6163f3b60cb5f28c6f79b35b9fe6619642d"
+      },
+      {
+        "path": "src/api/httpInspectionDecisionHandler.js",
+        "from": "M3 v1",
+        "source": "inputs",
+        "sha256": "sha256:c557354244b7d80f61752d09b41319c9841856be2242994b48d26cfb05570653"
+      }
+    ],
+    "generateContextChars": 23679,
+    "inspectCandidate": {
+      "verdict": "changes_requested",
+      "files": [
+        "src/application/refundOrchestrator.js",
+        "src/infrastructure/simulatedPaymentProvider.js",
+        "src/infrastructure/inMemoryRefundStore.js"
+      ]
+    },
+    "repairInput": {
+      "previousFiles": [
+        "src/application/refundOrchestrator.js",
+        "src/infrastructure/simulatedPaymentProvider.js",
+        "src/infrastructure/inMemoryRefundStore.js"
+      ],
+      "findings": [
+        {
+          "path": "src/application/refundOrchestrator.js",
+          "finding": "AC-07 首轮失败：首次退款已成功但响应丢失后，未先调用 lookup 查询原指令，直接再次 refund；退款调用次数超出一笔。"
+        },
+        {
+          "path": "src/infrastructure/simulatedPaymentProvider.js",
+          "finding": "该文件本轮未发现与失败断言直接相关的缺陷；保持原内容，返修只应改 src/application/refundOrchestrator.js。"
+        },
+        {
+          "path": "src/infrastructure/inMemoryRefundStore.js",
+          "finding": "该文件本轮未发现与失败断言直接相关的缺陷；保持原内容，返修只应改 src/application/refundOrchestrator.js。"
+        }
+      ],
+      "failureEvidenceTests": [
+        "TC8 验货与客服批准进入退款，对账挂起后不再提交",
+        "离线串联 20 次同键申请、资格、验货、模拟退款响应丢失与重复驱动、展示格式",
+        "临时未受理后发生新超时，旧结果不能触发第三次提交",
+        "客服无对账权限，核对金额、流水与渠道回执后由对账员确认，不补发",
+        "TC4-AC07-01 首次成功但响应丢失：lookup 恢复成功，渠道仅一笔退款",
+        "TC4-AC07-02 渠道已记账但超时：lookup 恢复成功且不重复提交",
+        "TC4-AC07-03 lookup 首次未命中后再次查询可恢复成功，仍不产生第二笔退款",
+        "TC4-AC08-03 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，累计满三次转人工",
+        "TC4-AC08-05 渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不自动发新指令",
+        "TC4-AC08-06 lookup 自身异常按未知结果处理，进入 RECONCILE",
+        "TC4-AC08-08 重试耗尽且查询仍为 UNKNOWN 时转人工，仍无第四次提交",
+        "TC4-AC08-09 挂起后迟到成功仅对账员查原单恢复，自动重放不再发指令",
+        "AC-07 首次成功但响应丢失：lookup 恢复成功，渠道一笔退款且流水号唯一",
+        "AC-07 渠道已记账但超时：lookup 恢复成功且不再提交",
+        "AC-08 UNKNOWN 后查询得 TEMP_UNACCEPTED 计入累计，不出现第四次提交",
+        "渠道未记账超时：查询得 UNKNOWN，进入 RECONCILE 且不计临时未受理",
+        "退款提交失败保持一致，恢复后仅查单 对账确认",
+        "挂起后渠道迟到成功仅由对账员查原单恢复，自动重放不再发指令"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "category": "MISSING_CONTRACT",
+      "taskId": "M4",
+      "action": "先补齐并冻结接口契约，再派发该模块。",
+      "error": "任务 M4 缺少冻结接口契约，不能派发",
+      "inputSummary": {
+        "moduleId": "M4",
+        "contract": "（故意清空）",
+        "acceptance": [
+          "AC-07 首次请求已成功但响应丢失时，查询恢复成功结果，渠道只有一笔退款。",
+          "AC-08 连续三次明确的临时未受理后转人工，不出现第四次自动提交。"
+        ]
+      },
+      "fixed": "先在 1/2 号侧补齐并冻结接口契约，再重新派发；不得让 Agent 猜接口。"
+    },
+    {
+      "category": "CONTEXT_TOO_LONG",
+      "taskId": "M4",
+      "action": "只保留本模块必需源码，压缩重复说明，或改用增量修订。",
+      "error": "任务 M4 的上下文 284079 字，超过 240000 字上限。最大来源：src/huge-context.js(260000)、src/application/inspectionDecisionService.js(8569)、src/infrastructure/inMemoryInspectionStore.js(5264)、src/api/httpInspectionDecisionHandler.js(3556)",
+      "inputSummary": {
+        "moduleId": "M4",
+        "addedFile": {
+          "path": "src/huge-context.js",
+          "chars": 260000
+        },
+        "limit": 240000
+      },
+      "fixed": "拒绝超长上下文并给出最大来源；只保留本模块必需源码，压缩重复说明或改用增量修订。"
+    },
+    {
+      "category": "INVALID_PATH",
+      "taskId": "M4",
+      "action": "按工作区相对路径重新交付，禁止绝对路径、.. 与重复路径。",
+      "error": "任务 M4 的交付格式无效：交付文件路径无效或重复：../escape.js",
+      "inputSummary": {
+        "candidateFiles": [
+          "../escape.js",
+          "src/infrastructure/simulatedPaymentProvider.js",
+          "src/infrastructure/inMemoryRefundStore.js"
+        ],
+        "changedPath": "../escape.js"
+      },
+      "fixed": "拒绝绝对路径、.. 和重复路径，并按任务号报错；要求生成端按工作区相对路径重交。"
+    },
+    {
+      "category": "INVALID_FORMAT",
+      "taskId": "M4",
+      "action": "按固定 JSON 结构逐条返回 AC、文件正文和检验意见。",
+      "error": "任务 M4 的检验结果格式无效：检验 files 必须逐一覆盖 src/application/refundOrchestrator.js、src/infrastructure/simulatedPaymentProvider.js、src/infrastructure/inMemoryRefundStore.js，共 3 项",
+      "inputSummary": {
+        "candidatePaths": [
+          "src/application/refundOrchestrator.js",
+          "src/infrastructure/simulatedPaymentProvider.js",
+          "src/infrastructure/inMemoryRefundStore.js"
+        ],
+        "returnedPaths": [
+          "src/application/refundOrchestrator.js"
+        ],
+        "verdict": "changes_requested"
+      },
+      "fixed": "检验端必须逐文件覆盖候选路径；缺项、重复、未知路径或空 finding 都拒收并反馈具体字段。"
+    },
+    {
+      "category": "STALE_REVISION",
+      "taskId": "M4",
+      "action": "丢弃旧轮次或旧版本回包，按当前派发单重新执行。",
+      "error": "回包运行、任务或版本不匹配，交付已拒绝",
+      "inputSummary": {
+        "dispatch": {
+          "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
+          "taskId": "M4",
+          "specVersion": "v1.0",
+          "revision": 1,
+          "attempt": 1
+        },
+        "currentAttempt": 1
+      },
+      "fixed": "丢弃旧轮次/旧版本回包，只接受与当前 dispatch 标识一致的真实交付。"
+    }
+  ]
+}
