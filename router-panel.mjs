@@ -1,12 +1,13 @@
 import campusExample from './examples/router-spec.json';
+import retExample from './examples/ret-001-router-spec.json';
 import travelExample from './spec/cases/travel/spec.confirmed.json';
-import { createProjectRouter, dispatchModule, requestModuleChange, resolveModuleChange } from './project-router.mjs';
+import { createProjectRouter, beginModuleDispatch, finishModuleDispatch, mockModuleRunner, pauseModule, resumeModule, requestModuleChange, resolveModuleChange } from './project-router.mjs';
 import { createRouterStore, openRouterDatabase } from './router-store.mjs';
 import { statusBadge } from './status.mjs';
 import { importConfirmedSpec } from './travel-spec.mjs';
 
 const preferenceKey = 'se-workflow.router.preferences.v1';
-const examples = {travel: travelExample, campus: campusExample};
+const examples = {ret001: retExample, travel: travelExample, campus: campusExample};
 const statusLabels = {
   ready: ['ready', '可调度'],
   waiting: ['waiting', '等待依赖'],
@@ -14,11 +15,12 @@ const statusLabels = {
   completed: ['done', '已完成'],
   failed: ['failed', '执行失败'],
   suspended: ['waiting', '变更挂起'],
+  paused: ['waiting', '已暂停'],
 };
 const changeLabels = {pending: '待人工决策', approved: '已批准', rejected: '已拒绝'};
 const eventLabels = {
   spec_confirmed: '确认规格', module_dispatched: '调度模块', module_completed: '交付通过',
-  module_failed: '交付失败', change_requested: '提交变更', change_approved: '批准变更', change_rejected: '拒绝变更',
+  module_failed: '交付失败', module_paused: '暂停模块', module_resumed: '恢复模块', change_requested: '提交变更', change_approved: '批准变更', change_rejected: '拒绝变更',
 };
 
 function element(tag, content, className) {
@@ -51,19 +53,26 @@ function evidenceView(evidence) {
   const acceptance = element('ul');
   acceptance.append(...items);
   const source = evidence.provenance === 'mixed' ? '混合调试交付' :
-    evidence.executor === 'mock' ? '模拟交付' : '模块主 DEV 交付';
+    evidence.executor === 'mock' ? '模拟交付' : '真实 Agent 交付与自检';
   return detail(source + ' · v' + evidence.revision, element('p', evidence.summary), ...files, acceptance);
 }
 
-function moduleView(module, modulesById) {
+function moduleView(module, modulesById, changePause, busy) {
   const node = element('article', '', 'router-module');
   const heading = element('div', '', 'router-module-head');
   heading.append(element('h4', module.id + ' · ' + module.title), statusBadge(...statusLabels[module.status]));
   const dependencies = module.dependencies.map(id => modulesById.get(id));
   const description = dependencies.map(item => item.id + ' ' + item.title + '（' + statusLabels[item.status][1] + '）');
   const contracts = (module.contractDependencies ?? []).map(id => modulesById.get(id));
+  if (['ready', 'waiting', 'failed', 'running', 'paused'].includes(module.status)) {
+    const button = element('button', module.status === 'paused' ? '恢复' : '暂停');
+    button.type = 'button';
+    button.disabled = busy;
+    button.addEventListener('click', () => changePause(module.id, module.status === 'paused'));
+    heading.append(button);
+  }
   node.append(heading,
-    element('p', '运行修订 v' + module.revision + ' · 执行 ' + module.attempts + ' 次', 'hint'),
+    element('p', '运行修订 v' + module.revision + ' · 规格 ' + (module.specVersion ?? 'v1.0') + ' · 执行 ' + module.attempts + ' 次', 'hint'),
     element('p', '交付依赖：' + (description.join('、') || '无'), 'router-dependencies'));
   if (contracts.length) {
     node.append(detail('契约引用 · ' + contracts.map(item => item.id + ' ' + item.title).join('、'),
@@ -84,20 +93,29 @@ function changeView(change, resolve, busy) {
     element('span', changeLabels[change.status], 'router-tag'));
   node.append(heading, element('p', change.summary),
     element('p', '影响模块：' + change.affectedModuleIds.join('、'), 'hint'),
-    detail('变更前后的接口约定', element('h5', '原接口约定'), element('p', change.previousContract),
-      element('h5', '新接口约定'), element('p', change.contract)));
+    element('p', '规格版本：' + (change.previousSpecVersion ?? 'v1.0') + ' → ' +
+      (change.resultingSpecVersion ?? '待决策'), 'hint'),
+    change.rule ? detail('业务规则差异', element('p', change.rule.label + '：' + change.rule.previousValue + ' ' +
+      change.rule.unit + ' → ' + change.rule.value + ' ' + change.rule.unit),
+      element('p', '适用新申请；关联 ' + change.rule.acceptanceId + '。接口约定继续使用冻结契约。')) :
+      detail('变更前后的接口约定', element('h5', '原接口约定'), element('p', change.previousContract),
+        element('h5', '新接口约定'), element('p', change.contract)));
   if (change.invalidated.length) {
     node.append(detail('已失效交付 · ' + change.invalidated.map(item => item.moduleId + ' v' + item.revision).join('、'),
       ...change.invalidated.map(item => detail(item.moduleId + ' v' + item.revision, evidenceView(item.evidence)))));
   }
-  if (change.decision) node.append(element('p', change.decision.actor + ' · ' + changeLabels[change.status], 'hint'));
+  if (change.decision) node.append(element('p', change.decision.actor + ' · ' + changeLabels[change.status] + ' · ' + change.decision.reason, 'hint'));
   if (change.status === 'pending') {
+    const reason = element('input');
+    reason.placeholder = '审核理由';
+    reason.setAttribute('aria-label', '审核理由');
+    node.append(reason);
     const actions = element('div', '', 'router-actions');
     for (const [approved, label] of [[true, '批准'], [false, '拒绝']]) {
       const button = element('button', label, approved ? 'btn-solid' : '');
       button.type = 'button';
       button.disabled = busy;
-      button.addEventListener('click', () => resolve(change, approved));
+      button.addEventListener('click', () => resolve(change, approved, reason.value));
       actions.append(button);
     }
     node.append(actions);
@@ -135,10 +153,11 @@ function dispatchable(module) {
   return module.status === 'ready' || module.status === 'failed';
 }
 
-export function createRouterPanel(root) {
+export function createRouterPanel(root, {runAgent} = {}) {
   const byId = id => root.querySelector('#router-' + id);
   const importInput = byId('import');
   const exampleSelect = byId('example-case');
+  const modeSelect = byId('mode');
   const exampleButton = byId('example');
   const newExampleButton = byId('new-example');
   const projectSelect = byId('project');
@@ -147,6 +166,10 @@ export function createRouterPanel(root) {
   const changeForm = byId('change-form');
   const reasonInput = byId('change-reason');
   const contractInput = byId('change-contract');
+  const kindInput = byId('change-kind');
+  const ruleSelect = byId('change-rule');
+  const ruleValue = byId('rule-value');
+  const exportButton = byId('export');
   const stepButton = byId('step');
   const draft = byId('draft');
   const draftForm = byId('draft-form');
@@ -187,7 +210,7 @@ export function createRouterPanel(root) {
     byId('empty').hidden = initializing || Boolean(state);
     byId('workspace').hidden = !state;
     byId('project-select').hidden = !state;
-    importInput.disabled = exampleSelect.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled =
+    importInput.disabled = exampleSelect.disabled = modeSelect.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled =
       draftForm.querySelector('button[type="submit"]').disabled = busy || initializing;
     if (!state) return;
 
@@ -206,7 +229,8 @@ export function createRouterPanel(root) {
     }), active);
     byId('project-name').textContent = spec.project;
     byId('project-summary').textContent = spec.summary;
-    byId('project-status').textContent = projectStatus(modules, changes);
+    byId('project-status').textContent = projectStatus(modules, changes) + ' · ' +
+      (state.mode === 'agent' ? '真实 Agent' : '模拟演练') + ' · ' + (state.specVersion ?? 'v1.0');
     const baseline = byId('baseline');
     baseline.hidden = !spec.source;
     baseline.replaceChildren();
@@ -227,16 +251,36 @@ export function createRouterPanel(root) {
       available.find(module => module.status === 'ready') ?? available[0];
     fillSelect(dispatchSelect, availableOptions.length ? availableOptions : [['', '暂无可派发模块']], selectedDispatch?.id);
     stepButton.disabled = dispatchSelect.disabled = busy || !available.length;
+    stepButton.textContent = state.mode === 'agent' ? '派发真实 Agent' : '运行模拟 Worker';
     const modulesById = new Map(modules.map(module => [module.id, module]));
-    byId('modules').replaceChildren(...modules.map(module => moduleView(module, modulesById)));
+    byId('modules').replaceChildren(...modules.map(module => moduleView(module, modulesById, (id, resume) =>
+      action(() => commit(run, state => resume ? resumeModule(state,id) : pauseModule(state,id),
+        resume ? '已恢复模块' : '已暂停模块')), busy)));
     for (const control of changeForm.elements) control.disabled = busy;
     if (moduleSelect.options.length !== modules.length ||
         Array.from(moduleSelect.options).some((option, index) => option.value !== modules[index].id)) {
       fillSelect(moduleSelect, modules.map(module => [module.id, module.id + ' · ' + module.title]));
     }
-    const resolve = (change, approved) => decide(run, change, approved);
+    updateRuleFields();
+    const resolve = (change, approved, reason) => decide(run, change, approved, reason);
     byId('changes').replaceChildren(...[...changes].reverse().map(change => changeView(change, resolve, busy)));
     byId('events').replaceChildren(...[...events].reverse().map(eventView));
+  }
+
+  function updateRuleFields() {
+    const module = projects.get(active)?.state.modules.find(item => item.id === moduleSelect.value);
+    const rules = module?.rules ?? [];
+    const selected = ruleSelect.value;
+    fillSelect(ruleSelect, rules.map(rule => [rule.id, rule.label]), selected);
+    kindInput.options[1].disabled = !rules.length;
+    if (!rules.length) kindInput.value = 'contract';
+    const isRule = kindInput.value === 'rule';
+    byId('rule-fields').hidden = !isRule;
+    byId('contract-fields').hidden = isRule;
+    contractInput.required = !isRule;
+    ruleValue.required = isRule;
+    const rule = rules.find(item => item.id === ruleSelect.value);
+    byId('rule-before').textContent = rule ? '当前值 ' + rule.value + ' ' + rule.unit : '';
   }
 
   async function commit(run, change, message) {
@@ -257,7 +301,7 @@ export function createRouterPanel(root) {
 
   async function loadSpec(input, {fresh = false} = {}) {
     const spec = await importConfirmedSpec(input);
-    const {cache, id, existing, sameName} = await store.open(createProjectRouter(spec), {fresh});
+    const {cache, id, existing, sameName} = await store.open(createProjectRouter(spec, {mode:modeSelect.value}), {fresh});
     refresh(cache);
     const message = sameName ? '已建立独立运行，原有运行可在项目列表中打开。' : '已导入确认规格并建立模块依赖。';
     selectProject(id, existing ? '已打开此规格的最近一次运行。' : message);
@@ -288,16 +332,25 @@ export function createRouterPanel(root) {
     const nextModule = state.modules.find(module => module.id === dispatchSelect.value && dispatchable(module));
     if (!nextModule) return;
     await action(async () => {
-      feedback.textContent = '模拟 Worker 正在执行 ' + nextModule.id + ' · ' + nextModule.title;
-      const next = await dispatchModule(state, nextModule.id);
+      const executor = state.mode === 'agent' ? 'agent' : 'mock';
+      const started = beginModuleDispatch(state, nextModule.id, {executor});
+      await commit(run, () => started.state, '已派发 ' + nextModule.id + '，等待交付');
+      render();
+      let response;
+      try {
+        response = {result:executor === 'agent' ? await runAgent(started.job) : mockModuleRunner(started.job)};
+      } catch (error) { response = {error}; }
+      refresh(await store.read());
+      const current = projects.get(run.id);
+      const next = finishModuleDispatch(current.state, started.job, response);
       const module = next.modules.find(item => item.id === nextModule.id);
-      await commit(run, () => next, '模拟 Worker 已交回 ' + module.id + ' · ' + statusLabels[module.status][1]);
+      await commit(current, () => next, module.id + ' · ' + statusLabels[module.status][1]);
     });
     if (!stepButton.disabled) stepButton.focus({preventScroll: true});
   }
 
-  async function decide(run, change, approved) {
-    const saved = await action(() => commit(run, state => resolveModuleChange(state, change.id, approved),
+  async function decide(run, change, approved, reason) {
+    const saved = await action(() => commit(run, state => resolveModuleChange(state, change.id, approved, {reason}),
       '变更 ' + change.id + (approved ? ' 已批准，受影响模块按依赖重新排队。' : ' 已拒绝，已解除此次变更造成的挂起。')));
     if (saved && approved && !stepButton.disabled) stepButton.focus({preventScroll: true});
   }
@@ -322,11 +375,25 @@ export function createRouterPanel(root) {
     });
   });
   stepButton.addEventListener('click', step);
+  moduleSelect.addEventListener('change', () => {ruleValue.value = ''; updateRuleFields();});
+  kindInput.addEventListener('change', updateRuleFields);
+  ruleSelect.addEventListener('change', () => {ruleValue.value = ''; updateRuleFields();});
+  exportButton.addEventListener('click', () => {
+    const state = projects.get(active).state;
+    const payload = JSON.stringify(state, null, 2);
+    const url = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
+    const link = element('a');
+    link.href = url;
+    link.download = 'router-' + state.runId + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   changeForm.addEventListener('submit', event => {
     event.preventDefault();
     const run = projects.get(active);
     void action(async () => {
-      const request = {moduleId: moduleSelect.value, summary: reasonInput.value, contract: contractInput.value};
+      const request = {moduleId: moduleSelect.value, summary: reasonInput.value, ...(kindInput.value === 'rule' ?
+        {ruleId:ruleSelect.value, value:Number(ruleValue.value)} : {contract:contractInput.value})};
       await commit(run, state => requestModuleChange(state, request), '已提交变更，受影响模块等待人工决策。');
       changeForm.reset();
     });

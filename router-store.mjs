@@ -2,7 +2,7 @@ export const routerStorageKey = 'se-workflow.router.v1';
 const databaseName = 'se-workflow.router';
 const objectStoreName = 'workspace';
 const recordKey = 'snapshot';
-const statuses = new Set(['ready', 'waiting', 'running', 'completed', 'failed', 'suspended']);
+const statuses = new Set(['ready', 'waiting', 'running', 'completed', 'failed', 'suspended', 'paused']);
 
 function emptyCache() {
   return {projects: []};
@@ -94,7 +94,7 @@ export function createRouterStore(legacyStorage, connect) {
       return database ? database(cache => ({value: cache}), 'readonly') : memory;
     },
     open(state, {fresh = false} = {}) {
-      const source = JSON.stringify(state.spec);
+      const source = JSON.stringify(state.mode ? {spec:state.spec, mode:state.mode} : state.spec);
       return transact(current => {
         const existing = current.projects.findLast(run => run.source === source);
         if (existing && !fresh) return {value: {cache: current, id: existing.id, existing: true}};

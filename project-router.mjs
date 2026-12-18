@@ -45,7 +45,8 @@ function normalizeSpec(spec) {
     return {id, title: requiredText(module.title, `${id} 的名称`), design: requiredText(module.design, `${id} 的设计`),
       contract: requiredText(module.contract, `${id} 的接口约定`), dependencies, acceptance,
       ...(contractDependencies.length ? {contractDependencies: [...contractDependencies]} : {}),
-      ...(module.trace ? {trace: structuredClone(module.trace)} : {})};
+      ...(module.trace ? {trace: structuredClone(module.trace)} : {}),
+      ...(module.rules ? {rules: normalizeRules(module.rules, module.design, acceptance)} : {})};
   });
   const modulesById = new Map(modules.map(module => [module.id, module]));
   for (const module of modules) {
@@ -66,16 +67,40 @@ function normalizeSpec(spec) {
   }
   modules.forEach(module => visit(module.id));
   return {project, summary, confirmed: true, modules,
+    ...(spec.version ? {version:spec.version} : {}),
     ...(spec.source ? {source: structuredClone(spec.source)} : {}),
     ...(spec.reference ? {reference: structuredClone(spec.reference)} : {})};
+}
+
+function normalizeRules(rules, design, acceptance) {
+  check(Array.isArray(rules) && new Set(rules.map(rule => rule.id)).size === rules.length, '业务规则编号重复或无效');
+  return rules.map(rule => {
+    const {id, label, value, unit, acceptanceId} = rule;
+    check(typeof id === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(id), '规则编号无效');
+    check(Number.isSafeInteger(value) && value > 0, '业务规则值必须是正整数');
+    requiredText(label, '规则名称');
+    requiredText(unit, '规则单位');
+    const criterion = acceptance.find(item => item.startsWith(acceptanceId + ' '));
+    check(criterion && criterion.includes(value + ' ' + unit) && design.includes(value + ' ' + unit),
+      '业务规则必须与设计和关联的 AC 一致');
+    return {id, label, value, unit, acceptanceId};
+  });
+}
+
+function versionAfter(version) {
+  const match = /^v(\d+)\.(\d+)$/.exec(version);
+  check(match, '规格版本格式无效');
+  return 'v' + match[1] + '.' + (Number(match[2]) + 1);
 }
 
 function recordEvent(state, event) {
   return {...state, events: [...state.events, {id: state.events.length + 1, at: new Date().toISOString(), ...event}]};
 }
 
-function currentEvidence(module) {
+function currentEvidence(module, mode) {
   return module?.status === 'completed' && module.evidence?.revision === module.revision &&
+    Array.isArray(module.evidence.files) && module.evidence.files.length > 0 &&
+    (mode !== 'agent' || (module.evidence.provenance === 'agent' && module.evidence.specVersion === module.specVersion)) &&
     module.evidence.acceptance?.length === module.acceptance.length &&
     module.acceptance.every(criterion => module.evidence.acceptance.some(item =>
       item.criterion === criterion && item.result === 'passed'));
@@ -85,7 +110,7 @@ function recalculateReadiness(state) {
   const modulesById = new Map(state.modules.map(module => [module.id, module]));
   const modules = state.modules.map(module => {
     if (!['ready', 'waiting'].includes(module.status)) return module;
-    const status = module.dependencies.every(id => currentEvidence(modulesById.get(id))) ? 'ready' : 'waiting';
+    const status = module.dependencies.every(id => currentEvidence(modulesById.get(id), state.mode)) ? 'ready' : 'waiting';
     return status === module.status ? module : {...module, status};
   });
   return {...state, modules};
@@ -101,11 +126,14 @@ function replaceModule(state, module) {
   return {...state, modules: state.modules.map(item => item.id === module.id ? module : item)};
 }
 
-export function createProjectRouter(spec) {
+export function createProjectRouter(spec, {mode} = {}) {
+  check(mode === undefined || mode === 'agent' || mode === 'mock', '运行方式无效');
   const normalized = normalizeSpec(spec);
-  const modules = normalized.modules.map(module => ({...structuredClone(module), status: 'waiting', revision: 1,
+  const specVersion = spec.version ?? normalized.source?.version ?? 'v1.0';
+  check(/^v\d+\.\d+$/.test(specVersion), '规格版本格式无效');
+  const modules = normalized.modules.map(module => ({...structuredClone(module), status: 'waiting', revision: 1, specVersion,
     attempts: 0, evidence: null, error: null}));
-  const state = {runId: globalThis.crypto.randomUUID(), spec: normalized, modules, changes: [], events: []};
+  const state = {runId: globalThis.crypto.randomUUID(), spec: normalized, specVersion, ...(mode ? {mode} : {}), modules, changes: [], events: []};
   return recordEvent(recalculateReadiness(state), {
     type: 'spec_confirmed', detail: `已接收 ${normalized.project} 的确认版设计规格，共 ${modules.length} 个模块。`,
   });
@@ -113,11 +141,12 @@ export function createProjectRouter(spec) {
 
 export function beginModuleDispatch(state, moduleId, {executor = 'mock', allowMockInputs = false} = {}) {
   check(['mock', 'agent'].includes(executor), 'DEV 执行方式无效');
+  check(!state.mode || state.mode === executor, '本次运行执行方式不匹配');
   const module = getModule(state, moduleId);
   check(['ready', 'failed'].includes(module.status), `${module.id} 当前状态无法调度`);
   const inputs = module.dependencies.map(id => {
     const upstream = getModule(state, id);
-    check(currentEvidence(upstream), `${id} 尚无当前版本的验收通过证据`);
+    check(currentEvidence(upstream, state.mode), `${id} 尚无当前版本的验收通过证据`);
     return {moduleId: id, revision: upstream.revision, contract: upstream.contract, evidence: upstream.evidence};
   });
   const inputProvenance = input => input.evidence.provenance ?? (input.evidence.executor === 'mock' ? 'mock' : undefined);
@@ -131,7 +160,10 @@ export function beginModuleDispatch(state, moduleId, {executor = 'mock', allowMo
     const provider = getModule(state, id);
     return {moduleId: id, revision: provider.revision, contract: provider.contract};
   });
-  const job = structuredClone({runId: state.runId, project: state.spec.project, module: running, inputs,
+  const dispatch = {runId: state.runId, taskId: module.id, specVersion: module.specVersion ?? state.specVersion ?? 'v1.0',
+    revision: module.revision, attempt: running.attempts};
+  const job = structuredClone({dispatch, runId: state.runId, project: state.spec.project, module: running, inputs,
+    policyRules: state.modules.flatMap(item => (item.rules ?? []).map(rule => ({...rule, moduleId: item.id}))),
     contractInputs, ...(state.spec.source ? {source: state.spec.source} : {}),
     ...(state.spec.reference ? {reference: state.spec.reference} : {}),
     attempt: running.attempts, executor, provenance});
@@ -139,7 +171,9 @@ export function beginModuleDispatch(state, moduleId, {executor = 'mock', allowMo
   const detail = (inputs.length ? `已传入交付物：${describe(inputs)}。` : '无需等待上游实现。') +
     (contractInputs.length ? `已传入冻结契约：${describe(contractInputs)}。` : '');
   const next = recordEvent(replaceModule(state, running), {type: 'module_dispatched', moduleId,
-    attempt: running.attempts, executor, provenance, revision: module.revision, detail});
+    attempt: running.attempts, executor, provenance, revision: module.revision, dispatch,
+    inputFiles: inputs.flatMap(input => input.evidence.files.map(file => ({moduleId:input.moduleId, revision:input.revision, path:file.path}))),
+    contractInputs, contract: module.contract, acceptance: module.acceptance, policyRules: job.policyRules, detail});
   return {state: next, job};
 }
 
@@ -168,7 +202,31 @@ function normalizeEvidence(value, module, {executor, provenance}) {
       evidence: requiredText(item.evidence, `${criterion} 的证据`)});
   }
   const acceptance = module.acceptance.map(criterion => acceptanceByCriterion.get(criterion));
-  return {executor, provenance, revision: module.revision, summary, files, acceptance};
+  return {executor, provenance, revision: module.revision, specVersion: module.specVersion, summary, files, acceptance};
+}
+
+export function validateModuleResult(result, module) {
+  normalizeEvidence(result, module, {executor: 'agent', provenance: 'agent'});
+  return result;
+}
+
+export function validateDispatchReply(job, reply) {
+  check(reply && job.dispatch && Object.entries(job.dispatch).every(([key, value]) => reply.dispatch?.[key] === value),
+    '回包运行、任务或版本不匹配，交付已拒绝');
+  return validateModuleResult(reply.result, job.module);
+}
+
+export function pauseModule(state, id) {
+  const module = getModule(state, id);
+  check(['ready', 'waiting', 'failed', 'running'].includes(module.status), '该模块不能暂停');
+  return recordEvent(replaceModule(state, {...module, status:'paused'}), {type:'module_paused', moduleId:id, detail:'已暂停模块派发。'});
+}
+
+export function resumeModule(state, id) {
+  const module = getModule(state, id);
+  check(module.status === 'paused', '该模块未暂停');
+  return recordEvent(recalculateReadiness(replaceModule(state, {...module, status:'waiting'})),
+    {type:'module_resumed', moduleId:id, detail:'已恢复模块派发。'});
 }
 
 export function finishModuleDispatch(state, job, {result, error}) {
@@ -176,10 +234,17 @@ export function finishModuleDispatch(state, job, {result, error}) {
   const module = getModule(state, job.module.id);
   check(module.status === 'running' && module.attempts === job.attempt && module.revision === job.module.revision,
     `${module.id} 的本次调度已失效`);
+  if (state.mode === 'agent') {
+    const expected = {runId:state.runId, taskId:module.id, specVersion:module.specVersion,
+      revision:module.revision, attempt:module.attempts};
+    check(job.dispatch && Object.entries(expected).every(([key,value]) => job.dispatch[key] === value),
+      '派发单与当前模块任务版本不匹配');
+  }
   let evidence = null;
   let issue = null;
   try {
     if (error !== undefined) throw error;
+    if (state.mode === 'agent') result = validateDispatchReply(job, result);
     evidence = normalizeEvidence(result, module, job);
     const failed = evidence.acceptance.filter(item => item.result === 'failed');
     if (failed.length) issue = `验收未通过：${failed.map(item => item.criterion).join('、')}`;
@@ -218,11 +283,11 @@ export async function dispatchModule(state, moduleId, run = mockModuleRunner,
   return finishModuleDispatch(dispatched.state, dispatched.job, {result});
 }
 
-function affectedModules(state, moduleId) {
+function affectedModules(state, moduleId, includeContracts = true) {
   const ids = new Set([moduleId]);
   const dependents = new Map(state.modules.map(module => [module.id, []]));
   for (const module of state.modules) {
-    for (const dependency of [...module.dependencies, ...(module.contractDependencies ?? [])]) {
+    for (const dependency of [...module.dependencies, ...(includeContracts ? (module.contractDependencies ?? []) : [])]) {
       dependents.get(dependency).push(module.id);
     }
   }
@@ -232,15 +297,25 @@ function affectedModules(state, moduleId) {
   return state.modules.filter(module => ids.has(module.id));
 }
 
-export function requestModuleChange(state, {moduleId, summary, contract, actor = 'DEV'}) {
+export function requestModuleChange(state, {moduleId, summary, contract, ruleId, value, actor = 'DEV'}) {
   const origin = getModule(state, moduleId);
-  const nextContract = requiredText(contract, '拟变更接口');
-  check(origin.contract !== nextContract, '拟变更接口与当前接口相同');
-  const affected = affectedModules(state, moduleId);
+  const rule = ruleId && origin.rules?.find(item => item.id === ruleId);
+  check(!ruleId || rule, '业务规则不存在');
+  let ruleChange;
+  let nextContract = origin.contract;
+  if (rule) {
+    check(Number.isSafeInteger(value) && value > 0 && value !== rule.value, '规则新值必须为不同的正整数');
+    ruleChange = {...rule, previousValue: rule.value, value};
+  } else {
+    nextContract = requiredText(contract, '拟变更接口');
+    check(origin.contract !== nextContract, '拟变更接口与当前接口相同');
+  }
+  const affected = affectedModules(state, moduleId, !rule);
   const affectedModuleIds = affected.map(module => module.id);
   check(affected.every(module => module.status !== 'suspended'), '影响范围已有待审变更，请先处理');
   const change = {id: `CR${state.changes.length + 1}`, moduleId, summary: requiredText(summary, '变更说明'),
-    contract: nextContract, previousContract: origin.contract, affectedModuleIds, status: 'pending',
+    contract: nextContract, previousContract: origin.contract, ...(ruleChange ? {kind:'rule', rule:ruleChange} : {kind:'contract'}),
+    previousSpecVersion: state.specVersion ?? 'v1.0', affectedModuleIds, status: 'pending',
     actor: requiredText(actor, '提案人'), invalidated: [],
     previousStatuses: Object.fromEntries(affected.map(module => [module.id, module.status]))};
   const modules = state.modules.map(module => affectedModuleIds.includes(module.id) ? {...module, status: 'suspended'} : module);
@@ -254,6 +329,19 @@ export function resolveModuleChange(state, changeId, approved, {actor = '人工�
   check(change?.status === 'pending', `变更 ${changeId} 不在待审状态`);
   const decision = {actor: requiredText(actor, '审核人'), reason: typeof reason === 'string' ? reason.trim() : ''};
   const invalidated = [];
+  if (change.kind === 'rule') check(decision.reason, '业务规则变更必须填写审核理由');
+  const specVersion = approved ? versionAfter(state.specVersion ?? 'v1.0') : (state.specVersion ?? 'v1.0');
+  function updateOrigin(module) {
+    if (module.id !== change.moduleId) return module;
+    if (!change.rule) return {...module, contract: change.contract};
+    const rule = change.rule;
+    const before = rule.previousValue + ' ' + rule.unit;
+    const after = rule.value + ' ' + rule.unit;
+    const replace = text => text.replaceAll(before, after);
+    return {...module, design:replace(module.design), acceptance:module.acceptance.map(item =>
+      item.startsWith(rule.acceptanceId + ' ') ? replace(item) : item),
+      rules: module.rules.map(item => item.id === rule.id ? {...item, value:rule.value} : item)};
+  }
   const modules = state.modules.map(module => {
     if (!change.affectedModuleIds.includes(module.id)) return module;
     if (!approved) {
@@ -261,15 +349,14 @@ export function resolveModuleChange(state, changeId, approved, {actor = '人工�
       return {...module, status: previous === 'running' ? 'waiting' : previous};
     }
     if (module.evidence) invalidated.push({moduleId: module.id, revision: module.revision, evidence: module.evidence});
-    return {...module, ...(module.id === change.moduleId ? {contract: change.contract} : {}),
-      status: 'waiting', revision: module.revision + 1, evidence: null, error: null};
+    return {...updateOrigin(module), status: change.previousStatuses[module.id] === 'paused' ? 'paused' : 'waiting',
+      revision: module.revision + 1, specVersion, evidence: null, error: null};
   });
-  const spec = approved ? {...state.spec, modules: state.spec.modules.map(module =>
-    module.id === change.moduleId ? {...module, contract: change.contract} : module)} : state.spec;
+  const spec = approved ? {...state.spec, modules: state.spec.modules.map(updateOrigin)} : state.spec;
   const changes = state.changes.map(item => item.id === changeId ? {...change,
-    status: approved ? 'approved' : 'rejected', decision, invalidated} : item);
-  const next = recalculateReadiness({...state, spec, modules, changes});
+    status: approved ? 'approved' : 'rejected', decision, invalidated, resultingSpecVersion:specVersion} : item);
+  const next = recalculateReadiness({...state, specVersion, spec, modules, changes});
   return recordEvent(next, {type: approved ? 'change_approved' : 'change_rejected', moduleId: change.moduleId,
     changeId, actor: decision.actor, affectedModuleIds: change.affectedModuleIds, detail: decision.reason ||
-      (approved ? '已更新接口和受影响模块版本，按依赖重新调度。' : '已恢复原有接口和受影响模块状态。')});
+      (approved ? '已更新规格和受影响模块版本，按依赖重新调度。' : '已恢复原有规格和受影响模块状态。')});
 }

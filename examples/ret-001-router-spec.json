@@ -1,0 +1,114 @@
+{
+  "project": "RET-001 电商退货与退款",
+  "summary": "课堂退货退款工作流：买家申请、仓库验货、客服审核、模拟退款与独立发布验收。以当前规格版本和 M2 规则为准。",
+  "confirmed": true,
+  "version": "v1.0",
+  "source": {
+    "specId": "RET-001",
+    "version": "v1.0",
+    "digest": "sha256:1f2201ab8bba531b826f1657eda2ceb653b9bc19adb7d8bef90e82e6c8055b53",
+    "confirmedBy": "课堂设计规格（原文）",
+    "sourceFile": "02-电商退货退款-工作台设计规格.md"
+  },
+  "reference": {
+    "scope": "仅人民币、单件订单行、全额原路退回、模拟支付；权限 401/403/404；20 并发持续 10 分钟 P95 ≤ 500ms。",
+    "consistency": "## 2. 数据、状态与一致性\n\n- Return 包含 returnId、orderLineId、buyerId、amountFen、signedAt、submittedAt、status、version、policyVersion。时间均为 UTC，毫秒精度。金额为正整数分；版本从 1 开始，每次状态改变加 1。\n- 同一订单行最多一张受理单。幂等键作用域为买家和申请接口。同键同参重放返回原单；同键异参或同一订单行换键重复申请返回 409。申请、幂等记录和待投递事件在同一事务写入。\n- 正常路径为 CHECKING → WAIT_INSPECTION → APPROVED → REFUNDING → REFUNDED。资格拒绝进入 REJECTED。REFUNDED 和 REJECTED 为终态，迟到事件只留审计记录。\n- 资格时间窗以 M2 当前结构化规则为准；按申请时 policyVersion 固化。等待验货从进入 WAIT_INSPECTION 时计时。验货合格即批准，不合格或等待满 14 天转 REVIEW。客服只能从 REVIEW 批准或拒绝。并发操作基于 version 条件更新，超时事件与验货事件先成功写入者生效。\n- 退款明确未受理且可重试时，首次提交后分别等待 2 秒和 4 秒再试，最多共 3 次。请求超时先查原指令，明确成功即完成，明确未受理才按剩余额度重试。结果未知、永久失败或重试耗尽进入 RECONCILE，禁止自动发新指令。对账员凭渠道回执核实金额和流水后方可标记成功，证据不足继续挂起。\n- 消费者先按 eventId 去重，再校验版本和允许的状态转换。每次变化记录操作者、业务时间、前后状态、原因、请求号与证据引用。审计日志不得保存密钥或完整支付凭据。"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "title": "退货申请与订单快照",
+      "design": "服务端按登录身份读取订单。保存订单行实付金额、签收时间和申请摘要，锁定订单行，创建申请并投递资格检查事件。\nPOST /v1/returns，输入 orderLineId、reasonCode，请求头 Idempotency-Key。成功返回 201 和 {returnId,status,version}。\n申请受理时保存当前 policyVersion，并绑定申请时的规则快照；规则由资格模块配置，M1 不硬编码时限。",
+      "contract": "POST /v1/returns {orderLineId,reasonCode}，Idempotency-Key；返回 201 {returnId,status,version}。订单快照 {orderLineId,buyerId,amountFen,signedAt,returnable}，UTC 毫秒，金额为整数分。",
+      "dependencies": [],
+      "contractDependencies": [],
+      "acceptance": [
+        "AC-01 同一买家并发提交 20 次相同请求，只产生一张单和一条初始事件。",
+        "AC-02 同键改参数返回 409。访问他人订单返回 404，响应不含订单详情。"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "退货资格判定",
+      "design": "以申请时刻和订单快照执行纯函数。禁止客户端指定金额。超期或不可退的订单不进入仓库流程。\nevaluate(snapshot,submittedAt) 返回 {eligible,reasonCode,policyVersion}。资格结果按 returnId 固化。\n签收后 0 至 168 小时且可退才符合资格；更新后新申请保存 policyVersion，已受理订单继续使用原策略。",
+      "contract": "evaluate(snapshot,submittedAt) -> {eligible,reasonCode,policyVersion}；按 returnId 固化，使用 M1 冻结订单快照。",
+      "dependencies": [],
+      "contractDependencies": [
+        "M1"
+      ],
+      "acceptance": [
+        "AC-03 签收后第 168 小时整允许申请，多 1 毫秒则拒绝。",
+        "AC-04 未签收订单或不可退商品返回明确原因，后续不生成退款指令。"
+      ],
+      "rules": [
+        {
+          "id": "returnWindowHours",
+          "label": "新申请退货期限",
+          "value": 168,
+          "unit": "小时",
+          "acceptanceId": "AC-03"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "仓库验收与争议处理",
+      "design": "接收仓库验货事件，质检不通过或超时转客服。客服可批准或拒绝，需写明依据。\nPOST /v1/returns/{id}/inspection 输入 eventId、result、version。POST /v1/returns/{id}/decision 输入 decision、reason、version。",
+      "contract": "POST /v1/returns/{id}/inspection {eventId,result,version}；POST /v1/returns/{id}/decision {decision,reason,version}；批准事件包含 returnId、amountFen、version。",
+      "dependencies": [
+        "M1",
+        "M2"
+      ],
+      "contractDependencies": [],
+      "acceptance": [
+        "AC-05 重复验货事件不重复推进状态。过期版本返回 409，不覆盖新的决策。",
+        "AC-06 等待验货满 14 天后仍无结果则转人工；客服未填理由时无法批准。"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "退款指令与对账",
+      "design": "只消费已批准的退货，按实付金额创建唯一退款指令。支付渠道使用模拟器。结果不明先查询，再决定是否重试。\nrefund(returnId,amountFen) 和 lookup(returnId) 返回 {state,providerRef}。按 returnId 去重，成功时保存唯一渠道流水号。",
+      "contract": "refund(returnId,amountFen) / lookup(returnId) -> {state,providerRef}；按 returnId 去重，保存唯一渠道流水。",
+      "dependencies": [
+        "M3"
+      ],
+      "contractDependencies": [],
+      "acceptance": [
+        "AC-07 首次请求已成功但响应丢失时，查询恢复成功结果，渠道只有一笔退款。",
+        "AC-08 连续三次明确的临时未受理后转人工，不出现第四次自动提交。"
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "进度页与客服工作台",
+      "design": "买家查看状态和退款金额，客服按异常类型筛选并查看证据。用模拟响应独立开发，最终由 M6 联调。\nGET /v1/returns/{id} 返回 {status,version,amountFen,updatedAt,nextAction}。客服操作调用 M3 的决策接口。",
+      "contract": "GET /v1/returns/{id} -> {status,version,amountFen,updatedAt,nextAction}；客服调用 M3 决策接口。",
+      "dependencies": [],
+      "contractDependencies": [
+        "M1",
+        "M3",
+        "M4"
+      ],
+      "acceptance": [
+        "AC-09 390 和 1440 像素宽度下操作按钮都可点击，无横向滚动。",
+        "AC-10 退款确认前不显示到账成功；过期决策提示刷新，重复点击不重复提交。"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "端到端验证与发布判定",
+      "design": "用隔离环境执行申请、验货、退款、进度查询。对照事件记录、渠道流水和浏览器截图，按失败原因分别派单。\nverify(runId) 输出 {verdict,cases,evidenceRefs}。每项关联验收编号、实际值及证据位置。",
+      "contract": "verify(runId) -> {verdict,cases,evidenceRefs}；证据关联 AC 编号、实际值与位置。",
+      "dependencies": [
+        "M4",
+        "M5"
+      ],
+      "contractDependencies": [],
+      "acceptance": [
+        "AC-11 模拟一笔实付 12900 分的退货，最终只退 12900 分，页面显示 129.00 元。",
+        "AC-12 同时注入退款重复和按钮遮挡，分别归入 M4、M5。仅修一项仍禁止发布。"
+      ]
+    }
+  ]
+}

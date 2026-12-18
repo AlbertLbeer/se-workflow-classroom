@@ -1980,7 +1980,9 @@ byId('startup').hidden = true;
 for (const id of ['workspace', 'workspace-nav', 'mast-actions', 'flow', 'app-foot']) byId(id).hidden = false;
 byId('legend-slot')?.replaceChildren(statusLegend(stateLabels));
 initFloatingInspectorControls();
-const routerPanel = createRouterPanel(byId('router-panel'));
+const routerPanel = createRouterPanel(byId('router-panel'), {
+  runAgent: async job => (await requestStage('task-module', {taskId:job.dispatch.taskId, job}, false)).moduleDelivery
+});
 if (routerPanel.wasOpen()) selectWorkspace('router');
 renderRailActivity([]);
 syncTabIndicator();

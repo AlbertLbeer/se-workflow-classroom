@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<defs><marker id="solid" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0 0L10 5.5L0 11Z" fill="#1e4d75"/></marker><marker id="dash" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0 0L10 5.5L0 11Z" fill="#be6d29"/></marker></defs>
+<rect width="1200" height="750" fill="#fafbfc"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="48" y="56" font-size="32" font-weight="700" fill="#183046">RET-001 模块依赖图</text>
+<text x="48" y="91" font-size="18" fill="#435b70">初始可派发 M1、M2、M5；暂停 M1 时 M2、M5 仍可开工。</text>
+<line x1="48" y1="128" x2="118" y2="128" stroke="#1e4d75" stroke-width="3" marker-end="url(#solid)"/><text x="133" y="134" font-size="17" fill="#1e4d75">交付等待 dependencies</text>
+<line x1="420" y1="128" x2="490" y2="128" stroke="#be6d29" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#dash)"/><text x="505" y="134" font-size="17" fill="#9d551a">冻结接口引用 contractDependencies</text>
+<g fill="none" stroke="#1e4d75" stroke-width="3" marker-end="url(#solid)">
+<path d="M282 219 H335 Q355 219 355 239 V276 H408"/><path d="M282 375 H335 Q355 375 355 355 V306 H408"/><path d="M632 291 H728"/><path d="M951 291 H991 Q1012 291 1012 313 V408"/><path d="M745 560 H970 Q1012 560 1012 518 V495"/>
+</g>
+<g fill="none" stroke="#be6d29" stroke-width="2.7" stroke-dasharray="9 6" marker-end="url(#dash)">
+<path d="M166 266 V315"/><path d="M60 219 H35 V560 H521"/><path d="M520 339 V512"/><path d="M838 339 V443 Q838 463 818 463 H664 V512"/>
+</g>
+<g font-size="15" fill="#8b4c19"><text x="178" y="296">M1 契约</text><text x="45" y="545">M1 契约</text><text x="536" y="444">M3 契约</text><text x="742" y="456">M4 契约</text></g>
+<g stroke="#197e6a" stroke-width="2.5" fill="#e9f6f2"><rect x="60" y="173" width="222" height="93" rx="9"/><rect x="60" y="329" width="222" height="93" rx="9"/><rect x="521" y="512" width="224" height="97" rx="9"/></g>
+<g stroke="#1e4d75" stroke-width="2" fill="#eef4f9"><rect x="408" y="244" width="224" height="95" rx="9"/><rect x="728" y="244" width="223" height="95" rx="9"/><rect x="901" y="408" width="222" height="87" rx="9"/></g>
+<g font-size="20" font-weight="700" fill="#14394c"><text x="81" y="207">M1 退货申请</text><text x="81" y="365">M2 资格判定</text><text x="542" y="550">M5 进度与客服页</text><text x="430" y="280">M3 验货与争议</text><text x="749" y="280">M4 退款与对账</text><text x="923" y="442">M6 验证与发布</text></g>
+<g font-size="15.5" fill="#3f5e6f"><text x="81" y="239">AC-01、02 · 可先行</text><text x="81" y="397">AC-03、04 · 可先行</text><text x="542" y="583">AC-09、10 · 可先行</text><text x="430" y="311">AC-05、06 · 等 M1、M2</text><text x="749" y="311">AC-07、08 · 等 M3</text><text x="923" y="474">AC-11、12 · 等 M4、M5</text></g>
+<rect x="48" y="649" width="1104" height="61" rx="8" fill="#e8eff6"/><text x="69" y="685" font-size="19" font-weight="600" fill="#173d5c">CR-01 纯规则变更：M2 → M3 → M4 → M6 重跑；M1、M5 已有效交付继续保留。</text>
+</g></svg>

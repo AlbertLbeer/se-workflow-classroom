@@ -1,0 +1,115 @@
+{
+  "mode": "mock",
+  "runId": "d885e42e-057b-4238-9ad6-79e2ce550498",
+  "baselineVersion": "v1.0",
+  "currentVersion": "v1.1",
+  "proposals": [
+    {
+      "id": "CR1",
+      "status": "rejected",
+      "summary": "CR-01：仅新申请延长至 240 小时",
+      "rule": {
+        "id": "returnWindowHours",
+        "label": "新申请退货期限",
+        "value": 240,
+        "unit": "小时",
+        "acceptanceId": "AC-03",
+        "previousValue": 168
+      },
+      "affectedModuleIds": [
+        "M2",
+        "M3",
+        "M4",
+        "M6"
+      ],
+      "decision": {
+        "actor": "人工审核",
+        "reason": "演示驳回：保留 168 小时基线"
+      },
+      "previousSpecVersion": "v1.0",
+      "resultingSpecVersion": "v1.0",
+      "invalidated": []
+    },
+    {
+      "id": "CR2",
+      "status": "approved",
+      "summary": "CR-01：仅新申请延长至 240 小时",
+      "rule": {
+        "id": "returnWindowHours",
+        "label": "新申请退货期限",
+        "value": 240,
+        "unit": "小时",
+        "acceptanceId": "AC-03",
+        "previousValue": 168
+      },
+      "affectedModuleIds": [
+        "M2",
+        "M3",
+        "M4",
+        "M6"
+      ],
+      "decision": {
+        "actor": "人工审核",
+        "reason": "批准新申请 240 小时，旧申请沿用受理时策略"
+      },
+      "previousSpecVersion": "v1.0",
+      "resultingSpecVersion": "v1.1",
+      "invalidated": [
+        {
+          "moduleId": "M2",
+          "revision": 1
+        },
+        {
+          "moduleId": "M3",
+          "revision": 1
+        },
+        {
+          "moduleId": "M4",
+          "revision": 1
+        },
+        {
+          "moduleId": "M6",
+          "revision": 1
+        }
+      ]
+    }
+  ],
+  "finalModules": [
+    {
+      "id": "M1",
+      "status": "completed",
+      "revision": 1,
+      "specVersion": "v1.0"
+    },
+    {
+      "id": "M2",
+      "status": "completed",
+      "revision": 2,
+      "specVersion": "v1.1"
+    },
+    {
+      "id": "M3",
+      "status": "completed",
+      "revision": 2,
+      "specVersion": "v1.1"
+    },
+    {
+      "id": "M4",
+      "status": "completed",
+      "revision": 2,
+      "specVersion": "v1.1"
+    },
+    {
+      "id": "M5",
+      "status": "completed",
+      "revision": 1,
+      "specVersion": "v1.0"
+    },
+    {
+      "id": "M6",
+      "status": "completed",
+      "revision": 2,
+      "specVersion": "v1.1"
+    }
+  ]
+}

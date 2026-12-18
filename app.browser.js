@@ -110,6 +110,122 @@
     ]
   };
 
+  // examples/ret-001-router-spec.json
+  var ret_001_router_spec_default = {
+    project: "RET-001 \u7535\u5546\u9000\u8D27\u4E0E\u9000\u6B3E",
+    summary: "\u8BFE\u5802\u9000\u8D27\u9000\u6B3E\u5DE5\u4F5C\u6D41\uFF1A\u4E70\u5BB6\u7533\u8BF7\u3001\u4ED3\u5E93\u9A8C\u8D27\u3001\u5BA2\u670D\u5BA1\u6838\u3001\u6A21\u62DF\u9000\u6B3E\u4E0E\u72EC\u7ACB\u53D1\u5E03\u9A8C\u6536\u3002\u4EE5\u5F53\u524D\u89C4\u683C\u7248\u672C\u548C M2 \u89C4\u5219\u4E3A\u51C6\u3002",
+    confirmed: true,
+    version: "v1.0",
+    source: {
+      specId: "RET-001",
+      version: "v1.0",
+      digest: "sha256:1f2201ab8bba531b826f1657eda2ceb653b9bc19adb7d8bef90e82e6c8055b53",
+      confirmedBy: "\u8BFE\u5802\u8BBE\u8BA1\u89C4\u683C\uFF08\u539F\u6587\uFF09",
+      sourceFile: "02-\u7535\u5546\u9000\u8D27\u9000\u6B3E-\u5DE5\u4F5C\u53F0\u8BBE\u8BA1\u89C4\u683C.md"
+    },
+    reference: {
+      scope: "\u4EC5\u4EBA\u6C11\u5E01\u3001\u5355\u4EF6\u8BA2\u5355\u884C\u3001\u5168\u989D\u539F\u8DEF\u9000\u56DE\u3001\u6A21\u62DF\u652F\u4ED8\uFF1B\u6743\u9650 401/403/404\uFF1B20 \u5E76\u53D1\u6301\u7EED 10 \u5206\u949F P95 \u2264 500ms\u3002",
+      consistency: "## 2. \u6570\u636E\u3001\u72B6\u6001\u4E0E\u4E00\u81F4\u6027\n\n- Return \u5305\u542B returnId\u3001orderLineId\u3001buyerId\u3001amountFen\u3001signedAt\u3001submittedAt\u3001status\u3001version\u3001policyVersion\u3002\u65F6\u95F4\u5747\u4E3A UTC\uFF0C\u6BEB\u79D2\u7CBE\u5EA6\u3002\u91D1\u989D\u4E3A\u6B63\u6574\u6570\u5206\uFF1B\u7248\u672C\u4ECE 1 \u5F00\u59CB\uFF0C\u6BCF\u6B21\u72B6\u6001\u6539\u53D8\u52A0 1\u3002\n- \u540C\u4E00\u8BA2\u5355\u884C\u6700\u591A\u4E00\u5F20\u53D7\u7406\u5355\u3002\u5E42\u7B49\u952E\u4F5C\u7528\u57DF\u4E3A\u4E70\u5BB6\u548C\u7533\u8BF7\u63A5\u53E3\u3002\u540C\u952E\u540C\u53C2\u91CD\u653E\u8FD4\u56DE\u539F\u5355\uFF1B\u540C\u952E\u5F02\u53C2\u6216\u540C\u4E00\u8BA2\u5355\u884C\u6362\u952E\u91CD\u590D\u7533\u8BF7\u8FD4\u56DE 409\u3002\u7533\u8BF7\u3001\u5E42\u7B49\u8BB0\u5F55\u548C\u5F85\u6295\u9012\u4E8B\u4EF6\u5728\u540C\u4E00\u4E8B\u52A1\u5199\u5165\u3002\n- \u6B63\u5E38\u8DEF\u5F84\u4E3A CHECKING \u2192 WAIT_INSPECTION \u2192 APPROVED \u2192 REFUNDING \u2192 REFUNDED\u3002\u8D44\u683C\u62D2\u7EDD\u8FDB\u5165 REJECTED\u3002REFUNDED \u548C REJECTED \u4E3A\u7EC8\u6001\uFF0C\u8FDF\u5230\u4E8B\u4EF6\u53EA\u7559\u5BA1\u8BA1\u8BB0\u5F55\u3002\n- \u8D44\u683C\u65F6\u95F4\u7A97\u4EE5 M2 \u5F53\u524D\u7ED3\u6784\u5316\u89C4\u5219\u4E3A\u51C6\uFF1B\u6309\u7533\u8BF7\u65F6 policyVersion \u56FA\u5316\u3002\u7B49\u5F85\u9A8C\u8D27\u4ECE\u8FDB\u5165 WAIT_INSPECTION \u65F6\u8BA1\u65F6\u3002\u9A8C\u8D27\u5408\u683C\u5373\u6279\u51C6\uFF0C\u4E0D\u5408\u683C\u6216\u7B49\u5F85\u6EE1 14 \u5929\u8F6C REVIEW\u3002\u5BA2\u670D\u53EA\u80FD\u4ECE REVIEW \u6279\u51C6\u6216\u62D2\u7EDD\u3002\u5E76\u53D1\u64CD\u4F5C\u57FA\u4E8E version \u6761\u4EF6\u66F4\u65B0\uFF0C\u8D85\u65F6\u4E8B\u4EF6\u4E0E\u9A8C\u8D27\u4E8B\u4EF6\u5148\u6210\u529F\u5199\u5165\u8005\u751F\u6548\u3002\n- \u9000\u6B3E\u660E\u786E\u672A\u53D7\u7406\u4E14\u53EF\u91CD\u8BD5\u65F6\uFF0C\u9996\u6B21\u63D0\u4EA4\u540E\u5206\u522B\u7B49\u5F85 2 \u79D2\u548C 4 \u79D2\u518D\u8BD5\uFF0C\u6700\u591A\u5171 3 \u6B21\u3002\u8BF7\u6C42\u8D85\u65F6\u5148\u67E5\u539F\u6307\u4EE4\uFF0C\u660E\u786E\u6210\u529F\u5373\u5B8C\u6210\uFF0C\u660E\u786E\u672A\u53D7\u7406\u624D\u6309\u5269\u4F59\u989D\u5EA6\u91CD\u8BD5\u3002\u7ED3\u679C\u672A\u77E5\u3001\u6C38\u4E45\u5931\u8D25\u6216\u91CD\u8BD5\u8017\u5C3D\u8FDB\u5165 RECONCILE\uFF0C\u7981\u6B62\u81EA\u52A8\u53D1\u65B0\u6307\u4EE4\u3002\u5BF9\u8D26\u5458\u51ED\u6E20\u9053\u56DE\u6267\u6838\u5B9E\u91D1\u989D\u548C\u6D41\u6C34\u540E\u65B9\u53EF\u6807\u8BB0\u6210\u529F\uFF0C\u8BC1\u636E\u4E0D\u8DB3\u7EE7\u7EED\u6302\u8D77\u3002\n- \u6D88\u8D39\u8005\u5148\u6309 eventId \u53BB\u91CD\uFF0C\u518D\u6821\u9A8C\u7248\u672C\u548C\u5141\u8BB8\u7684\u72B6\u6001\u8F6C\u6362\u3002\u6BCF\u6B21\u53D8\u5316\u8BB0\u5F55\u64CD\u4F5C\u8005\u3001\u4E1A\u52A1\u65F6\u95F4\u3001\u524D\u540E\u72B6\u6001\u3001\u539F\u56E0\u3001\u8BF7\u6C42\u53F7\u4E0E\u8BC1\u636E\u5F15\u7528\u3002\u5BA1\u8BA1\u65E5\u5FD7\u4E0D\u5F97\u4FDD\u5B58\u5BC6\u94A5\u6216\u5B8C\u6574\u652F\u4ED8\u51ED\u636E\u3002"
+    },
+    modules: [
+      {
+        id: "M1",
+        title: "\u9000\u8D27\u7533\u8BF7\u4E0E\u8BA2\u5355\u5FEB\u7167",
+        design: "\u670D\u52A1\u7AEF\u6309\u767B\u5F55\u8EAB\u4EFD\u8BFB\u53D6\u8BA2\u5355\u3002\u4FDD\u5B58\u8BA2\u5355\u884C\u5B9E\u4ED8\u91D1\u989D\u3001\u7B7E\u6536\u65F6\u95F4\u548C\u7533\u8BF7\u6458\u8981\uFF0C\u9501\u5B9A\u8BA2\u5355\u884C\uFF0C\u521B\u5EFA\u7533\u8BF7\u5E76\u6295\u9012\u8D44\u683C\u68C0\u67E5\u4E8B\u4EF6\u3002\nPOST /v1/returns\uFF0C\u8F93\u5165 orderLineId\u3001reasonCode\uFF0C\u8BF7\u6C42\u5934 Idempotency-Key\u3002\u6210\u529F\u8FD4\u56DE 201 \u548C {returnId,status,version}\u3002\n\u7533\u8BF7\u53D7\u7406\u65F6\u4FDD\u5B58\u5F53\u524D policyVersion\uFF0C\u5E76\u7ED1\u5B9A\u7533\u8BF7\u65F6\u7684\u89C4\u5219\u5FEB\u7167\uFF1B\u89C4\u5219\u7531\u8D44\u683C\u6A21\u5757\u914D\u7F6E\uFF0CM1 \u4E0D\u786C\u7F16\u7801\u65F6\u9650\u3002",
+        contract: "POST /v1/returns {orderLineId,reasonCode}\uFF0CIdempotency-Key\uFF1B\u8FD4\u56DE 201 {returnId,status,version}\u3002\u8BA2\u5355\u5FEB\u7167 {orderLineId,buyerId,amountFen,signedAt,returnable}\uFF0CUTC \u6BEB\u79D2\uFF0C\u91D1\u989D\u4E3A\u6574\u6570\u5206\u3002",
+        dependencies: [],
+        contractDependencies: [],
+        acceptance: [
+          "AC-01 \u540C\u4E00\u4E70\u5BB6\u5E76\u53D1\u63D0\u4EA4 20 \u6B21\u76F8\u540C\u8BF7\u6C42\uFF0C\u53EA\u4EA7\u751F\u4E00\u5F20\u5355\u548C\u4E00\u6761\u521D\u59CB\u4E8B\u4EF6\u3002",
+          "AC-02 \u540C\u952E\u6539\u53C2\u6570\u8FD4\u56DE 409\u3002\u8BBF\u95EE\u4ED6\u4EBA\u8BA2\u5355\u8FD4\u56DE 404\uFF0C\u54CD\u5E94\u4E0D\u542B\u8BA2\u5355\u8BE6\u60C5\u3002"
+        ]
+      },
+      {
+        id: "M2",
+        title: "\u9000\u8D27\u8D44\u683C\u5224\u5B9A",
+        design: "\u4EE5\u7533\u8BF7\u65F6\u523B\u548C\u8BA2\u5355\u5FEB\u7167\u6267\u884C\u7EAF\u51FD\u6570\u3002\u7981\u6B62\u5BA2\u6237\u7AEF\u6307\u5B9A\u91D1\u989D\u3002\u8D85\u671F\u6216\u4E0D\u53EF\u9000\u7684\u8BA2\u5355\u4E0D\u8FDB\u5165\u4ED3\u5E93\u6D41\u7A0B\u3002\nevaluate(snapshot,submittedAt) \u8FD4\u56DE {eligible,reasonCode,policyVersion}\u3002\u8D44\u683C\u7ED3\u679C\u6309 returnId \u56FA\u5316\u3002\n\u7B7E\u6536\u540E 0 \u81F3 168 \u5C0F\u65F6\u4E14\u53EF\u9000\u624D\u7B26\u5408\u8D44\u683C\uFF1B\u66F4\u65B0\u540E\u65B0\u7533\u8BF7\u4FDD\u5B58 policyVersion\uFF0C\u5DF2\u53D7\u7406\u8BA2\u5355\u7EE7\u7EED\u4F7F\u7528\u539F\u7B56\u7565\u3002",
+        contract: "evaluate(snapshot,submittedAt) -> {eligible,reasonCode,policyVersion}\uFF1B\u6309 returnId \u56FA\u5316\uFF0C\u4F7F\u7528 M1 \u51BB\u7ED3\u8BA2\u5355\u5FEB\u7167\u3002",
+        dependencies: [],
+        contractDependencies: [
+          "M1"
+        ],
+        acceptance: [
+          "AC-03 \u7B7E\u6536\u540E\u7B2C 168 \u5C0F\u65F6\u6574\u5141\u8BB8\u7533\u8BF7\uFF0C\u591A 1 \u6BEB\u79D2\u5219\u62D2\u7EDD\u3002",
+          "AC-04 \u672A\u7B7E\u6536\u8BA2\u5355\u6216\u4E0D\u53EF\u9000\u5546\u54C1\u8FD4\u56DE\u660E\u786E\u539F\u56E0\uFF0C\u540E\u7EED\u4E0D\u751F\u6210\u9000\u6B3E\u6307\u4EE4\u3002"
+        ],
+        rules: [
+          {
+            id: "returnWindowHours",
+            label: "\u65B0\u7533\u8BF7\u9000\u8D27\u671F\u9650",
+            value: 168,
+            unit: "\u5C0F\u65F6",
+            acceptanceId: "AC-03"
+          }
+        ]
+      },
+      {
+        id: "M3",
+        title: "\u4ED3\u5E93\u9A8C\u6536\u4E0E\u4E89\u8BAE\u5904\u7406",
+        design: "\u63A5\u6536\u4ED3\u5E93\u9A8C\u8D27\u4E8B\u4EF6\uFF0C\u8D28\u68C0\u4E0D\u901A\u8FC7\u6216\u8D85\u65F6\u8F6C\u5BA2\u670D\u3002\u5BA2\u670D\u53EF\u6279\u51C6\u6216\u62D2\u7EDD\uFF0C\u9700\u5199\u660E\u4F9D\u636E\u3002\nPOST /v1/returns/{id}/inspection \u8F93\u5165 eventId\u3001result\u3001version\u3002POST /v1/returns/{id}/decision \u8F93\u5165 decision\u3001reason\u3001version\u3002",
+        contract: "POST /v1/returns/{id}/inspection {eventId,result,version}\uFF1BPOST /v1/returns/{id}/decision {decision,reason,version}\uFF1B\u6279\u51C6\u4E8B\u4EF6\u5305\u542B returnId\u3001amountFen\u3001version\u3002",
+        dependencies: [
+          "M1",
+          "M2"
+        ],
+        contractDependencies: [],
+        acceptance: [
+          "AC-05 \u91CD\u590D\u9A8C\u8D27\u4E8B\u4EF6\u4E0D\u91CD\u590D\u63A8\u8FDB\u72B6\u6001\u3002\u8FC7\u671F\u7248\u672C\u8FD4\u56DE 409\uFF0C\u4E0D\u8986\u76D6\u65B0\u7684\u51B3\u7B56\u3002",
+          "AC-06 \u7B49\u5F85\u9A8C\u8D27\u6EE1 14 \u5929\u540E\u4ECD\u65E0\u7ED3\u679C\u5219\u8F6C\u4EBA\u5DE5\uFF1B\u5BA2\u670D\u672A\u586B\u7406\u7531\u65F6\u65E0\u6CD5\u6279\u51C6\u3002"
+        ]
+      },
+      {
+        id: "M4",
+        title: "\u9000\u6B3E\u6307\u4EE4\u4E0E\u5BF9\u8D26",
+        design: "\u53EA\u6D88\u8D39\u5DF2\u6279\u51C6\u7684\u9000\u8D27\uFF0C\u6309\u5B9E\u4ED8\u91D1\u989D\u521B\u5EFA\u552F\u4E00\u9000\u6B3E\u6307\u4EE4\u3002\u652F\u4ED8\u6E20\u9053\u4F7F\u7528\u6A21\u62DF\u5668\u3002\u7ED3\u679C\u4E0D\u660E\u5148\u67E5\u8BE2\uFF0C\u518D\u51B3\u5B9A\u662F\u5426\u91CD\u8BD5\u3002\nrefund(returnId,amountFen) \u548C lookup(returnId) \u8FD4\u56DE {state,providerRef}\u3002\u6309 returnId \u53BB\u91CD\uFF0C\u6210\u529F\u65F6\u4FDD\u5B58\u552F\u4E00\u6E20\u9053\u6D41\u6C34\u53F7\u3002",
+        contract: "refund(returnId,amountFen) / lookup(returnId) -> {state,providerRef}\uFF1B\u6309 returnId \u53BB\u91CD\uFF0C\u4FDD\u5B58\u552F\u4E00\u6E20\u9053\u6D41\u6C34\u3002",
+        dependencies: [
+          "M3"
+        ],
+        contractDependencies: [],
+        acceptance: [
+          "AC-07 \u9996\u6B21\u8BF7\u6C42\u5DF2\u6210\u529F\u4F46\u54CD\u5E94\u4E22\u5931\u65F6\uFF0C\u67E5\u8BE2\u6062\u590D\u6210\u529F\u7ED3\u679C\uFF0C\u6E20\u9053\u53EA\u6709\u4E00\u7B14\u9000\u6B3E\u3002",
+          "AC-08 \u8FDE\u7EED\u4E09\u6B21\u660E\u786E\u7684\u4E34\u65F6\u672A\u53D7\u7406\u540E\u8F6C\u4EBA\u5DE5\uFF0C\u4E0D\u51FA\u73B0\u7B2C\u56DB\u6B21\u81EA\u52A8\u63D0\u4EA4\u3002"
+        ]
+      },
+      {
+        id: "M5",
+        title: "\u8FDB\u5EA6\u9875\u4E0E\u5BA2\u670D\u5DE5\u4F5C\u53F0",
+        design: "\u4E70\u5BB6\u67E5\u770B\u72B6\u6001\u548C\u9000\u6B3E\u91D1\u989D\uFF0C\u5BA2\u670D\u6309\u5F02\u5E38\u7C7B\u578B\u7B5B\u9009\u5E76\u67E5\u770B\u8BC1\u636E\u3002\u7528\u6A21\u62DF\u54CD\u5E94\u72EC\u7ACB\u5F00\u53D1\uFF0C\u6700\u7EC8\u7531 M6 \u8054\u8C03\u3002\nGET /v1/returns/{id} \u8FD4\u56DE {status,version,amountFen,updatedAt,nextAction}\u3002\u5BA2\u670D\u64CD\u4F5C\u8C03\u7528 M3 \u7684\u51B3\u7B56\u63A5\u53E3\u3002",
+        contract: "GET /v1/returns/{id} -> {status,version,amountFen,updatedAt,nextAction}\uFF1B\u5BA2\u670D\u8C03\u7528 M3 \u51B3\u7B56\u63A5\u53E3\u3002",
+        dependencies: [],
+        contractDependencies: [
+          "M1",
+          "M3",
+          "M4"
+        ],
+        acceptance: [
+          "AC-09 390 \u548C 1440 \u50CF\u7D20\u5BBD\u5EA6\u4E0B\u64CD\u4F5C\u6309\u94AE\u90FD\u53EF\u70B9\u51FB\uFF0C\u65E0\u6A2A\u5411\u6EDA\u52A8\u3002",
+          "AC-10 \u9000\u6B3E\u786E\u8BA4\u524D\u4E0D\u663E\u793A\u5230\u8D26\u6210\u529F\uFF1B\u8FC7\u671F\u51B3\u7B56\u63D0\u793A\u5237\u65B0\uFF0C\u91CD\u590D\u70B9\u51FB\u4E0D\u91CD\u590D\u63D0\u4EA4\u3002"
+        ]
+      },
+      {
+        id: "M6",
+        title: "\u7AEF\u5230\u7AEF\u9A8C\u8BC1\u4E0E\u53D1\u5E03\u5224\u5B9A",
+        design: "\u7528\u9694\u79BB\u73AF\u5883\u6267\u884C\u7533\u8BF7\u3001\u9A8C\u8D27\u3001\u9000\u6B3E\u3001\u8FDB\u5EA6\u67E5\u8BE2\u3002\u5BF9\u7167\u4E8B\u4EF6\u8BB0\u5F55\u3001\u6E20\u9053\u6D41\u6C34\u548C\u6D4F\u89C8\u5668\u622A\u56FE\uFF0C\u6309\u5931\u8D25\u539F\u56E0\u5206\u522B\u6D3E\u5355\u3002\nverify(runId) \u8F93\u51FA {verdict,cases,evidenceRefs}\u3002\u6BCF\u9879\u5173\u8054\u9A8C\u6536\u7F16\u53F7\u3001\u5B9E\u9645\u503C\u53CA\u8BC1\u636E\u4F4D\u7F6E\u3002",
+        contract: "verify(runId) -> {verdict,cases,evidenceRefs}\uFF1B\u8BC1\u636E\u5173\u8054 AC \u7F16\u53F7\u3001\u5B9E\u9645\u503C\u4E0E\u4F4D\u7F6E\u3002",
+        dependencies: [
+          "M4",
+          "M5"
+        ],
+        contractDependencies: [],
+        acceptance: [
+          "AC-11 \u6A21\u62DF\u4E00\u7B14\u5B9E\u4ED8 12900 \u5206\u7684\u9000\u8D27\uFF0C\u6700\u7EC8\u53EA\u9000 12900 \u5206\uFF0C\u9875\u9762\u663E\u793A 129.00 \u5143\u3002",
+          "AC-12 \u540C\u65F6\u6CE8\u5165\u9000\u6B3E\u91CD\u590D\u548C\u6309\u94AE\u906E\u6321\uFF0C\u5206\u522B\u5F52\u5165 M4\u3001M5\u3002\u4EC5\u4FEE\u4E00\u9879\u4ECD\u7981\u6B62\u53D1\u5E03\u3002"
+        ]
+      }
+    ]
+  };
+
   // spec/cases/travel/spec.confirmed.json
   var spec_confirmed_default = {
     meta: {
@@ -896,7 +1012,8 @@
         dependencies,
         acceptance,
         ...contractDependencies.length ? { contractDependencies: [...contractDependencies] } : {},
-        ...module.trace ? { trace: structuredClone(module.trace) } : {}
+        ...module.trace ? { trace: structuredClone(module.trace) } : {},
+        ...module.rules ? { rules: normalizeRules(module.rules, module.design, acceptance) } : {}
       };
     });
     const modulesById = new Map(modules.map((module) => [module.id, module]));
@@ -922,21 +1039,43 @@
       summary,
       confirmed: true,
       modules,
+      ...spec2.version ? { version: spec2.version } : {},
       ...spec2.source ? { source: structuredClone(spec2.source) } : {},
       ...spec2.reference ? { reference: structuredClone(spec2.reference) } : {}
     };
   }
+  function normalizeRules(rules, design, acceptance) {
+    check(Array.isArray(rules) && new Set(rules.map((rule) => rule.id)).size === rules.length, "\u4E1A\u52A1\u89C4\u5219\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548");
+    return rules.map((rule) => {
+      const { id, label, value, unit, acceptanceId } = rule;
+      check(typeof id === "string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(id), "\u89C4\u5219\u7F16\u53F7\u65E0\u6548");
+      check(Number.isSafeInteger(value) && value > 0, "\u4E1A\u52A1\u89C4\u5219\u503C\u5FC5\u987B\u662F\u6B63\u6574\u6570");
+      requiredText(label, "\u89C4\u5219\u540D\u79F0");
+      requiredText(unit, "\u89C4\u5219\u5355\u4F4D");
+      const criterion = acceptance.find((item) => item.startsWith(acceptanceId + " "));
+      check(
+        criterion && criterion.includes(value + " " + unit) && design.includes(value + " " + unit),
+        "\u4E1A\u52A1\u89C4\u5219\u5FC5\u987B\u4E0E\u8BBE\u8BA1\u548C\u5173\u8054\u7684 AC \u4E00\u81F4"
+      );
+      return { id, label, value, unit, acceptanceId };
+    });
+  }
+  function versionAfter(version) {
+    const match = /^v(\d+)\.(\d+)$/.exec(version);
+    check(match, "\u89C4\u683C\u7248\u672C\u683C\u5F0F\u65E0\u6548");
+    return "v" + match[1] + "." + (Number(match[2]) + 1);
+  }
   function recordEvent(state, event) {
     return { ...state, events: [...state.events, { id: state.events.length + 1, at: (/* @__PURE__ */ new Date()).toISOString(), ...event }] };
   }
-  function currentEvidence(module) {
-    return module?.status === "completed" && module.evidence?.revision === module.revision && module.evidence.acceptance?.length === module.acceptance.length && module.acceptance.every((criterion) => module.evidence.acceptance.some((item) => item.criterion === criterion && item.result === "passed"));
+  function currentEvidence(module, mode) {
+    return module?.status === "completed" && module.evidence?.revision === module.revision && Array.isArray(module.evidence.files) && module.evidence.files.length > 0 && (mode !== "agent" || module.evidence.provenance === "agent" && module.evidence.specVersion === module.specVersion) && module.evidence.acceptance?.length === module.acceptance.length && module.acceptance.every((criterion) => module.evidence.acceptance.some((item) => item.criterion === criterion && item.result === "passed"));
   }
   function recalculateReadiness(state) {
     const modulesById = new Map(state.modules.map((module) => [module.id, module]));
     const modules = state.modules.map((module) => {
       if (!["ready", "waiting"].includes(module.status)) return module;
-      const status = module.dependencies.every((id) => currentEvidence(modulesById.get(id))) ? "ready" : "waiting";
+      const status = module.dependencies.every((id) => currentEvidence(modulesById.get(id), state.mode)) ? "ready" : "waiting";
       return status === module.status ? module : { ...module, status };
     });
     return { ...state, modules };
@@ -949,17 +1088,21 @@
   function replaceModule(state, module) {
     return { ...state, modules: state.modules.map((item) => item.id === module.id ? module : item) };
   }
-  function createProjectRouter(spec2) {
+  function createProjectRouter(spec2, { mode } = {}) {
+    check(mode === void 0 || mode === "agent" || mode === "mock", "\u8FD0\u884C\u65B9\u5F0F\u65E0\u6548");
     const normalized = normalizeSpec(spec2);
+    const specVersion = spec2.version ?? normalized.source?.version ?? "v1.0";
+    check(/^v\d+\.\d+$/.test(specVersion), "\u89C4\u683C\u7248\u672C\u683C\u5F0F\u65E0\u6548");
     const modules = normalized.modules.map((module) => ({
       ...structuredClone(module),
       status: "waiting",
       revision: 1,
+      specVersion,
       attempts: 0,
       evidence: null,
       error: null
     }));
-    const state = { runId: globalThis.crypto.randomUUID(), spec: normalized, modules, changes: [], events: [] };
+    const state = { runId: globalThis.crypto.randomUUID(), spec: normalized, specVersion, ...mode ? { mode } : {}, modules, changes: [], events: [] };
     return recordEvent(recalculateReadiness(state), {
       type: "spec_confirmed",
       detail: `\u5DF2\u63A5\u6536 ${normalized.project} \u7684\u786E\u8BA4\u7248\u8BBE\u8BA1\u89C4\u683C\uFF0C\u5171 ${modules.length} \u4E2A\u6A21\u5757\u3002`
@@ -967,11 +1110,12 @@
   }
   function beginModuleDispatch(state, moduleId, { executor = "mock", allowMockInputs = false } = {}) {
     check(["mock", "agent"].includes(executor), "DEV \u6267\u884C\u65B9\u5F0F\u65E0\u6548");
+    check(!state.mode || state.mode === executor, "\u672C\u6B21\u8FD0\u884C\u6267\u884C\u65B9\u5F0F\u4E0D\u5339\u914D");
     const module = getModule(state, moduleId);
     check(["ready", "failed"].includes(module.status), `${module.id} \u5F53\u524D\u72B6\u6001\u65E0\u6CD5\u8C03\u5EA6`);
     const inputs = module.dependencies.map((id) => {
       const upstream = getModule(state, id);
-      check(currentEvidence(upstream), `${id} \u5C1A\u65E0\u5F53\u524D\u7248\u672C\u7684\u9A8C\u6536\u901A\u8FC7\u8BC1\u636E`);
+      check(currentEvidence(upstream, state.mode), `${id} \u5C1A\u65E0\u5F53\u524D\u7248\u672C\u7684\u9A8C\u6536\u901A\u8FC7\u8BC1\u636E`);
       return { moduleId: id, revision: upstream.revision, contract: upstream.contract, evidence: upstream.evidence };
     });
     const inputProvenance = (input) => input.evidence.provenance ?? (input.evidence.executor === "mock" ? "mock" : void 0);
@@ -985,11 +1129,20 @@
       const provider = getModule(state, id);
       return { moduleId: id, revision: provider.revision, contract: provider.contract };
     });
+    const dispatch = {
+      runId: state.runId,
+      taskId: module.id,
+      specVersion: module.specVersion ?? state.specVersion ?? "v1.0",
+      revision: module.revision,
+      attempt: running.attempts
+    };
     const job = structuredClone({
+      dispatch,
       runId: state.runId,
       project: state.spec.project,
       module: running,
       inputs,
+      policyRules: state.modules.flatMap((item) => (item.rules ?? []).map((rule) => ({ ...rule, moduleId: item.id }))),
       contractInputs,
       ...state.spec.source ? { source: state.spec.source } : {},
       ...state.spec.reference ? { reference: state.spec.reference } : {},
@@ -1006,6 +1159,12 @@
       executor,
       provenance,
       revision: module.revision,
+      dispatch,
+      inputFiles: inputs.flatMap((input) => input.evidence.files.map((file2) => ({ moduleId: input.moduleId, revision: input.revision, path: file2.path }))),
+      contractInputs,
+      contract: module.contract,
+      acceptance: module.acceptance,
+      policyRules: job.policyRules,
       detail: detail2
     });
     return { state: next, job };
@@ -1041,7 +1200,31 @@
       });
     }
     const acceptance = module.acceptance.map((criterion) => acceptanceByCriterion.get(criterion));
-    return { executor, provenance, revision: module.revision, summary, files, acceptance };
+    return { executor, provenance, revision: module.revision, specVersion: module.specVersion, summary, files, acceptance };
+  }
+  function validateModuleResult(result2, module) {
+    normalizeEvidence(result2, module, { executor: "agent", provenance: "agent" });
+    return result2;
+  }
+  function validateDispatchReply(job, reply) {
+    check(
+      reply && job.dispatch && Object.entries(job.dispatch).every(([key, value]) => reply.dispatch?.[key] === value),
+      "\u56DE\u5305\u8FD0\u884C\u3001\u4EFB\u52A1\u6216\u7248\u672C\u4E0D\u5339\u914D\uFF0C\u4EA4\u4ED8\u5DF2\u62D2\u7EDD"
+    );
+    return validateModuleResult(reply.result, job.module);
+  }
+  function pauseModule(state, id) {
+    const module = getModule(state, id);
+    check(["ready", "waiting", "failed", "running"].includes(module.status), "\u8BE5\u6A21\u5757\u4E0D\u80FD\u6682\u505C");
+    return recordEvent(replaceModule(state, { ...module, status: "paused" }), { type: "module_paused", moduleId: id, detail: "\u5DF2\u6682\u505C\u6A21\u5757\u6D3E\u53D1\u3002" });
+  }
+  function resumeModule(state, id) {
+    const module = getModule(state, id);
+    check(module.status === "paused", "\u8BE5\u6A21\u5757\u672A\u6682\u505C");
+    return recordEvent(
+      recalculateReadiness(replaceModule(state, { ...module, status: "waiting" })),
+      { type: "module_resumed", moduleId: id, detail: "\u5DF2\u6062\u590D\u6A21\u5757\u6D3E\u53D1\u3002" }
+    );
   }
   function finishModuleDispatch(state, job, { result: result2, error }) {
     check(job.runId === state.runId && job.project === state.spec.project, "\u672C\u6B21\u8C03\u5EA6\u5C5E\u4E8E\u53E6\u4E00\u4EFD\u9879\u76EE\u8FD0\u884C\u8BB0\u5F55");
@@ -1050,10 +1233,24 @@
       module.status === "running" && module.attempts === job.attempt && module.revision === job.module.revision,
       `${module.id} \u7684\u672C\u6B21\u8C03\u5EA6\u5DF2\u5931\u6548`
     );
+    if (state.mode === "agent") {
+      const expected = {
+        runId: state.runId,
+        taskId: module.id,
+        specVersion: module.specVersion,
+        revision: module.revision,
+        attempt: module.attempts
+      };
+      check(
+        job.dispatch && Object.entries(expected).every(([key, value]) => job.dispatch[key] === value),
+        "\u6D3E\u53D1\u5355\u4E0E\u5F53\u524D\u6A21\u5757\u4EFB\u52A1\u7248\u672C\u4E0D\u5339\u914D"
+      );
+    }
     let evidence = null;
     let issue = null;
     try {
       if (error !== void 0) throw error;
+      if (state.mode === "agent") result2 = validateDispatchReply(job, result2);
       evidence = normalizeEvidence(result2, module, job);
       const failed = evidence.acceptance.filter((item) => item.result === "failed");
       if (failed.length) issue = `\u9A8C\u6536\u672A\u901A\u8FC7\uFF1A${failed.map((item) => item.criterion).join("\u3001")}`;
@@ -1096,22 +1293,11 @@
     ].join("\n");
     return { summary, files: [{ path: `${module.id}/simulation.md`, content }], acceptance };
   }
-  async function dispatchModule(state, moduleId, run2 = mockModuleRunner, { executor = run2 === mockModuleRunner ? "mock" : "agent", allowMockInputs = false } = {}) {
-    check(run2 !== mockModuleRunner || executor === "mock", "\u6A21\u62DF\u6267\u884C\u5668\u9700\u8981\u4F7F\u7528\u6A21\u62DF\u8C03\u5EA6\u65B9\u5F0F");
-    const dispatched = beginModuleDispatch(state, moduleId, { executor, allowMockInputs });
-    let result2;
-    try {
-      result2 = await run2(structuredClone(dispatched.job));
-    } catch (error) {
-      return finishModuleDispatch(dispatched.state, dispatched.job, { error });
-    }
-    return finishModuleDispatch(dispatched.state, dispatched.job, { result: result2 });
-  }
-  function affectedModules(state, moduleId) {
+  function affectedModules(state, moduleId, includeContracts = true) {
     const ids = /* @__PURE__ */ new Set([moduleId]);
     const dependents = new Map(state.modules.map((module) => [module.id, []]));
     for (const module of state.modules) {
-      for (const dependency of [...module.dependencies, ...module.contractDependencies ?? []]) {
+      for (const dependency of [...module.dependencies, ...includeContracts ? module.contractDependencies ?? [] : []]) {
         dependents.get(dependency).push(module.id);
       }
     }
@@ -1120,11 +1306,20 @@
     }
     return state.modules.filter((module) => ids.has(module.id));
   }
-  function requestModuleChange(state, { moduleId, summary, contract, actor = "DEV" }) {
+  function requestModuleChange(state, { moduleId, summary, contract, ruleId, value, actor = "DEV" }) {
     const origin = getModule(state, moduleId);
-    const nextContract = requiredText(contract, "\u62DF\u53D8\u66F4\u63A5\u53E3");
-    check(origin.contract !== nextContract, "\u62DF\u53D8\u66F4\u63A5\u53E3\u4E0E\u5F53\u524D\u63A5\u53E3\u76F8\u540C");
-    const affected = affectedModules(state, moduleId);
+    const rule = ruleId && origin.rules?.find((item) => item.id === ruleId);
+    check(!ruleId || rule, "\u4E1A\u52A1\u89C4\u5219\u4E0D\u5B58\u5728");
+    let ruleChange;
+    let nextContract = origin.contract;
+    if (rule) {
+      check(Number.isSafeInteger(value) && value > 0 && value !== rule.value, "\u89C4\u5219\u65B0\u503C\u5FC5\u987B\u4E3A\u4E0D\u540C\u7684\u6B63\u6574\u6570");
+      ruleChange = { ...rule, previousValue: rule.value, value };
+    } else {
+      nextContract = requiredText(contract, "\u62DF\u53D8\u66F4\u63A5\u53E3");
+      check(origin.contract !== nextContract, "\u62DF\u53D8\u66F4\u63A5\u53E3\u4E0E\u5F53\u524D\u63A5\u53E3\u76F8\u540C");
+    }
+    const affected = affectedModules(state, moduleId, !rule);
     const affectedModuleIds = affected.map((module) => module.id);
     check(affected.every((module) => module.status !== "suspended"), "\u5F71\u54CD\u8303\u56F4\u5DF2\u6709\u5F85\u5BA1\u53D8\u66F4\uFF0C\u8BF7\u5148\u5904\u7406");
     const change = {
@@ -1133,6 +1328,8 @@
       summary: requiredText(summary, "\u53D8\u66F4\u8BF4\u660E"),
       contract: nextContract,
       previousContract: origin.contract,
+      ...ruleChange ? { kind: "rule", rule: ruleChange } : { kind: "contract" },
+      previousSpecVersion: state.specVersion ?? "v1.0",
       affectedModuleIds,
       status: "pending",
       actor: requiredText(actor, "\u63D0\u6848\u4EBA"),
@@ -1155,6 +1352,22 @@
     check(change?.status === "pending", `\u53D8\u66F4 ${changeId} \u4E0D\u5728\u5F85\u5BA1\u72B6\u6001`);
     const decision = { actor: requiredText(actor, "\u5BA1\u6838\u4EBA"), reason: typeof reason === "string" ? reason.trim() : "" };
     const invalidated = [];
+    if (change.kind === "rule") check(decision.reason, "\u4E1A\u52A1\u89C4\u5219\u53D8\u66F4\u5FC5\u987B\u586B\u5199\u5BA1\u6838\u7406\u7531");
+    const specVersion = approved ? versionAfter(state.specVersion ?? "v1.0") : state.specVersion ?? "v1.0";
+    function updateOrigin(module) {
+      if (module.id !== change.moduleId) return module;
+      if (!change.rule) return { ...module, contract: change.contract };
+      const rule = change.rule;
+      const before = rule.previousValue + " " + rule.unit;
+      const after = rule.value + " " + rule.unit;
+      const replace = (text2) => text2.replaceAll(before, after);
+      return {
+        ...module,
+        design: replace(module.design),
+        acceptance: module.acceptance.map((item) => item.startsWith(rule.acceptanceId + " ") ? replace(item) : item),
+        rules: module.rules.map((item) => item.id === rule.id ? { ...item, value: rule.value } : item)
+      };
+    }
     const modules = state.modules.map((module) => {
       if (!change.affectedModuleIds.includes(module.id)) return module;
       if (!approved) {
@@ -1163,29 +1376,30 @@
       }
       if (module.evidence) invalidated.push({ moduleId: module.id, revision: module.revision, evidence: module.evidence });
       return {
-        ...module,
-        ...module.id === change.moduleId ? { contract: change.contract } : {},
-        status: "waiting",
+        ...updateOrigin(module),
+        status: change.previousStatuses[module.id] === "paused" ? "paused" : "waiting",
         revision: module.revision + 1,
+        specVersion,
         evidence: null,
         error: null
       };
     });
-    const spec2 = approved ? { ...state.spec, modules: state.spec.modules.map((module) => module.id === change.moduleId ? { ...module, contract: change.contract } : module) } : state.spec;
+    const spec2 = approved ? { ...state.spec, modules: state.spec.modules.map(updateOrigin) } : state.spec;
     const changes = state.changes.map((item) => item.id === changeId ? {
       ...change,
       status: approved ? "approved" : "rejected",
       decision,
-      invalidated
+      invalidated,
+      resultingSpecVersion: specVersion
     } : item);
-    const next = recalculateReadiness({ ...state, spec: spec2, modules, changes });
+    const next = recalculateReadiness({ ...state, specVersion, spec: spec2, modules, changes });
     return recordEvent(next, {
       type: approved ? "change_approved" : "change_rejected",
       moduleId: change.moduleId,
       changeId,
       actor: decision.actor,
       affectedModuleIds: change.affectedModuleIds,
-      detail: decision.reason || (approved ? "\u5DF2\u66F4\u65B0\u63A5\u53E3\u548C\u53D7\u5F71\u54CD\u6A21\u5757\u7248\u672C\uFF0C\u6309\u4F9D\u8D56\u91CD\u65B0\u8C03\u5EA6\u3002" : "\u5DF2\u6062\u590D\u539F\u6709\u63A5\u53E3\u548C\u53D7\u5F71\u54CD\u6A21\u5757\u72B6\u6001\u3002")
+      detail: decision.reason || (approved ? "\u5DF2\u66F4\u65B0\u89C4\u683C\u548C\u53D7\u5F71\u54CD\u6A21\u5757\u7248\u672C\uFF0C\u6309\u4F9D\u8D56\u91CD\u65B0\u8C03\u5EA6\u3002" : "\u5DF2\u6062\u590D\u539F\u6709\u89C4\u683C\u548C\u53D7\u5F71\u54CD\u6A21\u5757\u72B6\u6001\u3002")
     });
   }
 
@@ -1194,7 +1408,7 @@
   var databaseName = "se-workflow.router";
   var objectStoreName = "workspace";
   var recordKey = "snapshot";
-  var statuses = /* @__PURE__ */ new Set(["ready", "waiting", "running", "completed", "failed", "suspended"]);
+  var statuses = /* @__PURE__ */ new Set(["ready", "waiting", "running", "completed", "failed", "suspended", "paused"]);
   function emptyCache() {
     return { projects: [] };
   }
@@ -1273,7 +1487,7 @@
         return database ? database((cache) => ({ value: cache }), "readonly") : memory;
       },
       open(state, { fresh = false } = {}) {
-        const source = JSON.stringify(state.spec);
+        const source = JSON.stringify(state.mode ? { spec: state.spec, mode: state.mode } : state.spec);
         return transact((current) => {
           const existing = current.projects.findLast((run3) => run3.source === source);
           if (existing && !fresh) return { value: { cache: current, id: existing.id, existing: true } };
@@ -1512,14 +1726,15 @@
 
   // router-panel.mjs
   var preferenceKey = "se-workflow.router.preferences.v1";
-  var examples2 = { travel: spec_confirmed_default, campus: router_spec_default };
+  var examples2 = { ret001: ret_001_router_spec_default, travel: spec_confirmed_default, campus: router_spec_default };
   var statusLabels = {
     ready: ["ready", "\u53EF\u8C03\u5EA6"],
     waiting: ["waiting", "\u7B49\u5F85\u4F9D\u8D56"],
     running: ["running", "\u6267\u884C\u4E2D"],
     completed: ["done", "\u5DF2\u5B8C\u6210"],
     failed: ["failed", "\u6267\u884C\u5931\u8D25"],
-    suspended: ["waiting", "\u53D8\u66F4\u6302\u8D77"]
+    suspended: ["waiting", "\u53D8\u66F4\u6302\u8D77"],
+    paused: ["waiting", "\u5DF2\u6682\u505C"]
   };
   var changeLabels = { pending: "\u5F85\u4EBA\u5DE5\u51B3\u7B56", approved: "\u5DF2\u6279\u51C6", rejected: "\u5DF2\u62D2\u7EDD" };
   var eventLabels = {
@@ -1527,6 +1742,8 @@
     module_dispatched: "\u8C03\u5EA6\u6A21\u5757",
     module_completed: "\u4EA4\u4ED8\u901A\u8FC7",
     module_failed: "\u4EA4\u4ED8\u5931\u8D25",
+    module_paused: "\u6682\u505C\u6A21\u5757",
+    module_resumed: "\u6062\u590D\u6A21\u5757",
     change_requested: "\u63D0\u4EA4\u53D8\u66F4",
     change_approved: "\u6279\u51C6\u53D8\u66F4",
     change_rejected: "\u62D2\u7EDD\u53D8\u66F4"
@@ -1559,19 +1776,26 @@
     });
     const acceptance = element("ul");
     acceptance.append(...items);
-    const source = evidence.provenance === "mixed" ? "\u6DF7\u5408\u8C03\u8BD5\u4EA4\u4ED8" : evidence.executor === "mock" ? "\u6A21\u62DF\u4EA4\u4ED8" : "\u6A21\u5757\u4E3B DEV \u4EA4\u4ED8";
+    const source = evidence.provenance === "mixed" ? "\u6DF7\u5408\u8C03\u8BD5\u4EA4\u4ED8" : evidence.executor === "mock" ? "\u6A21\u62DF\u4EA4\u4ED8" : "\u771F\u5B9E Agent \u4EA4\u4ED8\u4E0E\u81EA\u68C0";
     return detail(source + " \xB7 v" + evidence.revision, element("p", evidence.summary), ...files, acceptance);
   }
-  function moduleView(module, modulesById) {
+  function moduleView(module, modulesById, changePause, busy2) {
     const node2 = element("article", "", "router-module");
     const heading = element("div", "", "router-module-head");
     heading.append(element("h4", module.id + " \xB7 " + module.title), statusBadge(...statusLabels[module.status]));
     const dependencies = module.dependencies.map((id) => modulesById.get(id));
     const description = dependencies.map((item) => item.id + " " + item.title + "\uFF08" + statusLabels[item.status][1] + "\uFF09");
     const contracts = (module.contractDependencies ?? []).map((id) => modulesById.get(id));
+    if (["ready", "waiting", "failed", "running", "paused"].includes(module.status)) {
+      const button2 = element("button", module.status === "paused" ? "\u6062\u590D" : "\u6682\u505C");
+      button2.type = "button";
+      button2.disabled = busy2;
+      button2.addEventListener("click", () => changePause(module.id, module.status === "paused"));
+      heading.append(button2);
+    }
     node2.append(
       heading,
-      element("p", "\u8FD0\u884C\u4FEE\u8BA2 v" + module.revision + " \xB7 \u6267\u884C " + module.attempts + " \u6B21", "hint"),
+      element("p", "\u8FD0\u884C\u4FEE\u8BA2 v" + module.revision + " \xB7 \u89C4\u683C " + (module.specVersion ?? "v1.0") + " \xB7 \u6267\u884C " + module.attempts + " \u6B21", "hint"),
       element("p", "\u4EA4\u4ED8\u4F9D\u8D56\uFF1A" + (description.join("\u3001") || "\u65E0"), "router-dependencies")
     );
     if (contracts.length) {
@@ -1602,7 +1826,12 @@
       heading,
       element("p", change.summary),
       element("p", "\u5F71\u54CD\u6A21\u5757\uFF1A" + change.affectedModuleIds.join("\u3001"), "hint"),
-      detail(
+      element("p", "\u89C4\u683C\u7248\u672C\uFF1A" + (change.previousSpecVersion ?? "v1.0") + " \u2192 " + (change.resultingSpecVersion ?? "\u5F85\u51B3\u7B56"), "hint"),
+      change.rule ? detail(
+        "\u4E1A\u52A1\u89C4\u5219\u5DEE\u5F02",
+        element("p", change.rule.label + "\uFF1A" + change.rule.previousValue + " " + change.rule.unit + " \u2192 " + change.rule.value + " " + change.rule.unit),
+        element("p", "\u9002\u7528\u65B0\u7533\u8BF7\uFF1B\u5173\u8054 " + change.rule.acceptanceId + "\u3002\u63A5\u53E3\u7EA6\u5B9A\u7EE7\u7EED\u4F7F\u7528\u51BB\u7ED3\u5951\u7EA6\u3002")
+      ) : detail(
         "\u53D8\u66F4\u524D\u540E\u7684\u63A5\u53E3\u7EA6\u5B9A",
         element("h5", "\u539F\u63A5\u53E3\u7EA6\u5B9A"),
         element("p", change.previousContract),
@@ -1616,14 +1845,18 @@
         ...change.invalidated.map((item) => detail(item.moduleId + " v" + item.revision, evidenceView(item.evidence)))
       ));
     }
-    if (change.decision) node2.append(element("p", change.decision.actor + " \xB7 " + changeLabels[change.status], "hint"));
+    if (change.decision) node2.append(element("p", change.decision.actor + " \xB7 " + changeLabels[change.status] + " \xB7 " + change.decision.reason, "hint"));
     if (change.status === "pending") {
+      const reason = element("input");
+      reason.placeholder = "\u5BA1\u6838\u7406\u7531";
+      reason.setAttribute("aria-label", "\u5BA1\u6838\u7406\u7531");
+      node2.append(reason);
       const actions = element("div", "", "router-actions");
       for (const [approved, label] of [[true, "\u6279\u51C6"], [false, "\u62D2\u7EDD"]]) {
         const button2 = element("button", label, approved ? "btn-solid" : "");
         button2.type = "button";
         button2.disabled = busy2;
-        button2.addEventListener("click", () => resolve(change, approved));
+        button2.addEventListener("click", () => resolve(change, approved, reason.value));
         actions.append(button2);
       }
       node2.append(actions);
@@ -1659,10 +1892,11 @@
   function dispatchable(module) {
     return module.status === "ready" || module.status === "failed";
   }
-  function createRouterPanel(root) {
+  function createRouterPanel(root, { runAgent } = {}) {
     const byId2 = (id) => root.querySelector("#router-" + id);
     const importInput = byId2("import");
     const exampleSelect = byId2("example-case");
+    const modeSelect = byId2("mode");
     const exampleButton = byId2("example");
     const newExampleButton = byId2("new-example");
     const projectSelect = byId2("project");
@@ -1671,6 +1905,10 @@
     const changeForm = byId2("change-form");
     const reasonInput = byId2("change-reason");
     const contractInput = byId2("change-contract");
+    const kindInput = byId2("change-kind");
+    const ruleSelect = byId2("change-rule");
+    const ruleValue = byId2("rule-value");
+    const exportButton = byId2("export");
     const stepButton = byId2("step");
     const draft2 = byId2("draft");
     const draftForm = byId2("draft-form");
@@ -1713,7 +1951,7 @@
       byId2("empty").hidden = initializing || Boolean(state);
       byId2("workspace").hidden = !state;
       byId2("project-select").hidden = !state;
-      importInput.disabled = exampleSelect.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = draftForm.querySelector('button[type="submit"]').disabled = busy2 || initializing;
+      importInput.disabled = exampleSelect.disabled = modeSelect.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = draftForm.querySelector('button[type="submit"]').disabled = busy2 || initializing;
       if (!state) return;
       const { spec: spec2, modules, changes, events } = state;
       const counts = /* @__PURE__ */ new Map();
@@ -1730,7 +1968,7 @@
       }), active2);
       byId2("project-name").textContent = spec2.project;
       byId2("project-summary").textContent = spec2.summary;
-      byId2("project-status").textContent = projectStatus(modules, changes);
+      byId2("project-status").textContent = projectStatus(modules, changes) + " \xB7 " + (state.mode === "agent" ? "\u771F\u5B9E Agent" : "\u6A21\u62DF\u6F14\u7EC3") + " \xB7 " + (state.specVersion ?? "v1.0");
       const baseline = byId2("baseline");
       baseline.hidden = !spec2.source;
       baseline.replaceChildren();
@@ -1752,15 +1990,36 @@
       const selectedDispatch = available.find((module) => module.id === dispatchSelect.value) ?? available.find((module) => module.status === "ready") ?? available[0];
       fillSelect(dispatchSelect, availableOptions.length ? availableOptions : [["", "\u6682\u65E0\u53EF\u6D3E\u53D1\u6A21\u5757"]], selectedDispatch?.id);
       stepButton.disabled = dispatchSelect.disabled = busy2 || !available.length;
+      stepButton.textContent = state.mode === "agent" ? "\u6D3E\u53D1\u771F\u5B9E Agent" : "\u8FD0\u884C\u6A21\u62DF Worker";
       const modulesById = new Map(modules.map((module) => [module.id, module]));
-      byId2("modules").replaceChildren(...modules.map((module) => moduleView(module, modulesById)));
+      byId2("modules").replaceChildren(...modules.map((module) => moduleView(module, modulesById, (id, resume) => action(() => commit(
+        run2,
+        (state2) => resume ? resumeModule(state2, id) : pauseModule(state2, id),
+        resume ? "\u5DF2\u6062\u590D\u6A21\u5757" : "\u5DF2\u6682\u505C\u6A21\u5757"
+      )), busy2)));
       for (const control of changeForm.elements) control.disabled = busy2;
       if (moduleSelect.options.length !== modules.length || Array.from(moduleSelect.options).some((option, index) => option.value !== modules[index].id)) {
         fillSelect(moduleSelect, modules.map((module) => [module.id, module.id + " \xB7 " + module.title]));
       }
-      const resolve = (change, approved) => decide(run2, change, approved);
+      updateRuleFields();
+      const resolve = (change, approved, reason) => decide(run2, change, approved, reason);
       byId2("changes").replaceChildren(...[...changes].reverse().map((change) => changeView(change, resolve, busy2)));
       byId2("events").replaceChildren(...[...events].reverse().map(eventView));
+    }
+    function updateRuleFields() {
+      const module = projects.get(active2)?.state.modules.find((item) => item.id === moduleSelect.value);
+      const rules = module?.rules ?? [];
+      const selected2 = ruleSelect.value;
+      fillSelect(ruleSelect, rules.map((rule2) => [rule2.id, rule2.label]), selected2);
+      kindInput.options[1].disabled = !rules.length;
+      if (!rules.length) kindInput.value = "contract";
+      const isRule = kindInput.value === "rule";
+      byId2("rule-fields").hidden = !isRule;
+      byId2("contract-fields").hidden = isRule;
+      contractInput.required = !isRule;
+      ruleValue.required = isRule;
+      const rule = rules.find((item) => item.id === ruleSelect.value);
+      byId2("rule-before").textContent = rule ? "\u5F53\u524D\u503C " + rule.value + " " + rule.unit : "";
     }
     async function commit(run2, change, message) {
       const { cache, conflict } = await store.update(run2, change);
@@ -1778,7 +2037,7 @@
     }
     async function loadSpec(input, { fresh = false } = {}) {
       const spec2 = await importConfirmedSpec(input);
-      const { cache, id, existing, sameName } = await store.open(createProjectRouter(spec2), { fresh });
+      const { cache, id, existing, sameName } = await store.open(createProjectRouter(spec2, { mode: modeSelect.value }), { fresh });
       refresh(cache);
       const message = sameName ? "\u5DF2\u5EFA\u7ACB\u72EC\u7ACB\u8FD0\u884C\uFF0C\u539F\u6709\u8FD0\u884C\u53EF\u5728\u9879\u76EE\u5217\u8868\u4E2D\u6253\u5F00\u3002" : "\u5DF2\u5BFC\u5165\u786E\u8BA4\u89C4\u683C\u5E76\u5EFA\u7ACB\u6A21\u5757\u4F9D\u8D56\u3002";
       selectProject(id, existing ? "\u5DF2\u6253\u5F00\u6B64\u89C4\u683C\u7684\u6700\u8FD1\u4E00\u6B21\u8FD0\u884C\u3002" : message);
@@ -1807,17 +2066,28 @@
       const nextModule = state.modules.find((module) => module.id === dispatchSelect.value && dispatchable(module));
       if (!nextModule) return;
       await action(async () => {
-        feedback.textContent = "\u6A21\u62DF Worker \u6B63\u5728\u6267\u884C " + nextModule.id + " \xB7 " + nextModule.title;
-        const next = await dispatchModule(state, nextModule.id);
+        const executor = state.mode === "agent" ? "agent" : "mock";
+        const started = beginModuleDispatch(state, nextModule.id, { executor });
+        await commit(run2, () => started.state, "\u5DF2\u6D3E\u53D1 " + nextModule.id + "\uFF0C\u7B49\u5F85\u4EA4\u4ED8");
+        render2();
+        let response;
+        try {
+          response = { result: executor === "agent" ? await runAgent(started.job) : mockModuleRunner(started.job) };
+        } catch (error) {
+          response = { error };
+        }
+        refresh(await store.read());
+        const current = projects.get(run2.id);
+        const next = finishModuleDispatch(current.state, started.job, response);
         const module = next.modules.find((item) => item.id === nextModule.id);
-        await commit(run2, () => next, "\u6A21\u62DF Worker \u5DF2\u4EA4\u56DE " + module.id + " \xB7 " + statusLabels[module.status][1]);
+        await commit(current, () => next, module.id + " \xB7 " + statusLabels[module.status][1]);
       });
       if (!stepButton.disabled) stepButton.focus({ preventScroll: true });
     }
-    async function decide(run2, change, approved) {
+    async function decide(run2, change, approved, reason) {
       const saved = await action(() => commit(
         run2,
-        (state) => resolveModuleChange(state, change.id, approved),
+        (state) => resolveModuleChange(state, change.id, approved, { reason }),
         "\u53D8\u66F4 " + change.id + (approved ? " \u5DF2\u6279\u51C6\uFF0C\u53D7\u5F71\u54CD\u6A21\u5757\u6309\u4F9D\u8D56\u91CD\u65B0\u6392\u961F\u3002" : " \u5DF2\u62D2\u7EDD\uFF0C\u5DF2\u89E3\u9664\u6B64\u6B21\u53D8\u66F4\u9020\u6210\u7684\u6302\u8D77\u3002")
       ));
       if (saved && approved && !stepButton.disabled) stepButton.focus({ preventScroll: true });
@@ -1842,11 +2112,30 @@
       });
     });
     stepButton.addEventListener("click", step);
+    moduleSelect.addEventListener("change", () => {
+      ruleValue.value = "";
+      updateRuleFields();
+    });
+    kindInput.addEventListener("change", updateRuleFields);
+    ruleSelect.addEventListener("change", () => {
+      ruleValue.value = "";
+      updateRuleFields();
+    });
+    exportButton.addEventListener("click", () => {
+      const state = projects.get(active2).state;
+      const payload = JSON.stringify(state, null, 2);
+      const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+      const link = element("a");
+      link.href = url;
+      link.download = "router-" + state.runId + ".json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+    });
     changeForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const run2 = projects.get(active2);
       void action(async () => {
-        const request = { moduleId: moduleSelect.value, summary: reasonInput.value, contract: contractInput.value };
+        const request = { moduleId: moduleSelect.value, summary: reasonInput.value, ...kindInput.value === "rule" ? { ruleId: ruleSelect.value, value: Number(ruleValue.value) } : { contract: contractInput.value } };
         await commit(run2, (state) => requestModuleChange(state, request), "\u5DF2\u63D0\u4EA4\u53D8\u66F4\uFF0C\u53D7\u5F71\u54CD\u6A21\u5757\u7B49\u5F85\u4EBA\u5DE5\u51B3\u7B56\u3002");
         changeForm.reset();
       });
@@ -6704,7 +6993,9 @@ export const executeCoreTask = async (req: Request, res: Response) => {
   for (const id of ["workspace", "workspace-nav", "mast-actions", "flow", "app-foot"]) byId(id).hidden = false;
   byId("legend-slot")?.replaceChildren(statusLegend(stateLabels));
   initFloatingInspectorControls();
-  var routerPanel = createRouterPanel(byId("router-panel"));
+  var routerPanel = createRouterPanel(byId("router-panel"), {
+    runAgent: async (job) => (await requestStage("task-module", { taskId: job.dispatch.taskId, job }, false)).moduleDelivery
+  });
   if (routerPanel.wasOpen()) selectWorkspace("router");
   renderRailActivity([]);
   syncTabIndicator();

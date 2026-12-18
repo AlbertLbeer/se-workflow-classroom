@@ -142,8 +142,13 @@
             <input type="file" id="router-import" accept=".json,application/json">
           </label>
           <select id="router-example-case" class="router-compact-select" aria-label="课堂示例">
+            <option value="ret001">RET-001 退货退款 v1.0</option>
             <option value="travel">旅行规划 v1.0</option>
             <option value="campus">校园活动报名</option>
+          </select>
+          <select id="router-mode" aria-label="运行方式" class="router-compact-select">
+            <option value="agent">真实 Agent</option>
+            <option value="mock">模拟演练</option>
           </select>
           <button id="router-example" type="button">载入课堂示例</button>
         </div>
@@ -192,7 +197,8 @@
                 </div>
                 <div class="router-actions">
                   <select id="router-dispatch-module" class="router-compact-select" aria-label="选择派发模块"></select>
-                  <button id="router-step" class="btn-solid" type="button">运行一次模拟 Worker</button>
+                  <button id="router-step" class="btn-solid" type="button">派发模块</button>
+                  <button id="router-export" type="button">导出派发与审批记录</button>
                 </div>
               </div>
               <div id="router-modules" class="router-modules"></div>
@@ -207,8 +213,19 @@
                   <select id="router-change-module" required></select>
                   <label for="router-change-reason">变更原因</label>
                   <input id="router-change-reason" type="text" required maxlength="500">
-                  <label for="router-change-contract">修改后的接口约定</label>
-                  <textarea id="router-change-contract" rows="3" required maxlength="4000"></textarea>
+                  <label for="router-change-kind">变更内容</label>
+                  <select id="router-change-kind"><option value="contract">接口约定</option><option value="rule">业务规则</option></select>
+                  <div id="router-contract-fields">
+                    <label for="router-change-contract">修改后的接口约定</label>
+                    <textarea id="router-change-contract" rows="3" maxlength="4000"></textarea>
+                  </div>
+                  <div id="router-rule-fields" hidden>
+                    <label for="router-change-rule">规则</label>
+                    <select id="router-change-rule"></select>
+                    <p id="router-rule-before" class="hint"></p>
+                    <label for="router-rule-value">新值</label>
+                    <input id="router-rule-value" type="number" min="1" step="1">
+                  </div>
                   <button type="submit">提交变更</button>
                 </form>
                 <div id="router-changes" class="router-changes"></div>
