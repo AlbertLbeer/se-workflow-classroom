@@ -2,7 +2,7 @@
   "project": "RET-001 电商退货与退款",
   "version": "v1.0",
   "runId": "c01655ec-ab17-4962-afb1-10cd06ed5b9b",
-  "generatedAt": "2026-12-18T11:45:09.948Z",
+  "generatedAt": "2026-12-19T06:58:32.364Z",
   "executor": {
     "kind": "local-deterministic",
     "external": false,
@@ -26,37 +26,14 @@
     "generated": "本轮模块 Agent 交付的产品/验证文件（本机确定性物化）",
     "reused-example": "从 examples/ret-001 原样沿用的检查、评审与依赖锁文件",
     "manual": "三号手工补充的启动入口、交付说明和 package.json 启动脚本",
-    "handoff": "本清单自身的来源标记"
+    "handoff": "本清单自身的来源标记",
+    "integration-role4": "四号联调集成新增或修改的后端服务、前端界面、启动入口与验收脚本"
   },
   "entries": [
     {
       "path": ".gitignore",
       "sha256": "sha256:b44a490f032d6d10b5cf0488156f5820633360b011ec4f39e7e0026835b09a6f",
       "bytes": 90,
-      "source": "reused-example"
-    },
-    {
-      "path": "README-3号交付.md",
-      "sha256": "sha256:4853a711f5df4586f80eb4654d716586a2f0f68554070458500b1ba787a59928",
-      "bytes": 1355,
-      "source": "manual"
-    },
-    {
-      "path": "README.md",
-      "sha256": "sha256:82bfbd951935a304f7ad2caf07f1ff8cd7e076ac2213d7f3a23c0b8099f2e9be",
-      "bytes": 2267,
-      "source": "reused-example"
-    },
-    {
-      "path": "Start-App.cmd",
-      "sha256": "sha256:e6f806a339fd776f8746f9a59621d8af8b4faf18aaa83f3e7b68760cd5e18759",
-      "bytes": 175,
-      "source": "manual"
-    },
-    {
-      "path": "checks/TC3.inspectionDecision.unit.case.js",
-      "sha256": "sha256:ec398d059d00128a7ba1ef36873e9251aea3178c28f75e9b10280cc70562d564",
-      "bytes": 17428,
       "source": "reused-example"
     },
     {
@@ -69,12 +46,6 @@
       "path": "checks/inspectionDecision.TC3.edge.case.js",
       "sha256": "sha256:3a7f1a4b7c8f3aba6d17d3b6953ce0ae1e45405a72713a6f4bd3318a3aeb6c5f",
       "bytes": 23079,
-      "source": "reused-example"
-    },
-    {
-      "path": "checks/integration/TC7.applicationEligibilityInspectionDecision.case.mjs",
-      "sha256": "sha256:c0145d81468547c1a32c5108f2cae1da09c0eb10a6be7509014a19831fdfa617",
-      "bytes": 23686,
       "source": "reused-example"
     },
     {
@@ -93,6 +64,12 @@
       "path": "checks/integration/handoff.case.mjs",
       "sha256": "sha256:f317dce64a4bb92e2466a340531a6f8f4ae71b5ba47a017fb78db1d909901c63",
       "bytes": 3091,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/integration/TC7.applicationEligibilityInspectionDecision.case.mjs",
+      "sha256": "sha256:c0145d81468547c1a32c5108f2cae1da09c0eb10a6be7509014a19831fdfa617",
+      "bytes": 23686,
       "source": "reused-example"
     },
     {
@@ -120,15 +97,15 @@
       "source": "reused-example"
     },
     {
-      "path": "checks/refundOrchestrator.TC4.case.js",
-      "sha256": "sha256:b8b702543ef28c211097d29ffda1936275681c421a563043db11976db822076e",
-      "bytes": 18346,
-      "source": "reused-example"
-    },
-    {
       "path": "checks/refundOrchestrator.helpers.js",
       "sha256": "sha256:26a8f994fe5dc5bd714e73e551479b9f0f15465f32cef344ed4c67c04ebbcb82",
       "bytes": 2438,
+      "source": "reused-example"
+    },
+    {
+      "path": "checks/refundOrchestrator.TC4.case.js",
+      "sha256": "sha256:b8b702543ef28c211097d29ffda1936275681c421a563043db11976db822076e",
+      "bytes": 18346,
       "source": "reused-example"
     },
     {
@@ -174,6 +151,12 @@
       "source": "reused-example"
     },
     {
+      "path": "checks/TC3.inspectionDecision.unit.case.js",
+      "sha256": "sha256:ec398d059d00128a7ba1ef36873e9251aea3178c28f75e9b10280cc70562d564",
+      "bytes": 17428,
+      "source": "reused-example"
+    },
+    {
       "path": "checks/unit/local-repairs.case.js",
       "sha256": "sha256:75522fe2ec54cee3a26aeb8eab870ab43d58242ca306dd90f73c0b74dc2ef800",
       "bytes": 3074,
@@ -205,9 +188,21 @@
     },
     {
       "path": "package.json",
-      "sha256": "sha256:a5c3f908976c84c7af0196f903f492bd5f5a2dfc5eaae4ffbe156cd63cd9f9be",
-      "bytes": 398,
+      "sha256": "sha256:3e6cc39d948e99c89169082070d84c61d648de183b2e7097891920fb828d7089",
+      "bytes": 475,
+      "source": "integration-role4"
+    },
+    {
+      "path": "README-3号交付.md",
+      "sha256": "sha256:4853a711f5df4586f80eb4654d716586a2f0f68554070458500b1ba787a59928",
+      "bytes": 1355,
       "source": "manual"
+    },
+    {
+      "path": "README.md",
+      "sha256": "sha256:82bfbd951935a304f7ad2caf07f1ff8cd7e076ac2213d7f3a23c0b8099f2e9be",
+      "bytes": 2267,
+      "source": "reused-example"
     },
     {
       "path": "review/T14.md",
@@ -244,6 +239,12 @@
       "sha256": "sha256:037b9b85b72509ee5c2bc2791afa250b92d76a5ee497b99d3dfe7a277a2fc186",
       "bytes": 2802,
       "source": "reused-example"
+    },
+    {
+      "path": "scripts/role4-verify.mjs",
+      "sha256": "sha256:8f54c54c33f6adcac7d0d7939517700d03adfc144e55781c9f1c23454fabad21",
+      "bytes": 50468,
+      "source": "integration-role4"
     },
     {
       "path": "src/api/httpInspectionDecisionHandler.js",
@@ -350,20 +351,58 @@
       "revision": 1
     },
     {
+      "path": "src/server/appServer.js",
+      "sha256": "sha256:7320230e2ee37d7948f77f05e393e16690aa80d8f0b42b638b1f91327dedcacb",
+      "bytes": 48121,
+      "source": "integration-role4"
+    },
+    {
+      "path": "src/server/clock.js",
+      "sha256": "sha256:c051d7faf6cea643d78f95cd495b148d6fe43de52958bdcbe288e40bd7dbe328",
+      "bytes": 4032,
+      "source": "integration-role4"
+    },
+    {
+      "path": "src/server/httpAdapter.js",
+      "sha256": "sha256:136e530de99ee40755ea45b986813a2e5c87f4dbe671b9f19494c26f8e3c1fbd",
+      "bytes": 6122,
+      "source": "integration-role4"
+    },
+    {
+      "path": "src/server/seedBuilder.js",
+      "sha256": "sha256:9c232b314264c7a3e3ab7d2700b00ca66a198a6bcc9a43bb0f8a5d35a88cae05",
+      "bytes": 6006,
+      "source": "integration-role4"
+    },
+    {
+      "path": "src/server/storePersistence.js",
+      "sha256": "sha256:57738ad5fca26fccfb5b213e6b0c4289822f0cfa1ac0f443d48538593e8141f1",
+      "bytes": 6792,
+      "source": "integration-role4"
+    },
+    {
+      "path": "src/server/trackedProvider.js",
+      "sha256": "sha256:5cfbadcb6849c51aaceefdf7518108a9559bc57143d58a263412e9b061eee078",
+      "bytes": 6152,
+      "source": "integration-role4"
+    },
+    {
       "path": "src/ui/AgentWorkbench.jsx",
-      "sha256": "sha256:bf28861345373cb27145393c4b4b6c06f07b7633065a8f9e135a4b0cea37ed10",
-      "bytes": 15613,
-      "source": "generated",
-      "moduleId": "M5",
-      "revision": 1
+      "sha256": "sha256:abe654d3a3f34c875a16c513da9bc012ad1362e59998a1649809661960e35eff",
+      "bytes": 25440,
+      "source": "integration-role4"
     },
     {
       "path": "src/ui/BuyerProgressPage.jsx",
-      "sha256": "sha256:bbf099a9349ffa25ea6d55ac506e8694731956166eb3898beeee0b6766453104",
-      "bytes": 10721,
-      "source": "generated",
-      "moduleId": "M5",
-      "revision": 1
+      "sha256": "sha256:eb8ce2356a428c63c12c2df6b0f26a29ffe11e9d94dae7acb01143732399bfa1",
+      "bytes": 33947,
+      "source": "integration-role4"
+    },
+    {
+      "path": "src/ui/DemoConsole.jsx",
+      "sha256": "sha256:079e2f57bc578d7ca01df864694927e13488cb93dea47674acd89f4973401404",
+      "bytes": 23329,
+      "source": "integration-role4"
     },
     {
       "path": "src/ui/format.js",
@@ -374,6 +413,12 @@
       "revision": 1
     },
     {
+      "path": "src/ui/httpApi.js",
+      "sha256": "sha256:bd64c5ea45f1b81807cf60f1f58e1c0f46a25dc24fb86653adee5ca8e476b003",
+      "bytes": 13846,
+      "source": "integration-role4"
+    },
+    {
       "path": "src/ui/mockApi.js",
       "sha256": "sha256:a3f9c4a246c131cde1c3536ed9c22b3f09cdb18a29d8403ebc3f3bf4f8bfef3a",
       "bytes": 10499,
@@ -382,24 +427,28 @@
       "revision": 1
     },
     {
+      "path": "src/ui/ReconcilerPanel.jsx",
+      "sha256": "sha256:2a321ebf399f172dd111b50256574d30ef6e4990370ea37586cca5c3828b02dd",
+      "bytes": 16187,
+      "source": "integration-role4"
+    },
+    {
+      "path": "Start-App.cmd",
+      "sha256": "sha256:14cead7e038e498dc340d5a54cc4c7fcb257bb21b71f9cc97a2799e2054dd6a3",
+      "bytes": 677,
+      "source": "integration-role4"
+    },
+    {
       "path": "start-page.jsx",
-      "sha256": "sha256:a613294d58b0808358947b6cb5ee3e430e590bd6d5753d96f0479abae12f34f2",
-      "bytes": 568,
-      "source": "manual"
+      "sha256": "sha256:2b21e7db479b879d1b514d1a76aa0f00607bc6e88834b2464fc2837e8c5e7e41",
+      "bytes": 17952,
+      "source": "integration-role4"
     },
     {
       "path": "start.mjs",
-      "sha256": "sha256:066196f690c32c777eb8566e68e1073a1722d0d5eb66df75a288dd3c5385cd53",
-      "bytes": 1548,
-      "source": "manual"
-    },
-    {
-      "path": "verify/TC5.md",
-      "sha256": "sha256:f9c9d163f803adf210dda4fc1cc6075757d2482701d2bae1bc4825a99b47ed90",
-      "bytes": 868,
-      "source": "generated",
-      "moduleId": "M6",
-      "revision": 1
+      "sha256": "sha256:697648bb13d80f1b3888a67dd7a90bfef3bc28a87e03996c1b19e80f346bfbf0",
+      "bytes": 1564,
+      "source": "integration-role4"
     },
     {
       "path": "verify/load.cjs",
@@ -453,6 +502,14 @@
       "path": "verify/tasks.json",
       "sha256": "sha256:46e4b71f9823d234bb2ba57dac3b50bf964efadf6da31edc19dbb737e441aad7",
       "bytes": 6817,
+      "source": "generated",
+      "moduleId": "M6",
+      "revision": 1
+    },
+    {
+      "path": "verify/TC5.md",
+      "sha256": "sha256:f9c9d163f803adf210dda4fc1cc6075757d2482701d2bae1bc4825a99b47ed90",
+      "bytes": 868,
       "source": "generated",
       "moduleId": "M6",
       "revision": 1

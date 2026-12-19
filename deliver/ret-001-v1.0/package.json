@@ -6,7 +6,8 @@
     "test": "node verify/start.cjs",
     "verify:full": "node verify/start.cjs --full",
     "verify:gate": "node verify/verify.cjs RET-001",
-    "start": "node start.mjs"
+    "start": "node start.mjs",
+    "test:integration": "node scripts/role4-verify.mjs"
   },
   "dependencies": {
     "esbuild": "^0.25.12",
